@@ -125,6 +125,22 @@
         "title": "AuthResponse",
         "type": "object"
       },
+      "CancelRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CancelRequest",
+        "type": "object"
+      },
       "ChangePasswordRequest": {
         "additionalProperties": false,
         "properties": {
@@ -146,6 +162,458 @@
           "new_password"
         ],
         "title": "ChangePasswordRequest",
+        "type": "object"
+      },
+      "ChargeAllocationRead": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PaymentMode"
+          },
+          "paid_on": {
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "payment_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Payment Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "amount_paise",
+          "paid_on",
+          "mode"
+        ],
+        "title": "ChargeAllocationRead",
+        "type": "object"
+      },
+      "ChargeCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "due_date": {
+            "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ChargeType"
+          }
+        },
+        "required": [
+          "tenancy_id",
+          "type",
+          "label",
+          "amount_paise",
+          "due_date"
+        ],
+        "title": "ChargeCreate",
+        "type": "object"
+      },
+      "ChargePage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ChargePage",
+        "type": "object"
+      },
+      "ChargeRead": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated_paise": {
+            "default": 0,
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Allocated Paise",
+            "type": "integer"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeAllocationRead"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "bill_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Id"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_edited": {
+            "default": false,
+            "title": "Is Edited",
+            "type": "boolean"
+          },
+          "is_overdue": {
+            "default": false,
+            "title": "Is Overdue",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Edited At"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "outstanding_paise": {
+            "default": 0,
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Outstanding Paise",
+            "type": "integer"
+          },
+          "owner_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "property_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Id"
+          },
+          "property_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Name"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ChargeSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChargeStatus"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          },
+          "tenant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Name"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ChargeType"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "owner_id",
+          "tenancy_id",
+          "type",
+          "label",
+          "amount_paise",
+          "due_date",
+          "source",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ChargeRead",
+        "type": "object"
+      },
+      "ChargeSource": {
+        "enum": [
+          "system",
+          "manual",
+          "bill"
+        ],
+        "title": "ChargeSource",
+        "type": "string"
+      },
+      "ChargeStatus": {
+        "enum": [
+          "unpaid",
+          "partial",
+          "paid",
+          "cancelled"
+        ],
+        "title": "ChargeStatus",
+        "type": "string"
+      },
+      "ChargeType": {
+        "enum": [
+          "rent",
+          "electricity",
+          "water",
+          "municipal",
+          "late_fee",
+          "other"
+        ],
+        "title": "ChargeType",
+        "type": "string"
+      },
+      "ChargeUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "anyOf": [
+              {
+                "description": "Strictly positive monetary amount in integer paise",
+                "gt": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "title": "ChargeUpdate",
         "type": "object"
       },
       "ChecklistItem": {
@@ -343,6 +811,32 @@
           "items"
         ],
         "title": "CursorPage[DocumentRead]",
+        "type": "object"
+      },
+      "DailyJobRunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "jobs": {
+            "additionalProperties": true,
+            "title": "Jobs",
+            "type": "object"
+          },
+          "status_transitions": {
+            "additionalProperties": true,
+            "title": "Status Transitions",
+            "type": "object"
+          }
+        },
+        "required": [
+          "as_of",
+          "status_transitions",
+          "jobs"
+        ],
+        "title": "DailyJobRunResponse",
         "type": "object"
       },
       "DepositRead": {
@@ -640,6 +1134,41 @@
         "title": "ForgotPasswordRequest",
         "type": "object"
       },
+      "GenerateRentResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeRead"
+            },
+            "title": "Charges",
+            "type": "array"
+          },
+          "charges_created": {
+            "minimum": 0.0,
+            "title": "Charges Created",
+            "type": "integer"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenancy_id",
+          "as_of",
+          "charges_created",
+          "charges"
+        ],
+        "title": "GenerateRentResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -759,6 +1288,50 @@
         "title": "MessageResponse",
         "type": "object"
       },
+      "NextDueRead": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "charge_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Charge Id",
+            "type": "string"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "outstanding_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Outstanding Paise",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ChargeType"
+          }
+        },
+        "required": [
+          "charge_id",
+          "label",
+          "type",
+          "amount_paise",
+          "outstanding_paise",
+          "due_date"
+        ],
+        "title": "NextDueRead",
+        "type": "object"
+      },
       "OccupancyStatus": {
         "enum": [
           "occupied",
@@ -780,6 +1353,148 @@
         "title": "OkResponse",
         "type": "object"
       },
+      "PaymentAllocationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "charge_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Charge Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "charge_id",
+          "amount_paise"
+        ],
+        "title": "PaymentAllocationInput",
+        "type": "object"
+      },
+      "PaymentAllocationRead": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "charge_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Charge Id",
+            "type": "string"
+          },
+          "charge_label": {
+            "title": "Charge Label",
+            "type": "string"
+          },
+          "charge_type": {
+            "$ref": "#/components/schemas/ChargeType"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "charge_id",
+          "amount_paise",
+          "charge_label",
+          "charge_type",
+          "due_date"
+        ],
+        "title": "PaymentAllocationRead",
+        "type": "object"
+      },
+      "PaymentCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "allocations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PaymentAllocationInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocations"
+          },
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PaymentMode"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "paid_on": {
+            "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "proof_document_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Document Id"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenancy_id",
+          "amount_paise",
+          "paid_on",
+          "mode"
+        ],
+        "title": "PaymentCreate",
+        "type": "object"
+      },
       "PaymentMode": {
         "enum": [
           "cash",
@@ -790,6 +1505,334 @@
         ],
         "title": "PaymentMode",
         "type": "string"
+      },
+      "PaymentPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PaymentPage",
+        "type": "object"
+      },
+      "PaymentRead": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated_paise": {
+            "default": 0,
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Allocated Paise",
+            "type": "integer"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocationRead"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_edited": {
+            "default": false,
+            "title": "Is Edited",
+            "type": "boolean"
+          },
+          "last_edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Edited At"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PaymentMode"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "owner_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "paid_on": {
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "proof_document_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Document Id"
+          },
+          "property_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Id"
+          },
+          "property_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Name"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "status": {
+            "const": "confirmed",
+            "default": "confirmed",
+            "title": "Status",
+            "type": "string"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          },
+          "tenant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Name"
+          },
+          "unallocated_paise": {
+            "default": 0,
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Unallocated Paise",
+            "type": "integer"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "owner_id",
+          "tenancy_id",
+          "amount_paise",
+          "paid_on",
+          "mode",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PaymentRead",
+        "type": "object"
+      },
+      "PaymentUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "anyOf": [
+              {
+                "description": "Strictly positive monetary amount in integer paise",
+                "gt": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          },
+          "proof_document_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Document Id"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "title": "PaymentUpdate",
+        "type": "object"
       },
       "PeriodRead": {
         "additionalProperties": false,
@@ -1392,6 +2435,67 @@
         "title": "SettlementRead",
         "type": "object"
       },
+      "TenancyBalanceRead": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Allocated",
+            "type": "integer"
+          },
+          "charged": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Charged",
+            "type": "integer"
+          },
+          "credit": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Credit",
+            "type": "integer"
+          },
+          "next_due": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextDueRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outstanding": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Outstanding",
+            "type": "integer"
+          },
+          "overdue_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Overdue Paise",
+            "type": "integer"
+          },
+          "paid": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Paid",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "charged",
+          "paid",
+          "allocated",
+          "outstanding",
+          "credit",
+          "overdue_paise"
+        ],
+        "title": "TenancyBalanceRead",
+        "type": "object"
+      },
       "TenancyCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1501,6 +2605,43 @@
           "last_period_mode"
         ],
         "title": "TenancyEndRequest",
+        "type": "object"
+      },
+      "TenancyLedgerRead": {
+        "additionalProperties": false,
+        "properties": {
+          "balance": {
+            "$ref": "#/components/schemas/TenancyBalanceRead"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeRead"
+            },
+            "title": "Charges",
+            "type": "array"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentRead"
+            },
+            "title": "Payments",
+            "type": "array"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEntryRead"
+            },
+            "title": "Timeline",
+            "type": "array"
+          }
+        },
+        "required": [
+          "balance",
+          "charges",
+          "payments",
+          "timeline"
+        ],
+        "title": "TenancyLedgerRead",
         "type": "object"
       },
       "TenancyPage": {
@@ -2426,6 +3567,114 @@
           }
         },
         "title": "TenantUpdate",
+        "type": "object"
+      },
+      "TimelineEntryRead": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChargeRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "event_date": {
+            "format": "date",
+            "title": "Event Date",
+            "type": "string"
+          },
+          "id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_edited": {
+            "default": false,
+            "title": "Is Edited",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "charge",
+              "payment"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Edited At"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "event_date",
+          "created_at",
+          "amount_paise",
+          "label"
+        ],
+        "title": "TimelineEntryRead",
         "type": "object"
       },
       "UnitBulkCreate": {
@@ -3722,6 +4971,493 @@
         ]
       }
     },
+    "/api/v1/charges": {
+      "get": {
+        "operationId": "charges_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenancy_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenancy Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ChargeType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ChargeStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "overdue",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Overdue"
+            }
+          },
+          {
+            "description": "Month filter YYYY-MM",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Month filter YYYY-MM",
+              "title": "Period"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List owner-scoped charges (default sort: due_date descending)",
+        "tags": [
+          "billing"
+        ]
+      },
+      "post": {
+        "operationId": "charges_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Archived tenancy"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create a manual charge (late_fee or other) and auto-apply credit FIFO",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/charges/{charge_id}": {
+      "get": {
+        "operationId": "charges_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "charge_id",
+            "required": true,
+            "schema": {
+              "title": "Charge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Charge not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get charge details with allocation breakdown",
+        "tags": [
+          "billing"
+        ]
+      },
+      "patch": {
+        "operationId": "charges_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "charge_id",
+            "required": true,
+            "schema": {
+              "title": "Charge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Charge not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "charge_cancelled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit a charge and deterministically reallocate tenancy payments",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/charges/{charge_id}/cancel": {
+      "post": {
+        "operationId": "charges_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "charge_id",
+            "required": true,
+            "schema": {
+              "title": "Charge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Charge not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "charge_cancelled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel a charge and reallocate freed payments",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/api/v1/documents": {
       "get": {
         "operationId": "documents_list",
@@ -4173,6 +5909,158 @@
         ]
       }
     },
+    "/api/v1/internal/jobs/generate-rent": {
+      "post": {
+        "operationId": "internal_jobs_generate_rent",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Job-Secret",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Job-Secret"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyJobRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid X-Job-Secret"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Internal cron trigger: runs status transitions then rent generation",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/internal/jobs/run-daily": {
+      "post": {
+        "operationId": "internal_jobs_run_daily",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Job-Secret",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Job-Secret"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyJobRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid X-Job-Secret"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Internal cron trigger: runs daily status transitions and all daily jobs",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "users_get_me",
@@ -4260,6 +6148,471 @@
         "summary": "Update authenticated owner profile",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/v1/payments": {
+      "get": {
+        "operationId": "payments_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenancy_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenancy Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PaymentMode"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_cancelled",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Cancelled",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List owner-scoped payments (default sort: paid_on descending)",
+        "tags": [
+          "billing"
+        ]
+      },
+      "post": {
+        "operationId": "payments_create",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy or proof document not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Idempotency conflict or archived tenancy"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation or allocation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record a payment (FIFO or explicit allocations; supports Idempotency-Key)",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/payments/{payment_id}": {
+      "get": {
+        "operationId": "payments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Payment not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get payment details with allocation breakdown",
+        "tags": [
+          "billing"
+        ]
+      },
+      "patch": {
+        "operationId": "payments_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Payment or proof document not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Payment already cancelled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit a payment and deterministically reallocate tenancy payments",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/payments/{payment_id}/cancel": {
+      "post": {
+        "operationId": "payments_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Payment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Payment already cancelled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel a payment and recompute tenancy allocations",
+        "tags": [
+          "billing"
         ]
       }
     },
@@ -5535,6 +7888,73 @@
         ]
       }
     },
+    "/api/v1/tenancies/{tenancy_id}/balance": {
+      "get": {
+        "operationId": "tenancies_get_balance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenancy_id",
+            "required": true,
+            "schema": {
+              "title": "Tenancy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenancyBalanceRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get derived tenancy balance, overdue total, and next due",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/api/v1/tenancies/{tenancy_id}/end": {
       "post": {
         "operationId": "tenancies_end",
@@ -5619,6 +8039,140 @@
         "summary": "End a tenancy immediately or schedule move-out up to 30 days ahead",
         "tags": [
           "tenancies"
+        ]
+      }
+    },
+    "/api/v1/tenancies/{tenancy_id}/generate-rent": {
+      "post": {
+        "operationId": "tenancies_generate_rent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenancy_id",
+            "required": true,
+            "schema": {
+              "title": "Tenancy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateRentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Idempotently generate due/catch-up rent charges for a tenancy",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/tenancies/{tenancy_id}/ledger": {
+      "get": {
+        "operationId": "tenancies_get_ledger",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenancy_id",
+            "required": true,
+            "schema": {
+              "title": "Tenancy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenancyLedgerRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get full tenancy ledger (balance, charges, payments, merged timeline)",
+        "tags": [
+          "billing"
         ]
       }
     },

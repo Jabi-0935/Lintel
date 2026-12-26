@@ -20,17 +20,35 @@ from app.core.logging import configure_logging
 from app.core.observability import init_observability
 from app.core.security import RequestContextMiddleware, SecurityHeadersMiddleware
 from app.core.storage import storage_health_check
-from app.jobs.scheduler import run_daily_jobs, start_scheduler, stop_scheduler
+from app.jobs.cleanup_job import run_document_cleanup
+from app.jobs.rent_job import run_rent_generation
+from app.jobs.scheduler import (
+    register_cron_job,
+    register_daily_job,
+    run_daily_jobs,
+    start_scheduler,
+    stop_scheduler,
+)
 from app.modules.audit.models import AuditLog
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.models import PasswordResetToken, RefreshToken
 from app.modules.auth.router import router as auth_router
+from app.modules.billing.models import Allocation, Charge, Payment, TenancyLedgerLock
+from app.modules.billing.router import router as billing_router
+from app.modules.billing.service import (
+    has_generated_charges,
+    latest_rent_period_end,
+    on_tenancy_created_hook,
+    on_tenancy_ended_hook,
+    payment_owned_exists,
+)
 from app.modules.documents.models import DocumentRecord
 from app.modules.documents.router import router as documents_router
 from app.modules.documents.service import register_ref_checker
 from app.modules.properties.models import Property
 from app.modules.properties.router import router as properties_router
 from app.modules.properties.service import get_property_or_404
+from app.modules.tenancies import service as tenancies_service
 from app.modules.tenancies.models import Tenancy
 from app.modules.tenancies.router import router as tenancies_router
 from app.modules.tenancies.service import (
@@ -65,6 +83,10 @@ DOCUMENT_MODELS: list[type[Document]] = [
     DocumentRecord,
     Tenant,
     Tenancy,
+    Charge,
+    Payment,
+    Allocation,
+    TenancyLedgerLock,
 ]
 
 # === Append-only API v1 Routers Registry ===
@@ -78,6 +100,7 @@ API_V1_ROUTERS: list[APIRouter] = [
     documents_router,
     tenants_router,
     tenancies_router,
+    billing_router,
 ]
 
 
@@ -113,16 +136,29 @@ async def _check_tenancy_owned(
     return await tenancy_owned_exists(owner_id, ref_id)
 
 
+async def _check_payment_owned(
+    owner_id: PydanticObjectId, ref_id: PydanticObjectId
+) -> bool:
+    return await payment_owned_exists(owner_id, ref_id)
+
+
 def _register_cross_module_hooks() -> None:
     """Wire provider callbacks between isolated modules at startup (append-only)."""
     register_ref_checker("property", _check_property_owned)
     register_ref_checker("unit", _check_unit_owned)
     register_ref_checker("tenant", _check_tenant_owned)
     register_ref_checker("tenancy", _check_tenancy_owned)
+    register_ref_checker("payment", _check_payment_owned)
     units_service.register_occupancy_provider(active_tenancy_map)
     units_service.register_unit_in_use_checker(has_any_tenancy_for_unit)
     units_service.register_active_tenancy_checker(has_active_tenancy_for_units)
     register_tenant_in_use_checker(has_any_tenancy_for_tenant)
+    tenancies_service.register_on_tenancy_created(on_tenancy_created_hook)
+    tenancies_service.register_on_tenancy_ended(on_tenancy_ended_hook)
+    tenancies_service.register_has_generated_charges_checker(has_generated_charges)
+    tenancies_service.register_latest_rent_period_end_checker(latest_rent_period_end)
+    register_daily_job("rent_job", run_rent_generation, order=20)
+    register_cron_job("cleanup_job", run_document_cleanup, hour=2, minute=0)
 
 
 async def _on_startup() -> None:
