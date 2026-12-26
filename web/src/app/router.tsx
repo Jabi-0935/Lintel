@@ -17,8 +17,8 @@ const ForgotPasswordPage = lazy(() =>
 const ResetPasswordPage = lazy(() =>
   import('@/features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
 );
-const HomeStubPage = lazy(() =>
-  import('@/features/home-stub/HomeStubPage').then((m) => ({ default: m.HomeStubPage }))
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
 const MenuPage = lazy(() =>
   import('@/features/menu/MenuPage').then((m) => ({ default: m.MenuPage }))
@@ -52,16 +52,32 @@ const CreateTenancyWizard = lazy(() =>
     default: m.CreateTenancyWizard,
   }))
 );
-const TenancyDetailWithLedgerPage = lazy(() =>
-  import('@/features/ledger/TenancyDetailWithLedgerPage').then((m) => ({
-    default: m.TenancyDetailWithLedgerPage,
+const TenancyDetailWithSettlementPage = lazy(() =>
+  import('@/features/deposits/TenancyDetailWithSettlementPage').then((m) => ({
+    default: m.TenancyDetailWithSettlementPage,
+  }))
+);
+const MoveOutWizardPage = lazy(() =>
+  import('@/features/moveout/MoveOutWizardPage').then((m) => ({
+    default: m.MoveOutWizardPage,
+  }))
+);
+const SettlementSummaryPage = lazy(() =>
+  import('@/features/moveout/SettlementSummaryPage').then((m) => ({
+    default: m.SettlementSummaryPage,
   }))
 );
 const TenancyLedgerPage = lazy(() =>
   import('@/features/ledger/TenancyLedgerPage').then((m) => ({ default: m.TenancyLedgerPage }))
 );
-const MoneyTabPage = lazy(() =>
-  import('@/features/ledger/MoneyTabPage').then((m) => ({ default: m.MoneyTabPage }))
+const MoneyTabWithBills = lazy(() =>
+  import('@/features/bills/MoneyTabWithBills').then((m) => ({ default: m.MoneyTabWithBills }))
+);
+const BillsListPage = lazy(() =>
+  import('@/features/bills/BillsListPage').then((m) => ({ default: m.BillsListPage }))
+);
+const BillDetailPage = lazy(() =>
+  import('@/features/bills/BillDetailPage').then((m) => ({ default: m.BillDetailPage }))
 );
 
 function LazyScreen({ children }: { children: React.ReactNode }) {
@@ -126,7 +142,7 @@ const router = createBrowserRouter([
             path: '/',
             element: (
               <LazyScreen>
-                <HomeStubPage />
+                <DashboardPage />
               </LazyScreen>
             ),
           },
@@ -199,7 +215,23 @@ const router = createBrowserRouter([
             path: '/tenancies/:id',
             element: (
               <LazyScreen>
-                <TenancyDetailWithLedgerPage />
+                <TenancyDetailWithSettlementPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/tenancies/:id/move-out',
+            element: (
+              <LazyScreen>
+                <MoveOutWizardPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/tenancies/:id/settlement',
+            element: (
+              <LazyScreen>
+                <SettlementSummaryPage />
               </LazyScreen>
             ),
           },
@@ -215,18 +247,24 @@ const router = createBrowserRouter([
             path: '/money',
             element: (
               <LazyScreen>
-                <MoneyTabPage />
+                <MoneyTabWithBills />
               </LazyScreen>
             ),
           },
           {
             path: '/bills',
             element: (
-              <RoutePlaceholder
-                title="Utility Bills"
-                subtitle="Phase 5"
-                description="Electricity, water, and municipal bill splits will appear here."
-              />
+              <LazyScreen>
+                <BillsListPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/bills/:id',
+            element: (
+              <LazyScreen>
+                <BillDetailPage />
+              </LazyScreen>
             ),
           },
           {
