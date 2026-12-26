@@ -1780,6 +1780,147 @@
         "title": "DepositRead",
         "type": "object"
       },
+      "DepositStateRead": {
+        "additionalProperties": false,
+        "description": "Security deposit state for a tenancy.",
+        "properties": {
+          "amount_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "is_edited": {
+            "default": false,
+            "title": "Is Edited",
+            "type": "boolean"
+          },
+          "last_edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Edited At"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "received_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received On"
+          },
+          "status": {
+            "enum": [
+              "expected",
+              "received",
+              "settled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenancy_id",
+          "amount_paise",
+          "status",
+          "updated_at"
+        ],
+        "title": "DepositStateRead",
+        "type": "object"
+      },
+      "DepositUpsert": {
+        "additionalProperties": false,
+        "description": "Set or update security deposit expected/received state on a tenancy.",
+        "properties": {
+          "amount_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "received_on": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received On"
+          }
+        },
+        "required": [
+          "amount_paise"
+        ],
+        "title": "DepositUpsert",
+        "type": "object"
+      },
       "DocRefSchema": {
         "additionalProperties": false,
         "description": "Reference to an owner-scoped domain entity.",
@@ -2114,6 +2255,52 @@
           "env"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "LastPeriodAdjustmentRead": {
+        "additionalProperties": false,
+        "description": "Last-period rent adjustment breakdown.",
+        "properties": {
+          "adjusted_amount_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Adjusted Amount Paise",
+            "type": "integer"
+          },
+          "charge_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge Id"
+          },
+          "delta_paise": {
+            "title": "Delta Paise",
+            "type": "integer"
+          },
+          "original_amount_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Original Amount Paise",
+            "type": "integer"
+          },
+          "will_cancel": {
+            "title": "Will Cancel",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "original_amount_paise",
+          "adjusted_amount_paise",
+          "delta_paise",
+          "will_cancel"
+        ],
+        "title": "LastPeriodAdjustmentRead",
         "type": "object"
       },
       "LastPeriodMode": {
@@ -3236,6 +3423,98 @@
         "title": "ResetPasswordRequest",
         "type": "object"
       },
+      "SettlementCommitRequest": {
+        "additionalProperties": false,
+        "description": "Commit move-out settlement atomically.",
+        "properties": {
+          "apply_dues_from_deposit": {
+            "default": true,
+            "title": "Apply Dues From Deposit",
+            "type": "boolean"
+          },
+          "deductions": {
+            "items": {
+              "$ref": "#/components/schemas/SettlementDeductionInput"
+            },
+            "title": "Deductions",
+            "type": "array"
+          },
+          "end_date": {
+            "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "last_period_mode": {
+            "$ref": "#/components/schemas/LastPeriodMode",
+            "default": "prorated"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "refunded_on": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refunded On"
+          }
+        },
+        "required": [
+          "end_date"
+        ],
+        "title": "SettlementCommitRequest",
+        "type": "object"
+      },
+      "SettlementDeductionInput": {
+        "additionalProperties": false,
+        "description": "Itemized deduction line supplied during settlement preview or commit.",
+        "properties": {
+          "amount_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "amount_paise"
+        ],
+        "title": "SettlementDeductionInput",
+        "type": "object"
+      },
       "SettlementDeductionRead": {
         "additionalProperties": false,
         "properties": {
@@ -3255,6 +3534,163 @@
           "amount_paise"
         ],
         "title": "SettlementDeductionRead",
+        "type": "object"
+      },
+      "SettlementPreviewRead": {
+        "additionalProperties": false,
+        "description": "Non-mutating move-out settlement calculation preview.",
+        "properties": {
+          "applied_to_dues_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Applied To Dues Paise",
+            "type": "integer"
+          },
+          "apply_dues_from_deposit": {
+            "title": "Apply Dues From Deposit",
+            "type": "boolean"
+          },
+          "credit_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Note"
+          },
+          "credit_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Credit Paise",
+            "type": "integer"
+          },
+          "deductions": {
+            "items": {
+              "$ref": "#/components/schemas/SettlementDeductionRead"
+            },
+            "title": "Deductions",
+            "type": "array"
+          },
+          "deductions_total_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Deductions Total Paise",
+            "type": "integer"
+          },
+          "deposit_expected_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Deposit Expected Paise",
+            "type": "integer"
+          },
+          "deposit_received_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Deposit Received Paise",
+            "type": "integer"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "last_period_adjustment": {
+            "$ref": "#/components/schemas/LastPeriodAdjustmentRead"
+          },
+          "last_period_mode": {
+            "$ref": "#/components/schemas/LastPeriodMode"
+          },
+          "outstanding_before_adjustment_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Outstanding Before Adjustment Paise",
+            "type": "integer"
+          },
+          "outstanding_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Outstanding Paise",
+            "type": "integer"
+          },
+          "remaining_dues_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Remaining Dues Paise",
+            "type": "integer"
+          },
+          "suggested_refund_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Suggested Refund Paise",
+            "type": "integer"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tenancy_id",
+          "end_date",
+          "last_period_mode",
+          "last_period_adjustment",
+          "outstanding_before_adjustment_paise",
+          "outstanding_paise",
+          "credit_paise",
+          "deposit_expected_paise",
+          "deposit_received_paise",
+          "deductions",
+          "deductions_total_paise",
+          "apply_dues_from_deposit",
+          "applied_to_dues_paise",
+          "suggested_refund_paise",
+          "remaining_dues_paise"
+        ],
+        "title": "SettlementPreviewRead",
+        "type": "object"
+      },
+      "SettlementPreviewRequest": {
+        "additionalProperties": false,
+        "description": "Complex settlement preview request with itemized deductions.",
+        "properties": {
+          "apply_dues_from_deposit": {
+            "default": true,
+            "title": "Apply Dues From Deposit",
+            "type": "boolean"
+          },
+          "deductions": {
+            "items": {
+              "$ref": "#/components/schemas/SettlementDeductionInput"
+            },
+            "title": "Deductions",
+            "type": "array"
+          },
+          "end_date": {
+            "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "last_period_mode": {
+            "$ref": "#/components/schemas/LastPeriodMode",
+            "default": "prorated"
+          }
+        },
+        "required": [
+          "end_date"
+        ],
+        "title": "SettlementPreviewRequest",
         "type": "object"
       },
       "SettlementRead": {
@@ -3325,6 +3761,224 @@
           "settled_at"
         ],
         "title": "SettlementRead",
+        "type": "object"
+      },
+      "SettlementSummaryRead": {
+        "additionalProperties": false,
+        "description": "Shareable settlement summary DTO for settled/ended tenancies.",
+        "properties": {
+          "adjustment_payment_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustment Payment Id"
+          },
+          "applied_to_dues_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Applied To Dues Paise",
+            "type": "integer"
+          },
+          "credit_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Note"
+          },
+          "credit_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Credit Paise",
+            "type": "integer"
+          },
+          "deductions": {
+            "items": {
+              "$ref": "#/components/schemas/SettlementDeductionRead"
+            },
+            "title": "Deductions",
+            "type": "array"
+          },
+          "deductions_total_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Deductions Total Paise",
+            "type": "integer"
+          },
+          "deposit_expected_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Deposit Expected Paise",
+            "type": "integer"
+          },
+          "deposit_mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deposit_received_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Received On"
+          },
+          "deposit_received_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Deposit Received Paise",
+            "type": "integer"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_name": {
+            "title": "Property Name",
+            "type": "string"
+          },
+          "refund_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Refund Paise",
+            "type": "integer"
+          },
+          "refunded_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refunded On"
+          },
+          "remaining_dues_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Remaining Dues Paise",
+            "type": "integer"
+          },
+          "settled_at": {
+            "format": "date-time",
+            "title": "Settled At",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TenancyStatus"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_name": {
+            "title": "Tenant Name",
+            "type": "string"
+          },
+          "tenant_phone": {
+            "title": "Tenant Phone",
+            "type": "string"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tenancy_id",
+          "unit_id",
+          "unit_name",
+          "property_id",
+          "property_name",
+          "tenant_id",
+          "tenant_name",
+          "tenant_phone",
+          "start_date",
+          "end_date",
+          "status",
+          "deposit_expected_paise",
+          "deposit_received_paise",
+          "deductions",
+          "deductions_total_paise",
+          "applied_to_dues_paise",
+          "remaining_dues_paise",
+          "credit_paise",
+          "refund_paise",
+          "settled_at"
+        ],
+        "title": "SettlementSummaryRead",
         "type": "object"
       },
       "SplitMode": {
@@ -9400,6 +10054,93 @@
         ]
       }
     },
+    "/api/v1/tenancies/{tenancy_id}/deposit": {
+      "put": {
+        "operationId": "tenancies_set_deposit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenancy_id",
+            "required": true,
+            "schema": {
+              "title": "Tenancy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositUpsert"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositStateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "deposit_already_settled or archived tenancy"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set expected security deposit or record deposit receipt on a tenancy",
+        "tags": [
+          "deposits"
+        ]
+      }
+    },
     "/api/v1/tenancies/{tenancy_id}/end": {
       "post": {
         "operationId": "tenancies_end",
@@ -9791,6 +10532,383 @@
         "summary": "Delete a future-dated, unused rent revision",
         "tags": [
           "tenancies"
+        ]
+      }
+    },
+    "/api/v1/tenancies/{tenancy_id}/settlement": {
+      "get": {
+        "operationId": "tenancies_get_settlement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenancy_id",
+            "required": true,
+            "schema": {
+              "title": "Tenancy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementSummaryRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy or settlement not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get shareable move-out settlement summary for a settled tenancy",
+        "tags": [
+          "deposits"
+        ]
+      },
+      "post": {
+        "operationId": "tenancies_commit_settlement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenancy_id",
+            "required": true,
+            "schema": {
+              "title": "Tenancy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementCommitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementSummaryRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "deposit_already_settled, overlap, or idempotency conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "settlement_invalid or validation_error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commit move-out settlement atomically (supports Idempotency-Key header)",
+        "tags": [
+          "deposits"
+        ]
+      }
+    },
+    "/api/v1/tenancies/{tenancy_id}/settlement/preview": {
+      "get": {
+        "operationId": "tenancies_preview_settlement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenancy_id",
+            "required": true,
+            "schema": {
+              "title": "Tenancy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_period_mode",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LastPeriodMode",
+              "default": "prorated"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deductions_paise",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Deductions Paise",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "apply_dues_from_deposit",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Apply Dues From Deposit",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementPreviewRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "deposit_already_settled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "settlement_invalid or validation_error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview move-out settlement calculations via query parameters",
+        "tags": [
+          "deposits"
+        ]
+      },
+      "post": {
+        "operationId": "tenancies_preview_settlement_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenancy_id",
+            "required": true,
+            "schema": {
+              "title": "Tenancy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementPreviewRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Tenancy not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "deposit_already_settled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "settlement_invalid or validation_error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview move-out settlement calculations with itemized deductions",
+        "tags": [
+          "deposits"
         ]
       }
     },

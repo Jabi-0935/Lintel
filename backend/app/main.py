@@ -45,6 +45,8 @@ from app.modules.billing.service import (
 from app.modules.bills.models import Bill
 from app.modules.bills.router import router as bills_router
 from app.modules.bills.service import bill_owned_exists
+from app.modules.deposits.router import router as deposits_router
+from app.modules.deposits.service import settlement_required_for_end
 from app.modules.documents.models import DocumentRecord
 from app.modules.documents.router import router as documents_router
 from app.modules.documents.service import register_ref_checker
@@ -106,6 +108,7 @@ API_V1_ROUTERS: list[APIRouter] = [
     tenancies_router,
     billing_router,
     bills_router,
+    deposits_router,
 ]
 
 
@@ -169,6 +172,7 @@ def _register_cross_module_hooks() -> None:
     tenancies_service.register_on_tenancy_ended(on_tenancy_ended_hook)
     tenancies_service.register_has_generated_charges_checker(has_generated_charges)
     tenancies_service.register_latest_rent_period_end_checker(latest_rent_period_end)
+    tenancies_service.register_settlement_required_checker(settlement_required_for_end)
     register_daily_job("rent_job", run_rent_generation, order=20)
     register_cron_job("cleanup_job", run_document_cleanup, hour=2, minute=0)
 
