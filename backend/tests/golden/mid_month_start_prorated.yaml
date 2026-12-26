@@ -1,0 +1,41 @@
+name: mid_month_start_prorated
+description: Tenancy starts mid-month with prorated first stub period, followed by full monthly periods.
+tenancy:
+  start_date: "2026-01-15"
+  billing_day: 1
+  grace_days: 0
+  first_period_mode: prorated
+  initial_rent_paise: 1000000
+steps:
+  - action: generate_rent
+    as_of: "2026-01-15"
+    expect_new_charges:
+      - charge_id: rent_2026-01-15
+        period_start: "2026-01-15"
+        period_end: "2026-01-31"
+        amount_paise: 548387
+
+  - action: generate_rent
+    as_of: "2026-02-01"
+    expect_new_charges:
+      - charge_id: rent_2026-02-01
+        period_start: "2026-02-01"
+        period_end: "2026-02-28"
+        amount_paise: 1000000
+
+  - action: generate_rent
+    as_of: "2026-03-01"
+    expect_new_charges:
+      - charge_id: rent_2026-03-01
+        period_start: "2026-03-01"
+        period_end: "2026-03-31"
+        amount_paise: 1000000
+
+  - action: assert_state
+    as_of: "2026-03-01"
+    expect_balance:
+      charged: 2548387
+      paid: 0
+      allocated: 0
+      outstanding: 2548387
+      credit: 0

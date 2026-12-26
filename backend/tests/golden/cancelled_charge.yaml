@@ -1,0 +1,52 @@
+name: cancelled_charge
+description: Cancelling a paid charge frees its allocations and shifts them to the next oldest open charge.
+tenancy:
+  start_date: "2026-01-01"
+  billing_day: 1
+  grace_days: 0
+  first_period_mode: full
+  initial_rent_paise: 1000000
+steps:
+  - action: generate_rent
+    as_of: "2026-02-01"
+
+  - action: add_charge
+    charge_id: water_jan
+    due_date: "2026-01-10"
+    created_at: "2026-01-10T10:00:00Z"
+    amount_paise: 200000
+
+  - action: add_payment
+    payment_id: pay_1
+    paid_on: "2026-02-02"
+    created_at: "2026-02-02T10:00:00Z"
+    amount_paise: 1200000
+
+  - action: assert_state
+    as_of: "2026-02-02"
+    expect_balance:
+      charged: 2200000
+      paid: 1200000
+      allocated: 1200000
+      outstanding: 1000000
+      credit: 0
+    expect_charge_statuses:
+      rent_2026-01-01: paid
+      water_jan: paid
+      rent_2026-02-01: unpaid
+
+  - action: cancel_charge
+    charge_id: water_jan
+
+  - action: assert_state
+    as_of: "2026-02-05"
+    expect_balance:
+      charged: 2000000
+      paid: 1200000
+      allocated: 1200000
+      outstanding: 800000
+      credit: 0
+    expect_charge_statuses:
+      rent_2026-01-01: paid
+      water_jan: cancelled
+      rent_2026-02-01: partial

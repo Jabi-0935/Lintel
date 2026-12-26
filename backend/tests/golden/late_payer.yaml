@@ -1,0 +1,80 @@
+name: late_payer
+description: Tenant misses due date beyond grace period, receives a manual late fee, and settles in two payments.
+tenancy:
+  start_date: "2026-01-01"
+  billing_day: 1
+  grace_days: 3
+  first_period_mode: full
+  initial_rent_paise: 1000000
+steps:
+  - action: generate_rent
+    as_of: "2026-01-01"
+    expect_new_charges:
+      - charge_id: rent_2026-01-01
+        period_start: "2026-01-01"
+        period_end: "2026-01-31"
+        amount_paise: 1000000
+
+  - action: assert_state
+    as_of: "2026-01-04"
+    expect_balance:
+      charged: 1000000
+      paid: 0
+      allocated: 0
+      outstanding: 1000000
+      credit: 0
+    expect_overdue_count: 0
+    expect_charge_statuses:
+      rent_2026-01-01: unpaid
+
+  - action: assert_state
+    as_of: "2026-01-05"
+    expect_overdue_count: 1
+    expect_overdue_ids:
+      - rent_2026-01-01
+
+  - action: add_charge
+    charge_id: late_fee_1
+    due_date: "2026-01-05"
+    created_at: "2026-01-05T10:00:00Z"
+    amount_paise: 50000
+
+  - action: add_payment
+    payment_id: pay_1
+    paid_on: "2026-01-06"
+    created_at: "2026-01-06T11:00:00Z"
+    amount_paise: 600000
+
+  - action: assert_state
+    as_of: "2026-01-06"
+    expect_balance:
+      charged: 1050000
+      paid: 600000
+      allocated: 600000
+      outstanding: 450000
+      credit: 0
+    expect_overdue_count: 1
+    expect_overdue_ids:
+      - rent_2026-01-01
+    expect_charge_statuses:
+      rent_2026-01-01: partial
+      late_fee_1: unpaid
+
+  - action: add_payment
+    payment_id: pay_2
+    paid_on: "2026-01-10"
+    created_at: "2026-01-10T09:30:00Z"
+    amount_paise: 450000
+
+  - action: assert_state
+    as_of: "2026-01-10"
+    expect_balance:
+      charged: 1050000
+      paid: 1050000
+      allocated: 1050000
+      outstanding: 0
+      credit: 0
+    expect_overdue_count: 0
+    expect_charge_statuses:
+      rent_2026-01-01: paid
+      late_fee_1: paid

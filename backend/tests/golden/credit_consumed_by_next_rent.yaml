@@ -1,0 +1,79 @@
+name: credit_consumed_by_next_rent
+description: Overpayment stays as credit and automatically reduces the next generated monthly rent charge.
+tenancy:
+  start_date: "2026-01-05"
+  billing_day: 5
+  grace_days: 2
+  first_period_mode: full
+  initial_rent_paise: 1200000
+steps:
+  - action: generate_rent
+    as_of: "2026-01-05"
+    expect_new_charges:
+      - charge_id: rent_2026-01-05
+        period_start: "2026-01-05"
+        period_end: "2026-02-04"
+        amount_paise: 1200000
+
+  - action: add_payment
+    payment_id: pay_1
+    paid_on: "2026-01-06"
+    created_at: "2026-01-06T09:00:00Z"
+    amount_paise: 1700000
+
+  - action: assert_state
+    as_of: "2026-01-06"
+    expect_balance:
+      charged: 1200000
+      paid: 1700000
+      allocated: 1200000
+      outstanding: 0
+      credit: 500000
+    expect_charge_statuses:
+      rent_2026-01-05: paid
+
+  - action: generate_rent
+    as_of: "2026-02-05"
+    expect_new_charges:
+      - charge_id: rent_2026-02-05
+        period_start: "2026-02-05"
+        period_end: "2026-03-04"
+        amount_paise: 1200000
+
+  - action: assert_state
+    as_of: "2026-02-05"
+    expect_balance:
+      charged: 2400000
+      paid: 1700000
+      allocated: 1700000
+      outstanding: 700000
+      credit: 0
+    expect_overdue_count: 0
+    expect_charge_statuses:
+      rent_2026-01-05: paid
+      rent_2026-02-05: partial
+
+  - action: assert_state
+    as_of: "2026-02-08"
+    expect_overdue_count: 1
+    expect_overdue_ids:
+      - rent_2026-02-05
+
+  - action: add_payment
+    payment_id: pay_2
+    paid_on: "2026-02-09"
+    created_at: "2026-02-09T14:00:00Z"
+    amount_paise: 700000
+
+  - action: assert_state
+    as_of: "2026-02-09"
+    expect_balance:
+      charged: 2400000
+      paid: 2400000
+      allocated: 2400000
+      outstanding: 0
+      credit: 0
+    expect_overdue_count: 0
+    expect_charge_statuses:
+      rent_2026-01-05: paid
+      rent_2026-02-05: paid
