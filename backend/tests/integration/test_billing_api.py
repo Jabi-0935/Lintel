@@ -1039,3 +1039,126 @@ async def test_reallocation_transaction_rollback_preserves_allocations_and_settl
         assert final_bal.allocated == 672_581
         assert final_bal.outstanding == 0
         assert final_bal.credit == 0
+
+
+@pytest.mark.asyncio
+async def test_settlement_full_mode_reallocates_credit_and_catchup_end_generates_final_rent(
+    async_client: AsyncClient,
+    owner: Any,
+    auth_headers: dict[str, str],
+    freeze_date: Any,
+) -> None:
+    assert owner.id is not None
+    settings = get_settings()
+
+    # Case 1: Unallocated credit alongside open dues when adjust_last_period_mode="full"
+    with freeze_date("2026-02-01"):
+        _, _, t1 = await _setup_active_tenancy(
+            async_client,
+            auth_headers,
+            owner_id=owner.id,
+            start_date="2026-01-01",
+            billing_day=1,
+            agreed_rent_paise=1_000_000,
+        )
+        t1_oid = PydanticObjectId(t1["id"])
+        ledger1 = (
+            await async_client.get(
+                f"/api/v1/tenancies/{t1['id']}/ledger", headers=auth_headers
+            )
+        ).json()
+        jan_ch = next(
+            c for c in ledger1["charges"] if c["period_start"] == "2026-01-01"
+        )
+
+        # Manual allocation of 400,000 from a 1,200,000 payment -> 800,000 unallocated credit
+        # while Jan (600,000) and Feb (1,000,000) remain open.
+        pay_res = await async_client.post(
+            "/api/v1/payments",
+            json={
+                "tenancy_id": t1["id"],
+                "amount_paise": 1_200_000,
+                "paid_on": "2026-02-01",
+                "mode": "upi",
+                "allocations": [{"charge_id": jan_ch["id"], "amount_paise": 400_000}],
+            },
+            headers=auth_headers,
+        )
+        assert pay_res.status_code == 201
+        assert pay_res.json()["unallocated_paise"] == 800_000
+
+        t1_doc = await tenancies_service.get_tenancy_or_404(owner.id, t1_oid)
+        async with transaction() as session:
+            await billing_service.adjust_last_period_for_settlement(
+                owner_id=owner.id,
+                actor_id=owner.id,
+                tenancy=t1_doc,
+                end_date=date(2026, 2, 14),
+                last_period_mode=LastPeriodMode.FULL,
+                session=session,
+            )
+            bal1 = await billing_service.tenancy_balance(
+                owner.id, t1_oid, session=session
+            )
+            assert bal1.charged == 2_000_000
+            assert bal1.paid == 1_200_000
+            assert bal1.allocated == 1_200_000
+            assert bal1.outstanding == 800_000
+            assert bal1.credit == 0
+
+    # Case 2: Scheduled move-out end_date=2026-04-09; server misses 2026-04-01 and runs
+    # catch-up on 2026-04-10 -> status_job ends tenancy BEFORE rent_job, yet April 1..9
+    # prorated rent (300,000) is still generated and adjusted atomically!
+    with freeze_date("2026-03-20"):
+        _, _, t2 = await _setup_active_tenancy(
+            async_client,
+            auth_headers,
+            owner_id=owner.id,
+            start_date="2026-03-01",
+            billing_day=1,
+            agreed_rent_paise=1_000_000,
+        )
+        t2_oid = PydanticObjectId(t2["id"])
+
+        # Preview before April 1 exists projects April 1..30 (1,000,000) -> prorated 300,000
+        proj_prev = await billing_service.preview_last_period_adjustment(
+            owner.id,
+            t2_oid,
+            end_date=date(2026, 4, 9),
+            last_period_mode=LastPeriodMode.PRORATED,
+        )
+        assert proj_prev.charge_id is None
+        assert proj_prev.original_amount_paise == 1_000_000
+        assert proj_prev.adjusted_amount_paise == 300_000
+        assert proj_prev.delta_paise == -700_000
+        assert proj_prev.will_cancel is False
+
+        # Schedule future move-out on 2026-04-09
+        sched_end = await async_client.post(
+            f"/api/v1/tenancies/{t2['id']}/end",
+            json={"end_date": "2026-04-09", "last_period_mode": "prorated"},
+            headers=auth_headers,
+        )
+        assert sched_end.status_code == 200
+        assert sched_end.json()["status"] == "active"
+
+    with freeze_date("2026-04-10"):
+        daily = await async_client.post(
+            "/api/v1/internal/jobs/run-daily",
+            headers={"X-Job-Secret": settings.internal_job_secret},
+        )
+        assert daily.status_code == 200, daily.text
+        assert t2["id"] in daily.json()["status_transitions"]["ended_ids"]
+
+        ledger2 = (
+            await async_client.get(
+                f"/api/v1/tenancies/{t2['id']}/ledger", headers=auth_headers
+            )
+        ).json()
+        apr_charges = [
+            c for c in ledger2["charges"] if c["period_start"] == "2026-04-01"
+        ]
+        assert len(apr_charges) == 1
+        assert apr_charges[0]["amount_paise"] == 300_000
+        assert apr_charges[0]["is_edited"] is True
+        assert ledger2["balance"]["charged"] == 1_300_000

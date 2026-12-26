@@ -82,7 +82,7 @@ async def get_settlement_preview(
     tenancy_id: str,
     end_date: date | None = Query(default=None),
     last_period_mode: LastPeriodMode = Query(default=LastPeriodMode.PRORATED),
-    deductions_paise: int = Query(default=0, ge=0),
+    deductions_paise: int = Query(default=0, ge=0, le=9_000_000_000_000_000_000),
     apply_dues_from_deposit: bool = Query(default=True),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> SettlementPreviewRead:

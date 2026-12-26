@@ -14,7 +14,14 @@ from app.core.db import transaction
 from app.core.errors import DomainError, ErrorCode
 from app.domain.allocation import OpenCharge, OpenPayment, reallocate_all
 from app.domain.dues import tenancy_balance as domain_tenancy_balance
-from app.domain.rent import LastPeriodMode
+from app.domain.periods import FirstPeriodMode, period_for, periods_between
+from app.domain.rent import (
+    LastPeriodMode,
+    Revision,
+    last_period_adjustment,
+    rent_charge_amount,
+    rent_for_period,
+)
 from app.modules.billing import service as billing_service
 from app.modules.deposits.schemas import (
     DepositStateRead,
@@ -317,7 +324,14 @@ async def preview_settlement(
     )
 
     open_charges: list[OpenCharge] = []
+    existing_rent_starts: set[date] = set()
     for ch in ledger.charges:
+        if (
+            ch.type == "rent"
+            and ch.cancelled_at is None
+            and ch.period_start is not None
+        ):
+            existing_rent_starts.add(ch.period_start)
         is_target = adj.charge_id is not None and ch.id == adj.charge_id
         is_cancelled = adj.will_cancel if is_target else (ch.cancelled_at is not None)
         amt = (
@@ -335,6 +349,73 @@ async def preview_settlement(
                 cancelled=is_cancelled,
             )
         )
+
+    adj_read = LastPeriodAdjustmentRead(
+        charge_id=adj.charge_id,
+        original_amount_paise=adj.original_amount_paise,
+        adjusted_amount_paise=adj.adjusted_amount_paise,
+        delta_paise=adj.delta_paise,
+        will_cancel=adj.will_cancel,
+    )
+
+    # Project unbilled rent periods up to effective_end_date to match commit_settlement
+    if (
+        tenancy.archived_at is None
+        and str(tenancy.status) != "upcoming"
+        and effective_end_date >= tenancy.start_date
+    ):
+        revisions = [
+            Revision(
+                effective_from=rev.effective_from,
+                amount_paise=rev.amount_paise,
+                reason=rev.reason,
+            )
+            for rev in tenancy.rent_revisions
+        ]
+        first_mode = FirstPeriodMode(tenancy.first_period_mode)
+        projected_ts = _ensure_utc(clock.now_utc())
+        for p in periods_between(
+            tenancy.start_date, tenancy.billing_day, effective_end_date
+        ):
+            if p.start in existing_rent_starts:
+                continue
+            monthly_rent = rent_for_period(revisions, p.start)
+            full_days = period_for(tenancy.billing_day, p.start).days
+            raw_amt = rent_charge_amount(p, full_days, monthly_rent, first_mode)
+            if p.start <= effective_end_date <= p.end:
+                adjusted_amt = last_period_adjustment(
+                    p, effective_end_date, raw_amt, last_period_mode
+                )
+                will_cancel = adjusted_amt == 0
+                open_charges.append(
+                    OpenCharge(
+                        charge_id=f"projected:{p.start.isoformat()}",
+                        due_date=p.start,
+                        created_at=projected_ts,
+                        amount_paise=adjusted_amt if not will_cancel else raw_amt,
+                        allocated_paise=0,
+                        cancelled=will_cancel,
+                    )
+                )
+                if adj.charge_id is None:
+                    adj_read = LastPeriodAdjustmentRead(
+                        charge_id=None,
+                        original_amount_paise=raw_amt,
+                        adjusted_amount_paise=adjusted_amt,
+                        delta_paise=adjusted_amt - raw_amt,
+                        will_cancel=will_cancel,
+                    )
+            else:
+                open_charges.append(
+                    OpenCharge(
+                        charge_id=f"projected:{p.start.isoformat()}",
+                        due_date=p.start,
+                        created_at=projected_ts,
+                        amount_paise=raw_amt,
+                        allocated_paise=0,
+                        cancelled=False,
+                    )
+                )
 
     open_payments = [
         OpenPayment(
@@ -376,13 +457,7 @@ async def preview_settlement(
         tenancy_id=str(tenancy.id),
         end_date=effective_end_date,
         last_period_mode=last_period_mode,
-        last_period_adjustment=LastPeriodAdjustmentRead(
-            charge_id=adj.charge_id,
-            original_amount_paise=adj.original_amount_paise,
-            adjusted_amount_paise=adj.adjusted_amount_paise,
-            delta_paise=adj.delta_paise,
-            will_cancel=adj.will_cancel,
-        ),
+        last_period_adjustment=adj_read,
         outstanding_before_adjustment_paise=ledger.balance.outstanding,
         outstanding_paise=bal_after.outstanding,
         credit_paise=bal_after.credit,

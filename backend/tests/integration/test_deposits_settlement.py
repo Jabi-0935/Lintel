@@ -816,3 +816,185 @@ async def test_cross_owner_404_isolation_and_unsettled_get(
                 method, url, json=body, headers=second_owner_headers
             )
             assert resp.status_code == 404, f"{method} {url} gave {resp.status_code}"
+
+
+@pytest.mark.asyncio
+async def test_settlement_preview_query_bounds_and_unallocated_credit_full_mode(
+    async_client: AsyncClient,
+    owner: Any,
+    auth_headers: dict[str, str],
+    freeze_date: Callable[[date | str], AbstractContextManager[None]],
+) -> None:
+    assert owner.id is not None
+
+    with freeze_date("2026-02-28"):
+        _, _, tenancy = await _setup_tenancy(
+            async_client,
+            auth_headers,
+            owner_id=owner.id,
+            start_date="2026-01-01",
+            billing_day=1,
+            agreed_rent_paise=1_000_000,
+        )
+        tid = tenancy["id"]
+
+        await async_client.put(
+            f"/api/v1/tenancies/{tid}/deposit",
+            json={
+                "amount_paise": 2_000_000,
+                "received_on": "2026-01-01",
+                "mode": "upi",
+            },
+            headers=auth_headers,
+        )
+
+        # Overflowing deductions_paise query param -> 422 validation_error (never 500)
+        overflow_res = await async_client.get(
+            f"/api/v1/tenancies/{tid}/settlement/preview",
+            params={"deductions_paise": "9223372036854775808"},
+            headers=auth_headers,
+        )
+        assert overflow_res.status_code == 422
+        assert overflow_res.json()["error"]["code"] == "validation_error"
+
+        # Fetch Jan & Feb charges, pay 1,500,000 manually allocated ONLY to Jan (1,000,000)
+        # leaving 500,000 unallocated credit alongside 1,000,000 open Feb dues.
+        ledger = await async_client.get(
+            f"/api/v1/tenancies/{tid}/ledger", headers=auth_headers
+        )
+        assert ledger.status_code == 200
+        jan_charge = next(
+            c for c in ledger.json()["charges"] if c["period_start"] == "2026-01-01"
+        )
+        pay_res = await async_client.post(
+            "/api/v1/payments",
+            json={
+                "tenancy_id": tid,
+                "amount_paise": 1_500_000,
+                "paid_on": "2026-01-05",
+                "mode": "upi",
+                "allocations": [
+                    {"charge_id": jan_charge["id"], "amount_paise": 1_000_000}
+                ],
+            },
+            headers=auth_headers,
+        )
+        assert pay_res.status_code == 201
+        assert pay_res.json()["unallocated_paise"] == 500_000
+
+        # Preview with last_period_mode="full" must reallocate credit -> 500,000 due
+        prev_res = await async_client.post(
+            f"/api/v1/tenancies/{tid}/settlement/preview",
+            json={
+                "end_date": "2026-02-28",
+                "last_period_mode": "full",
+                "apply_dues_from_deposit": True,
+            },
+            headers=auth_headers,
+        )
+        assert prev_res.status_code == 200
+        pv = prev_res.json()
+        assert pv["outstanding_paise"] == 500_000
+        assert pv["credit_paise"] == 0
+        assert pv["applied_to_dues_paise"] == 500_000
+        assert pv["suggested_refund_paise"] == 1_500_000
+        assert pv["remaining_dues_paise"] == 0
+
+        # Commit with last_period_mode="full" must match preview exactly
+        commit_res = await async_client.post(
+            f"/api/v1/tenancies/{tid}/settlement",
+            json={
+                "end_date": "2026-02-28",
+                "last_period_mode": "full",
+                "apply_dues_from_deposit": True,
+            },
+            headers=auth_headers,
+        )
+        assert commit_res.status_code == 200
+        cm = commit_res.json()
+        assert cm["applied_to_dues_paise"] == pv["applied_to_dues_paise"]
+        assert cm["refund_paise"] == pv["suggested_refund_paise"]
+        assert cm["remaining_dues_paise"] == pv["remaining_dues_paise"]
+        assert cm["credit_paise"] == pv["credit_paise"]
+
+
+@pytest.mark.asyncio
+async def test_settlement_future_moveout_projects_unbilled_period_matching_commit(
+    async_client: AsyncClient,
+    owner: Any,
+    auth_headers: dict[str, str],
+    freeze_date: Callable[[date | str], AbstractContextManager[None]],
+) -> None:
+    assert owner.id is not None
+
+    with freeze_date("2026-01-20"):
+        _, unit, tenancy = await _setup_tenancy(
+            async_client,
+            auth_headers,
+            owner_id=owner.id,
+            start_date="2026-01-01",
+            billing_day=1,
+            agreed_rent_paise=1_000_000,
+        )
+        tid = tenancy["id"]
+
+        await async_client.put(
+            f"/api/v1/tenancies/{tid}/deposit",
+            json={
+                "amount_paise": 2_000_000,
+                "received_on": "2026-01-01",
+                "mode": "upi",
+            },
+            headers=auth_headers,
+        )
+
+        # Pay Jan rent in full; Feb rent is NOT billed yet on 2026-01-20
+        await async_client.post(
+            "/api/v1/payments",
+            json={
+                "tenancy_id": tid,
+                "amount_paise": 1_000_000,
+                "paid_on": "2026-01-02",
+                "mode": "upi",
+            },
+            headers=auth_headers,
+        )
+
+        # Preview move-out on 2026-02-14 (within 30 days) -> prorates Feb (500,000)
+        prev_res = await async_client.post(
+            f"/api/v1/tenancies/{tid}/settlement/preview",
+            json={
+                "end_date": "2026-02-14",
+                "last_period_mode": "prorated",
+                "apply_dues_from_deposit": True,
+            },
+            headers=auth_headers,
+        )
+        assert prev_res.status_code == 200
+        pv = prev_res.json()
+        assert pv["last_period_adjustment"]["original_amount_paise"] == 1_000_000
+        assert pv["last_period_adjustment"]["adjusted_amount_paise"] == 500_000
+        assert pv["outstanding_paise"] == 500_000
+        assert pv["applied_to_dues_paise"] == 500_000
+        assert pv["suggested_refund_paise"] == 1_500_000
+        assert "future_end_date" in pv["warnings"]
+
+        # Commit must produce the exact same figures
+        commit_res = await async_client.post(
+            f"/api/v1/tenancies/{tid}/settlement",
+            json={
+                "end_date": "2026-02-14",
+                "last_period_mode": "prorated",
+                "apply_dues_from_deposit": True,
+            },
+            headers=auth_headers,
+        )
+        assert commit_res.status_code == 200
+        cm = commit_res.json()
+        assert cm["applied_to_dues_paise"] == pv["applied_to_dues_paise"]
+        assert cm["refund_paise"] == pv["suggested_refund_paise"]
+        assert cm["remaining_dues_paise"] == pv["remaining_dues_paise"]
+        assert cm["credit_paise"] == pv["credit_paise"]
+        assert (
+            await async_client.get(f"/api/v1/units/{unit['id']}", headers=auth_headers)
+        ).json()["occupancy"] == "vacant"

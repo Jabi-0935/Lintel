@@ -12246,6 +12246,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 9000000000000000000,
               "minimum": 0,
               "title": "Deductions Paise",
               "type": "integer"

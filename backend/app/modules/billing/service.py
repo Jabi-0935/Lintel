@@ -1450,6 +1450,83 @@ def _rent_label(p: Period) -> str:
     return f"Rent ({p.start.strftime('%b %Y')})"
 
 
+async def _generate_rent_in_session(
+    tenancy: Tenancy,
+    until_date: date,
+    *,
+    actor_id: PydanticObjectId,
+    session: AsyncIOMotorClientSession,
+) -> list[Charge]:
+    """Generate missing rent charges up to until_date inside active session/lock."""
+    assert tenancy.id is not None
+    tenancy_id = tenancy.id
+    if tenancy.archived_at is not None or until_date < tenancy.start_date:
+        return []
+
+    periods = periods_between(tenancy.start_date, tenancy.billing_day, until_date)
+    if not periods:
+        return []
+
+    revisions = [
+        Revision(
+            effective_from=rev.effective_from,
+            amount_paise=rev.amount_paise,
+            reason=rev.reason,
+        )
+        for rev in tenancy.rent_revisions
+    ]
+    first_mode = FirstPeriodMode(tenancy.first_period_mode)
+
+    existing = await Charge.find_owned(
+        tenancy.owner_id,
+        Charge.tenancy_id == tenancy_id,
+        Charge.type == ChargeType.RENT,
+        {"cancelled_at": None},
+        session=session,
+    ).to_list()
+    existing_starts = {
+        ch.period_start for ch in existing if ch.period_start is not None
+    }
+
+    created: list[Charge] = []
+    for p in periods:
+        if p.start in existing_starts:
+            continue
+        monthly_rent = rent_for_period(revisions, p.start)
+        full_days = period_for(tenancy.billing_day, p.start).days
+        amt = rent_charge_amount(p, full_days, monthly_rent, first_mode)
+        charge = Charge(
+            owner_id=tenancy.owner_id,
+            tenancy_id=tenancy_id,
+            unit_id=tenancy.unit_id,
+            tenant_id=tenancy.tenant_id,
+            type=ChargeType.RENT,
+            label=_rent_label(p),
+            period_start=p.start,
+            period_end=p.end,
+            amount_paise=amt,
+            due_date=p.start,
+            source=ChargeSource.SYSTEM,
+        )
+        await charge.insert(session=session)
+        assert charge.id is not None
+        await audit_service.record(
+            owner_id=tenancy.owner_id,
+            actor_id=actor_id,
+            entity_type="charge",
+            entity_id=charge.id,
+            action="create",
+            before=None,
+            after=_charge_snapshot(charge),
+            session=session,
+        )
+        created.append(charge)
+
+    if created:
+        await _apply_available_credit_fifo(tenancy.owner_id, tenancy_id, session)
+    return created
+
+
 async def generate_rent_for_tenancy(
     tenancy: Tenancy,
     as_of_date: date | None = None,
@@ -1472,73 +1549,16 @@ async def generate_rent_for_tenancy(
     if until_date < tenancy.start_date:
         return []
 
-    periods = periods_between(tenancy.start_date, tenancy.billing_day, until_date)
-    if not periods:
-        return []
-
-    revisions = [
-        Revision(
-            effective_from=rev.effective_from,
-            amount_paise=rev.amount_paise,
-            reason=rev.reason,
-        )
-        for rev in tenancy.rent_revisions
-    ]
-    first_mode = FirstPeriodMode(tenancy.first_period_mode)
     effective_actor = actor_id or tenancy.owner_id
     tenancy_id = tenancy.id
 
     async def _apply(active_session: AsyncIOMotorClientSession) -> list[Charge]:
-        existing = await Charge.find_owned(
-            tenancy.owner_id,
-            Charge.tenancy_id == tenancy_id,
-            Charge.type == ChargeType.RENT,
-            {"cancelled_at": None},
+        return await _generate_rent_in_session(
+            tenancy,
+            until_date,
+            actor_id=effective_actor,
             session=active_session,
-        ).to_list()
-        existing_starts = {
-            ch.period_start for ch in existing if ch.period_start is not None
-        }
-
-        created: list[Charge] = []
-        for p in periods:
-            if p.start in existing_starts:
-                continue
-            monthly_rent = rent_for_period(revisions, p.start)
-            full_days = period_for(tenancy.billing_day, p.start).days
-            amt = rent_charge_amount(p, full_days, monthly_rent, first_mode)
-            charge = Charge(
-                owner_id=tenancy.owner_id,
-                tenancy_id=tenancy_id,
-                unit_id=tenancy.unit_id,
-                tenant_id=tenancy.tenant_id,
-                type=ChargeType.RENT,
-                label=_rent_label(p),
-                period_start=p.start,
-                period_end=p.end,
-                amount_paise=amt,
-                due_date=p.start,
-                source=ChargeSource.SYSTEM,
-            )
-            await charge.insert(session=active_session)
-            assert charge.id is not None
-            await audit_service.record(
-                owner_id=tenancy.owner_id,
-                actor_id=effective_actor,
-                entity_type="charge",
-                entity_id=charge.id,
-                action="create",
-                before=None,
-                after=_charge_snapshot(charge),
-                session=active_session,
-            )
-            created.append(charge)
-
-        if created:
-            await _apply_available_credit_fifo(
-                tenancy.owner_id, tenancy_id, active_session
-            )
-        return created
+        )
 
     return await _run_tenancy_transaction(
         tenancy.owner_id, tenancy_id, _apply, session=session
@@ -1588,11 +1608,23 @@ async def adjust_last_period_for_settlement(
     last_period_mode: LastPeriodMode,
     session: AsyncIOMotorClientSession | None = None,
 ) -> Charge | None:
-    """Apply last_period_adjustment to final rent charge covering end_date."""
+    """Generate unbilled rent up to end_date, adjust final charge, and reallocate."""
     assert tenancy.id is not None
     tenancy_id = tenancy.id
 
     async def _apply(active_session: AsyncIOMotorClientSession) -> Charge | None:
+        if (
+            tenancy.archived_at is None
+            and str(tenancy.status) != "upcoming"
+            and end_date >= tenancy.start_date
+        ):
+            await _generate_rent_in_session(
+                tenancy,
+                end_date,
+                actor_id=actor_id,
+                session=active_session,
+            )
+
         rent_charges = await Charge.find_owned(
             owner_id,
             Charge.tenancy_id == tenancy_id,
@@ -1602,6 +1634,7 @@ async def adjust_last_period_for_settlement(
         ).to_list()
         target = _find_covering_rent_charge(rent_charges, end_date)
         if target is None or target.period_start is None or target.period_end is None:
+            await _run_reallocate_all(owner_id, tenancy_id, active_session)
             return None
 
         days = (target.period_end - target.period_start).days + 1
@@ -1624,7 +1657,6 @@ async def adjust_last_period_for_settlement(
             target.cancelled_at = clock.now_utc()
             target.cancel_reason = "Move-out last period none"
             await target.replace(session=active_session)
-            await _run_reallocate_all(owner_id, tenancy_id, active_session)
             await audit_service.record(
                 owner_id=owner_id,
                 actor_id=actor_id,
@@ -1639,7 +1671,6 @@ async def adjust_last_period_for_settlement(
             target.amount_paise = adjusted
             target.last_edited_at = clock.now_utc()
             await target.replace(session=active_session)
-            await _run_reallocate_all(owner_id, tenancy_id, active_session)
             await audit_service.record(
                 owner_id=owner_id,
                 actor_id=actor_id,
@@ -1650,6 +1681,8 @@ async def adjust_last_period_for_settlement(
                 after=_charge_snapshot(target),
                 session=active_session,
             )
+
+        await _run_reallocate_all(owner_id, tenancy_id, active_session)
         return target
 
     return await _run_tenancy_transaction(owner_id, tenancy_id, _apply, session=session)
@@ -2236,34 +2269,77 @@ async def preview_last_period_adjustment(
         session=session,
     ).to_list()
     target = _find_covering_rent_charge(rent_charges, end_date)
-    if target is None or target.period_start is None or target.period_end is None:
+    if (
+        target is not None
+        and target.period_start is not None
+        and target.period_end is not None
+    ):
+        days = (target.period_end - target.period_start).days + 1
+        period_obj = Period(
+            start=target.period_start,
+            end=target.period_end,
+            days=days,
+            is_stub=target.period_start.day != tenancy.billing_day,
+        )
+        adjusted = last_period_adjustment(
+            period_obj,
+            end_date,
+            target.amount_paise,
+            last_period_mode,
+        )
         return LastPeriodAdjustmentPreview(
-            charge_id=None,
-            original_amount_paise=0,
-            adjusted_amount_paise=0,
-            delta_paise=0,
-            will_cancel=False,
+            charge_id=str(target.id),
+            original_amount_paise=target.amount_paise,
+            adjusted_amount_paise=adjusted,
+            delta_paise=adjusted - target.amount_paise,
+            will_cancel=adjusted == 0,
         )
 
-    days = (target.period_end - target.period_start).days + 1
-    period_obj = Period(
-        start=target.period_start,
-        end=target.period_end,
-        days=days,
-        is_stub=target.period_start.day != tenancy.billing_day,
-    )
-    adjusted = last_period_adjustment(
-        period_obj,
-        end_date,
-        target.amount_paise,
-        last_period_mode,
-    )
+    if (
+        tenancy.archived_at is None
+        and str(tenancy.status) != "upcoming"
+        and end_date >= tenancy.start_date
+    ):
+        periods = periods_between(tenancy.start_date, tenancy.billing_day, end_date)
+        covering = [p for p in periods if p.start <= end_date <= p.end]
+        if covering:
+            p_last = covering[-1]
+            revisions = [
+                Revision(
+                    effective_from=rev.effective_from,
+                    amount_paise=rev.amount_paise,
+                    reason=rev.reason,
+                )
+                for rev in tenancy.rent_revisions
+            ]
+            monthly_rent = rent_for_period(revisions, p_last.start)
+            full_days = period_for(tenancy.billing_day, p_last.start).days
+            orig_amt = rent_charge_amount(
+                p_last,
+                full_days,
+                monthly_rent,
+                FirstPeriodMode(tenancy.first_period_mode),
+            )
+            adjusted = last_period_adjustment(
+                p_last,
+                end_date,
+                orig_amt,
+                last_period_mode,
+            )
+            return LastPeriodAdjustmentPreview(
+                charge_id=None,
+                original_amount_paise=orig_amt,
+                adjusted_amount_paise=adjusted,
+                delta_paise=adjusted - orig_amt,
+                will_cancel=adjusted == 0,
+            )
+
     return LastPeriodAdjustmentPreview(
-        charge_id=str(target.id),
-        original_amount_paise=target.amount_paise,
-        adjusted_amount_paise=adjusted,
-        delta_paise=adjusted - target.amount_paise,
-        will_cancel=adjusted == 0,
+        charge_id=None,
+        original_amount_paise=0,
+        adjusted_amount_paise=0,
+        delta_paise=0,
+        will_cancel=False,
     )
 
 
