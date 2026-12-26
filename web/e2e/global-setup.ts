@@ -54,4 +54,3 @@ print(f"Cleared E2E collections in {os.environ['MONGODB_DB']}")
     console.warn('Warning: Could not clear Mailpit messages before E2E run:', err);
   }
 }
-

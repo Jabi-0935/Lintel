@@ -99,7 +99,7 @@ test.describe('Documents Upload (MinIO Presigned PUT), Viewer, Archive & KYC Che
     await expect(page).toHaveURL(/\/bills\/[a-f0-9]+$/);
     await expect(page.getByRole('heading', { name: 'Bill Copy' })).toBeVisible();
     await page.getByRole('button', { name: 'View' }).first().click();
-    await expect(page.getByRole('heading', { name: 'electricity bill copy' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'bescom-bill.pdf' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Download' })).toHaveAttribute(
       'href',
       /bescom-bill\.pdf/
