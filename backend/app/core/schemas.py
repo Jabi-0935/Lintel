@@ -18,24 +18,30 @@ from pydantic import (
 )
 
 _OBJECT_ID_HEX_RE = re.compile(r"^[0-9a-fA-F]{24}$")
+MAX_PAYLOAD_DEPTH = 64
 
 
-def sanitize_no_mongo_operators(val: Any) -> Any:
-    """Recursively reject `$`-prefixed keys in user-supplied dictionaries."""
-    if isinstance(val, dict):
-        raw_dict = cast(dict[Any, Any], val)
-        cleaned: dict[Any, Any] = {}
-        for k, v in raw_dict.items():
-            if isinstance(k, str) and (k.startswith("$") or "\x00" in k):
-                raise ValueError(f"Disallowed key '{k}' in payload")
-            cleaned[k] = sanitize_no_mongo_operators(v)
-        return cleaned
-    if isinstance(val, list):
-        raw_list = cast(list[Any], val)
-        return [sanitize_no_mongo_operators(item) for item in raw_list]
-    if isinstance(val, tuple):
-        raw_tuple = cast(tuple[Any, ...], val)
-        return tuple(sanitize_no_mongo_operators(item) for item in raw_tuple)
+def sanitize_no_mongo_operators(val: Any, *, max_depth: int = MAX_PAYLOAD_DEPTH) -> Any:
+    """Iteratively reject `$`-prefixed keys and excessive nesting in payloads."""
+    stack: list[tuple[Any, int]] = [(val, 0)]
+    while stack:
+        current, depth = stack.pop()
+        if isinstance(current, dict):
+            if depth > max_depth:
+                raise ValueError("Maximum payload nesting depth exceeded")
+            raw_dict = cast(dict[Any, Any], current)
+            for k, v in raw_dict.items():
+                if isinstance(k, str) and (k.startswith("$") or "\x00" in k):
+                    raise ValueError(f"Disallowed key '{k}' in payload")
+                if isinstance(v, (dict, list, tuple)):
+                    stack.append((cast(Any, v), depth + 1))
+        elif isinstance(current, (list, tuple)):
+            if depth > max_depth:
+                raise ValueError("Maximum payload nesting depth exceeded")
+            seq = cast(list[Any] | tuple[Any, ...], current)
+            for item in seq:
+                if isinstance(item, (dict, list, tuple)):
+                    stack.append((cast(Any, item), depth + 1))
     return val
 
 

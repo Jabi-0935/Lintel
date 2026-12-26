@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import logging
 import os
@@ -56,7 +57,7 @@ from app.core.idempotency import (  # noqa: E402
     release_idempotency,
 )
 from app.core.logging import JsonFormatter, redact_pii, request_id_var  # noqa: E402
-from app.core.pagination import paginate  # noqa: E402
+from app.core.pagination import decode_cursor, paginate  # noqa: E402
 from app.core.schemas import StrictBaseModel, sanitize_no_mongo_operators  # noqa: E402
 from app.core.security import (  # noqa: E402
     SlidingWindowRateLimiter,
@@ -742,3 +743,117 @@ async def test_forgot_and_reset_password_via_mailpit(app_client: AsyncClient) ->
     assert get_database().name == get_settings().mongodb_db
     # Ensure RefreshToken model exists and records were persisted
     assert await RefreshToken.find(RefreshToken.user_id == user.id).count() >= 1
+
+
+@pytest.mark.asyncio
+async def test_concurrent_refresh_and_reset_password_race_safety(
+    app_client: AsyncClient,
+) -> None:
+    await _clear_mailpit()
+    reg = await _register_owner(app_client, email="race.owner@example.com")
+    assert reg.status_code == 201
+    r1 = reg.json()["refresh_token"]
+    assert r1
+
+    # 5 concurrent POST /auth/refresh calls on the same refresh token:
+    # 0 server 500s, at most 1 winner, all losers 401 token_reused, and family/r2 revoked.
+    refresh_responses = await asyncio.gather(
+        *[
+            app_client.post("/api/v1/auth/refresh", json={"refresh_token": r1})
+            for _ in range(5)
+        ]
+    )
+    statuses = [resp.status_code for resp in refresh_responses]
+    assert all(code in (200, 401) for code in statuses), statuses
+    assert statuses.count(200) <= 1
+    for resp in refresh_responses:
+        if resp.status_code == 401:
+            assert resp.json()["error"]["code"] == "token_reused"
+        else:
+            r2 = resp.json()["refresh_token"]
+            assert r2
+            # Because concurrent reuse occurred, the entire family (incl. r2) is revoked
+            follow_up = await app_client.post(
+                "/api/v1/auth/refresh", json={"refresh_token": r2}
+            )
+            assert follow_up.status_code == 401
+            assert follow_up.json()["error"]["code"] == "token_reused"
+
+    # 2 concurrent POST /auth/reset-password calls on the same single-use token
+    forgot = await app_client.post(
+        "/api/v1/auth/forgot-password",
+        json={"email": "race.owner@example.com"},
+    )
+    assert forgot.status_code == 202
+
+    messages: list[dict[str, Any]] = []
+    for _ in range(10):
+        messages = await _list_mailpit_messages()
+        if messages:
+            break
+        await asyncio.sleep(0.1)
+    assert len(messages) == 1
+    detail = await _get_mailpit_message(messages[0]["ID"])
+    text_content = str(detail.get("Text", "")) + str(detail.get("HTML", ""))
+    match = re.search(r"token=([A-Za-z0-9_\-]+)", text_content)
+    assert match is not None
+    reset_token = match.group(1)
+
+    reset_responses = await asyncio.gather(
+        *[
+            app_client.post(
+                "/api/v1/auth/reset-password",
+                json={"token": reset_token, "new_password": "RaceSafePassword1!"},
+            )
+            for _ in range(2)
+        ]
+    )
+    reset_statuses = sorted(resp.status_code for resp in reset_responses)
+    assert reset_statuses == [200, 401], reset_statuses
+    for resp in reset_responses:
+        if resp.status_code == 401:
+            assert resp.json()["error"]["code"] == "reset_token_invalid"
+
+
+@pytest.mark.asyncio
+async def test_deep_nesting_returns_422_and_cursor_rejects_nan_infinity(
+    app_client: AsyncClient,
+) -> None:
+    # 1200-level nested JSON must return 422 validation_error, never 500 RecursionError
+    nested_raw = ('{"email":' * 1200) + '"x@example.com"' + ("}" * 1200)
+    deep_resp = await app_client.post(
+        "/api/v1/auth/login",
+        content=nested_raw,
+        headers={"Content-Type": "application/json"},
+    )
+    assert deep_resp.status_code == 422
+    assert deep_resp.json()["error"]["code"] == "validation_error"
+
+    with pytest.raises(ValueError, match="Maximum payload nesting depth exceeded"):
+        deep_dict: dict[str, Any] = {"leaf": 1}
+        for _ in range(70):
+            deep_dict = {"nested": deep_dict}
+        sanitize_no_mongo_operators(deep_dict)
+
+    # Pagination cursor containing NaN / Infinity / -Infinity must return 422
+    reg = await _register_owner(app_client, email="cursor.owner@example.com")
+    assert reg.status_code == 201
+    access = reg.json()["access_token"]
+
+    for bad_json in ('[NaN,"65f000000000000000000001"]', "[Infinity]", "[-Infinity]"):
+        bad_cursor = (
+            base64.urlsafe_b64encode(bad_json.encode("utf-8"))
+            .decode("ascii")
+            .rstrip("=")
+        )
+        with pytest.raises(DomainError) as exc_info:
+            decode_cursor(bad_cursor, 2)
+        assert exc_info.value.status_code == 422
+        assert exc_info.value.code == ErrorCode.VALIDATION_ERROR
+
+        api_resp = await app_client.get(
+            f"/api/v1/audit-logs?cursor={bad_cursor}",
+            headers={"Authorization": f"Bearer {access}"},
+        )
+        assert api_resp.status_code == 422
+        assert api_resp.json()["error"]["code"] == "validation_error"

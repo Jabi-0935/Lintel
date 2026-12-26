@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from collections.abc import Awaitable
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from typing import cast
 from urllib.parse import urlencode
 
 from beanie import PydanticObjectId
+from pymongo.errors import OperationFailure
 from pymongo.results import UpdateResult
 
 from app.core.clock import now_utc
@@ -201,32 +203,60 @@ async def refresh_session(
         ip=ip,
     )
 
-    async with transaction() as session:
-        inserted = await new_doc.insert(session=session)
-        assert inserted.id is not None
-        update_query = RefreshToken.find(
-            RefreshToken.id == existing.id,
-            RefreshToken.revoked_at == None,  # noqa: E711
-            RefreshToken.replaced_by == None,  # noqa: E711
-            session=session,
-        ).update(
-            {
-                "$set": {
-                    "revoked_at": now,
-                    "replaced_by": inserted.id,
-                    "updated_at": now,
+    try:
+        async with transaction() as session:
+            inserted = await new_doc.insert(session=session)
+            assert inserted.id is not None
+            update_query = RefreshToken.find(
+                RefreshToken.id == existing.id,
+                RefreshToken.revoked_at == None,  # noqa: E711
+                RefreshToken.replaced_by == None,  # noqa: E711
+                session=session,
+            ).update(
+                {
+                    "$set": {
+                        "revoked_at": now,
+                        "replaced_by": inserted.id,
+                        "updated_at": now,
+                    }
                 }
-            }
-        )
-        update_result = await cast(Awaitable[UpdateResult], update_query)
-        if update_result.modified_count != 1:
-            # Concurrent reuse race detected
+            )
+            update_result = await cast(Awaitable[UpdateResult], update_query)
+            if update_result.modified_count != 1:
+                # Concurrent reuse race detected
+                await _revoke_family(existing.family_id, now)
+                raise DomainError(
+                    401,
+                    ErrorCode.TOKEN_REUSED,
+                    "Refresh token reuse detected; session family revoked",
+                )
+    except OperationFailure as exc:
+        if exc.code == 112 or exc.has_error_label("TransientTransactionError"):
+            # Wait briefly for the winning transaction to commit so family revocation
+            # covers the replacement token too.
+            for _ in range(10):
+                latest = await RefreshToken.find_one(RefreshToken.id == existing.id)
+                if (
+                    latest is None
+                    or latest.revoked_at is not None
+                    or latest.replaced_by is not None
+                ):
+                    break
+                await asyncio.sleep(0.005)
             await _revoke_family(existing.family_id, now)
+            logger.warning(
+                "Concurrent refresh token write conflict; revoked family",
+                extra={
+                    "family_id": existing.family_id,
+                    "user_id": str(existing.user_id),
+                },
+            )
             raise DomainError(
                 401,
                 ErrorCode.TOKEN_REUSED,
                 "Refresh token reuse detected; session family revoked",
-            )
+            ) from exc
+        raise
 
     access_token, expires_in = create_access_token(
         user_id=str(user.id),
@@ -350,30 +380,50 @@ async def reset_password(*, raw_token: str, new_password: str) -> None:
 
     new_hash = hash_password(new_password)
 
-    async with transaction() as session:
-        update_query = PasswordResetToken.find(
-            PasswordResetToken.id == reset_doc.id,
-            PasswordResetToken.used_at == None,  # noqa: E711
-            session=session,
-        ).update({"$set": {"used_at": now, "updated_at": now}})
-        update_result = await cast(Awaitable[UpdateResult], update_query)
-        if update_result.modified_count != 1:
+    try:
+        async with transaction() as session:
+            update_query = PasswordResetToken.find(
+                PasswordResetToken.id == reset_doc.id,
+                PasswordResetToken.used_at == None,  # noqa: E711
+                session=session,
+            ).update({"$set": {"used_at": now, "updated_at": now}})
+            update_result = await cast(Awaitable[UpdateResult], update_query)
+            if update_result.modified_count != 1:
+                raise DomainError(
+                    401,
+                    ErrorCode.RESET_TOKEN_INVALID,
+                    "Password reset token has already been used",
+                )
+            await update_user_password(user.id, new_hash, session=session)
+            await audit_service.record(
+                owner_id=user.id,
+                actor_id=user.id,
+                entity_type="user",
+                entity_id=user.id,
+                action="update",
+                before={"event": "password_reset"},
+                after={"event": "password_reset_completed"},
+                session=session,
+            )
+    except OperationFailure as exc:
+        if exc.code == 112 or exc.has_error_label("TransientTransactionError"):
+            for _ in range(10):
+                latest_reset = await PasswordResetToken.find_one(
+                    PasswordResetToken.id == reset_doc.id
+                )
+                if latest_reset is None or latest_reset.used_at is not None:
+                    raise DomainError(
+                        401,
+                        ErrorCode.RESET_TOKEN_INVALID,
+                        "Password reset token has already been used",
+                    ) from exc
+                await asyncio.sleep(0.005)
             raise DomainError(
                 401,
                 ErrorCode.RESET_TOKEN_INVALID,
                 "Password reset token has already been used",
-            )
-        await update_user_password(user.id, new_hash, session=session)
-        await audit_service.record(
-            owner_id=user.id,
-            actor_id=user.id,
-            entity_type="user",
-            entity_id=user.id,
-            action="update",
-            before={"event": "password_reset"},
-            after={"event": "password_reset_completed"},
-            session=session,
-        )
+            ) from exc
+        raise
 
     await revoke_all_user_refresh_tokens(user.id, now=now)
 

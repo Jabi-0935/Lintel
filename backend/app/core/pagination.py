@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -79,6 +80,8 @@ def _decode_value(raw: Any) -> Any:
             if kind == "oid":
                 return PydanticObjectId(val)
         raise ValueError("Disallowed dict in pagination cursor")
+    if isinstance(raw, float) and not math.isfinite(raw):
+        raise ValueError("Non-finite float in pagination cursor")
     if isinstance(raw, (str, int, float, bool)) or raw is None:
         return raw
     raise ValueError("Disallowed type in pagination cursor")
@@ -97,11 +100,16 @@ def _extract_field(doc: Document, field_name: str) -> Any:
     return current
 
 
+def _reject_json_constant(value: str) -> Any:
+    raise ValueError(f"Invalid JSON constant in cursor: {value}")
+
+
 def encode_cursor(values: list[Any]) -> str:
     payload = json.dumps(
         [_encode_value(v) for v in values],
         separators=(",", ":"),
         ensure_ascii=False,
+        allow_nan=False,
     ).encode("utf-8")
     return base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
 
@@ -112,7 +120,7 @@ def decode_cursor(cursor: str, expected_len: int) -> list[Any]:
             raise ValueError("Cursor exceeds maximum length")
         padded = cursor + "=" * (-len(cursor) % 4)
         raw = base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8")
-        decoded: Any = json.loads(raw)
+        decoded: Any = json.loads(raw, parse_constant=_reject_json_constant)
         if not isinstance(decoded, list):
             raise ValueError("Cursor payload is not a list")
         decoded_list = cast(list[Any], decoded)
