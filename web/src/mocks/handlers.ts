@@ -1,5 +1,8 @@
 import type { RequestHandler } from 'msw';
 import { authHandlers } from '@/features/auth/mocks';
+import { chargesHandlers } from '@/features/charges/mocks';
+import { ledgerHandlers } from '@/features/ledger/mocks';
+import { paymentsHandlers } from '@/features/payments/mocks';
 import { propertiesHandlers } from '@/features/properties/mocks';
 import { tenanciesHandlers } from '@/features/tenancies/mocks';
 import { tenantsHandlers } from '@/features/tenants/mocks';
@@ -12,4 +15,7 @@ export const handlers: RequestHandler[] = [
   ...unitsHandlers,
   ...tenantsHandlers,
   ...tenanciesHandlers,
+  ...ledgerHandlers,
+  ...chargesHandlers,
+  ...paymentsHandlers,
 ];

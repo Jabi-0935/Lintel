@@ -52,8 +52,16 @@ const CreateTenancyWizard = lazy(() =>
     default: m.CreateTenancyWizard,
   }))
 );
-const TenancyDetailPage = lazy(() =>
-  import('@/features/tenancies/TenancyDetailPage').then((m) => ({ default: m.TenancyDetailPage }))
+const TenancyDetailWithLedgerPage = lazy(() =>
+  import('@/features/ledger/TenancyDetailWithLedgerPage').then((m) => ({
+    default: m.TenancyDetailWithLedgerPage,
+  }))
+);
+const TenancyLedgerPage = lazy(() =>
+  import('@/features/ledger/TenancyLedgerPage').then((m) => ({ default: m.TenancyLedgerPage }))
+);
+const MoneyTabPage = lazy(() =>
+  import('@/features/ledger/MoneyTabPage').then((m) => ({ default: m.MoneyTabPage }))
 );
 
 function LazyScreen({ children }: { children: React.ReactNode }) {
@@ -191,18 +199,24 @@ const router = createBrowserRouter([
             path: '/tenancies/:id',
             element: (
               <LazyScreen>
-                <TenancyDetailPage />
+                <TenancyDetailWithLedgerPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/tenancies/:id/ledger',
+            element: (
+              <LazyScreen>
+                <TenancyLedgerPage />
               </LazyScreen>
             ),
           },
           {
             path: '/money',
             element: (
-              <RoutePlaceholder
-                title="Money & Ledger"
-                subtitle="Phase 4"
-                description="Rent ledger, dues, and quick payment recording will appear here."
-              />
+              <LazyScreen>
+                <MoneyTabPage />
+              </LazyScreen>
             ),
           },
           {
