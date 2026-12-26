@@ -1,0 +1,112 @@
+# pyright: strict
+"""FastAPI application factory with append-only model, router, and hook registries."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from beanie import Document
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import get_settings
+from app.core.db import close_db, init_db, register_document_models
+from app.core.errors import register_exception_handlers
+from app.core.health import router as health_router
+from app.core.idempotency import IdempotencyRecord
+from app.core.logging import configure_logging
+from app.core.observability import init_observability
+from app.core.security import RequestContextMiddleware, SecurityHeadersMiddleware
+from app.modules.audit.models import AuditLog
+from app.modules.audit.router import router as audit_router
+from app.modules.auth.models import PasswordResetToken, RefreshToken
+from app.modules.auth.router import router as auth_router
+from app.modules.users.models import User
+from app.modules.users.router import router as users_router
+
+# === Append-only Beanie Document Models Registry ===
+DOCUMENT_MODELS: list[type[Document]] = [
+    IdempotencyRecord,
+    User,
+    RefreshToken,
+    PasswordResetToken,
+    AuditLog,
+]
+
+# === Append-only API v1 Routers Registry ===
+API_V1_ROUTERS: list[APIRouter] = [
+    health_router,
+    auth_router,
+    users_router,
+    audit_router,
+]
+
+
+def _register_cross_module_hooks() -> None:
+    """Wire provider callbacks between isolated modules at startup (append-only)."""
+    # Example (Wave 2/3): units.service occupancy hook -> tenancies.service
+    pass
+
+
+async def _on_startup() -> None:
+    """Run startup tasks (e.g. scheduler start & catch-up jobs; append-only)."""
+    pass
+
+
+async def _on_shutdown() -> None:
+    """Run shutdown tasks (e.g. scheduler stop; append-only)."""
+    pass
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    register_document_models(DOCUMENT_MODELS)
+    await init_db(models=DOCUMENT_MODELS)
+    _register_cross_module_hooks()
+    await _on_startup()
+    try:
+        yield
+    finally:
+        await _on_shutdown()
+        await close_db()
+
+
+def create_app() -> FastAPI:
+    """Create and configure the FastAPI application."""
+    settings = get_settings()
+    configure_logging()
+    init_observability()
+
+    docs_url = "/docs" if not settings.is_prod else None
+    redoc_url = "/redoc" if not settings.is_prod else None
+
+    app = FastAPI(
+        title="House API",
+        version=settings.app_version,
+        openapi_url="/api/v1/openapi.json",
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+        lifespan=lifespan,
+    )
+
+    # Middlewares (outermost added last)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(RequestContextMiddleware)
+
+    register_exception_handlers(app)
+
+    for router in API_V1_ROUTERS:
+        app.include_router(router, prefix="/api/v1")
+
+    return app
+
+
+app = create_app()
