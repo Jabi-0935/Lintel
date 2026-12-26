@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 from app.core.config import get_settings
+from app.core.db import transaction
 from app.core.idempotency import IdempotencyRecord, compute_request_hash
 from app.core.storage import (
     InMemoryStorageBackend,
@@ -17,9 +18,16 @@ from app.core.storage import (
 from app.domain.rent import LastPeriodMode
 from app.modules.audit.models import AuditLog
 from app.modules.billing import service as billing_service
-from app.modules.billing.models import Charge, ChargeSource, ChargeType, Payment
+from app.modules.billing.models import (
+    Allocation,
+    Charge,
+    ChargeSource,
+    ChargeType,
+    Payment,
+)
 from app.modules.billing.schemas import PaymentCreate
 from app.modules.billing.service import BillChargeSpec
+from app.modules.tenancies import service as tenancies_service
 from beanie import PydanticObjectId
 from httpx import AsyncClient
 from pymongo.errors import DuplicateKeyError
@@ -885,3 +893,149 @@ async def test_exported_services_and_cross_owner_404_isolation(
         )
         assert foreign_payments.status_code == 200
         assert foreign_payments.json()["items"] == []
+
+
+@pytest.mark.asyncio
+async def test_reallocation_transaction_rollback_preserves_allocations_and_settlement_sequence(
+    async_client: AsyncClient,
+    owner: Any,
+    auth_headers: dict[str, str],
+    freeze_date: Any,
+) -> None:
+    assert owner.id is not None
+    with freeze_date("2026-01-10"):
+        _, _, tenancy = await _setup_active_tenancy(
+            async_client,
+            auth_headers,
+            owner_id=owner.id,
+            start_date="2026-01-01",
+            billing_day=1,
+            grace_days=3,
+            agreed_rent_paise=1_000_000,
+        )
+        tenancy_oid = PydanticObjectId(tenancy["id"])
+
+        # Pay 600,000 against 1,000,000 Jan rent -> creates 1 Allocation row (600,000)
+        pay_res = await async_client.post(
+            "/api/v1/payments",
+            json={
+                "tenancy_id": tenancy["id"],
+                "amount_paise": 600_000,
+                "paid_on": "2026-01-05",
+                "mode": "upi",
+            },
+            headers=auth_headers,
+        )
+        assert pay_res.status_code == 201
+
+        pre_allocs = await Allocation.find(
+            Allocation.owner_id == owner.id,
+            Allocation.tenancy_id == tenancy_oid,
+        ).to_list()
+        assert len(pre_allocs) == 1
+        pre_alloc_id = pre_allocs[0].id
+        assert pre_allocs[0].amount_paise == 600_000
+
+        tenancy_doc = await tenancies_service.get_tenancy_or_404(owner.id, tenancy_oid)
+
+        # 1) Abort transaction after reallocation -> old Allocation row MUST survive intact
+        with pytest.raises(RuntimeError, match="Simulated settlement failure"):
+            async with transaction() as session:
+                await billing_service.adjust_last_period_for_settlement(
+                    owner_id=owner.id,
+                    actor_id=owner.id,
+                    tenancy=tenancy_doc,
+                    end_date=date(2026, 1, 10),
+                    last_period_mode=LastPeriodMode.PRORATED,
+                    session=session,
+                )
+                bal_in_txn = await billing_service.tenancy_balance(
+                    owner.id, tenancy_oid, session=session
+                )
+                assert bal_in_txn.charged == 322_581
+                assert bal_in_txn.allocated == 322_581
+                assert bal_in_txn.credit == 277_419
+                raise RuntimeError("Simulated settlement failure")
+
+        post_abort_allocs = await Allocation.find(
+            Allocation.owner_id == owner.id,
+            Allocation.tenancy_id == tenancy_oid,
+        ).to_list()
+        assert len(post_abort_allocs) == 1
+        assert post_abort_allocs[0].id == pre_alloc_id
+        assert post_abort_allocs[0].amount_paise == 600_000
+
+        bal_after_abort = await billing_service.tenancy_balance(owner.id, tenancy_oid)
+        assert bal_after_abort.charged == 1_000_000
+        assert bal_after_abort.allocated == 600_000
+        assert bal_after_abort.outstanding == 400_000
+
+        # 2) Successful single-transaction settlement sequence:
+        #    add utility/manual charge -> adjust_last_period (full) -> tenancy_balance -> apply_deposit_adjustment
+        await async_client.post(
+            "/api/v1/charges",
+            json={
+                "tenancy_id": tenancy["id"],
+                "type": "other",
+                "label": "Painting",
+                "amount_paise": 200_000,
+                "due_date": "2026-01-10",
+            },
+            headers=auth_headers,
+        )
+        # Current state: charged=1,200,000, paid=600,000, outstanding=600,000
+        async with transaction() as session:
+            await billing_service.adjust_last_period_for_settlement(
+                owner_id=owner.id,
+                actor_id=owner.id,
+                tenancy=tenancy_doc,
+                end_date=date(2026, 1, 10),
+                last_period_mode=LastPeriodMode.PRORATED,
+                session=session,
+            )
+            # Charged is now 322,581 + 200,000 = 522,581; paid=600,000 -> allocated=522,581, credit=77,419
+            mid_bal = await billing_service.tenancy_balance(
+                owner.id, tenancy_oid, session=session
+            )
+            assert mid_bal.charged == 522_581
+            assert mid_bal.allocated == 522_581
+            assert mid_bal.outstanding == 0
+            assert mid_bal.credit == 77_419
+
+            # Also add a post-prorate charge inside same txn and settle with deposit adjustment
+            await billing_service.create_charge_from_bill(
+                owner_id=owner.id,
+                actor_id=owner.id,
+                tenancy_id=tenancy_oid,
+                charge_type=ChargeType.ELECTRICITY,
+                label="Final Electricity",
+                amount_paise=150_000,
+                due_date=date(2026, 1, 10),
+                bill_id=PydanticObjectId(),
+                session=session,
+            )
+            after_bill_bal = await billing_service.tenancy_balance(
+                owner.id, tenancy_oid, session=session
+            )
+            # 77,419 credit auto-applied -> 72,581 outstanding
+            assert after_bill_bal.outstanding == 72_581
+            await billing_service.apply_deposit_adjustment(
+                owner_id=owner.id,
+                actor_id=owner.id,
+                tenancy_id=tenancy_oid,
+                amount_paise=after_bill_bal.outstanding,
+                paid_on=date(2026, 1, 10),
+                session=session,
+            )
+            final_in_txn = await billing_service.tenancy_balance(
+                owner.id, tenancy_oid, session=session
+            )
+            assert final_in_txn.outstanding == 0
+            assert final_in_txn.credit == 0
+
+        final_bal = await billing_service.tenancy_balance(owner.id, tenancy_oid)
+        assert final_bal.charged == 672_581
+        assert final_bal.paid == 672_581
+        assert final_bal.allocated == 672_581
+        assert final_bal.outstanding == 0
+        assert final_bal.credit == 0
