@@ -9,6 +9,11 @@ const __dirname = path.dirname(__filename);
 const OPENAPI_PATH = path.resolve(__dirname, '../../backend/openapi.json');
 const OUT_PATH = path.resolve(__dirname, '../src/api/schema.d.ts');
 
+function resolveBin(name) {
+  const binName = process.platform === 'win32' ? `${name}.cmd` : name;
+  return path.resolve(__dirname, '../node_modules/.bin', binName);
+}
+
 function main() {
   if (!fs.existsSync(OPENAPI_PATH)) {
     console.warn(
@@ -17,11 +22,14 @@ function main() {
     return;
   }
 
-  const binName = process.platform === 'win32' ? 'openapi-typescript.cmd' : 'openapi-typescript';
-  const localBin = path.resolve(__dirname, '../node_modules/.bin', binName);
-
-  execFileSync(localBin, [OPENAPI_PATH, '-o', OUT_PATH, '--alphabetize'], {
+  const useShell = process.platform === 'win32';
+  execFileSync(resolveBin('openapi-typescript'), [OPENAPI_PATH, '-o', OUT_PATH, '--alphabetize'], {
     stdio: 'inherit',
+    shell: useShell,
+  });
+  execFileSync(resolveBin('prettier'), ['--write', OUT_PATH], {
+    stdio: 'inherit',
+    shell: useShell,
   });
   console.log(`[gen:api] Generated ${path.relative(process.cwd(), OUT_PATH)}`);
 }

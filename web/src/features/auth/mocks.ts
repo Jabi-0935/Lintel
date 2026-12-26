@@ -197,7 +197,7 @@ export const authHandlers = [
     }
     found.user = {
       ...found.user,
-      ...(body.name !== undefined ? { name: body.name } : {}),
+      ...(typeof body.name === 'string' && body.name.length > 0 ? { name: body.name } : {}),
       ...(body.phone !== undefined ? { phone: body.phone } : {}),
       updated_at: new Date().toISOString(),
     };

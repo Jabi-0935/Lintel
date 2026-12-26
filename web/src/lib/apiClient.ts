@@ -80,7 +80,7 @@ function isAuthEndpoint(path: string): boolean {
 async function parseErrorResponse(res: Response): Promise<ApiError> {
   let code = res.status === 401 ? 'unauthorized' : 'request_failed';
   let message = res.statusText || 'Request failed';
-  let details: ErrorBody['details'];
+  let details: ErrorBody['details'] | undefined;
   let requestId: string | undefined;
 
   try {
