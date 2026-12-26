@@ -22,6 +22,10 @@ from app.modules.audit.models import AuditLog
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.models import PasswordResetToken, RefreshToken
 from app.modules.auth.router import router as auth_router
+from app.modules.properties.models import Property
+from app.modules.properties.router import router as properties_router
+from app.modules.units.models import Unit
+from app.modules.units.router import router as units_router
 from app.modules.users.models import User
 from app.modules.users.router import router as users_router
 
@@ -32,6 +36,8 @@ DOCUMENT_MODELS: list[type[Document]] = [
     RefreshToken,
     PasswordResetToken,
     AuditLog,
+    Property,
+    Unit,
 ]
 
 # === Append-only API v1 Routers Registry ===
@@ -40,6 +46,8 @@ API_V1_ROUTERS: list[APIRouter] = [
     auth_router,
     users_router,
     audit_router,
+    properties_router,
+    units_router,
 ]
 
 

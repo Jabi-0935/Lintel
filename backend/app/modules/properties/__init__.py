@@ -1,0 +1,2 @@
+# pyright: strict
+"""Properties module."""
