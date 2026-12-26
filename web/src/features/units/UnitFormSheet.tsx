@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { ResponsiveSheet } from '@/components/ResponsiveSheet';
@@ -69,13 +69,21 @@ export function UnitFormSheet({
     defaultValues: buildDefaultValues(unit),
   });
 
+  const initializedOpenKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (open) {
-      form.reset(buildDefaultValues(unit));
-      setStep(Math.max(0, Math.min(initialStep, UNIT_STEPS.length - 1)));
-      setSubmitError(null);
-      setConfirmDiscard(false);
+    if (!open) {
+      initializedOpenKeyRef.current = null;
+      return;
     }
+    const openKey = `${unit?.id ?? 'new'}:${initialStep}`;
+    if (initializedOpenKeyRef.current === openKey) return;
+    initializedOpenKeyRef.current = openKey;
+
+    form.reset(buildDefaultValues(unit));
+    setStep(Math.max(0, Math.min(initialStep, UNIT_STEPS.length - 1)));
+    setSubmitError(null);
+    setConfirmDiscard(false);
   }, [open, unit, initialStep, form]);
 
   const isDirty = form.formState.isDirty;
@@ -192,11 +200,18 @@ export function UnitFormSheet({
                 Cancel
               </Button>
               {isEdit || step === UNIT_STEPS.length - 1 ? (
-                <Button type="submit" form="unit-form" loading={isSubmitting}>
+                <Button key="unit-submit-btn" type="submit" form="unit-form" loading={isSubmitting}>
                   {isEdit ? 'Save Flat' : 'Add Flat'}
                 </Button>
               ) : (
-                <Button onClick={() => void handleNextStep()}>
+                <Button
+                  key="unit-next-btn"
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    void handleNextStep();
+                  }}
+                >
                   {step === 0 ? 'Next: Rent' : 'Next: Utilities'}
                 </Button>
               )}

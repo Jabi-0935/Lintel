@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useOnlineStatus } from '@/components/OfflineBanner';
 import { ResponsiveSheet } from '@/components/ResponsiveSheet';
@@ -62,8 +62,16 @@ export function DepositSheet({ open, onOpenChange, tenancy }: DepositSheetProps)
 
   const markReceived = watch('mark_received');
 
+  const initializedOpenKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      initializedOpenKeyRef.current = null;
+      return;
+    }
+    if (initializedOpenKeyRef.current === tenancy.id) return;
+    initializedOpenKeyRef.current = tenancy.id;
+
     setServerError(null);
     const hasExisting = Boolean(existing);
     const alreadyReceived = Boolean(existing?.received_on);
@@ -74,7 +82,7 @@ export function DepositSheet({ open, onOpenChange, tenancy }: DepositSheetProps)
       mode: existing?.mode ?? 'bank_transfer',
       notes: existing?.notes ?? '',
     });
-  }, [open, existing, reset]);
+  }, [open, tenancy.id, existing, reset]);
 
   const unitLabel = tenancy.unit_name ?? tenancy.unit_summary?.name ?? 'Flat';
   const tenantLabel = tenancy.tenant_name ?? tenancy.tenant_summary?.full_name ?? 'Tenant';

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Ban, History, Paperclip, Pencil } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { ErrorState } from '@/components/ErrorState';
@@ -102,17 +102,26 @@ export function PaymentDetailSheet({
     defaultValues: { reason: '' },
   });
 
+  const initializedEditIdRef = useRef<string | null>(null);
+  const initializedCancelIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (!open) {
       setMode('view');
       setServerError(null);
+      initializedEditIdRef.current = null;
+      initializedCancelIdRef.current = null;
       return;
     }
     setServerError(null);
   }, [open]);
 
   useEffect(() => {
-    if (payment && mode === 'edit') {
+    if (!open) return;
+    if (mode !== 'edit') {
+      initializedEditIdRef.current = null;
+    } else if (payment && initializedEditIdRef.current !== payment.id) {
+      initializedEditIdRef.current = payment.id;
       editForm.reset({
         amount_paise: payment.amount_paise,
         paid_on: payment.paid_on,
@@ -121,10 +130,14 @@ export function PaymentDetailSheet({
         notes: payment.notes ?? '',
       });
     }
-    if (mode === 'cancel') {
+
+    if (mode !== 'cancel') {
+      initializedCancelIdRef.current = null;
+    } else if (initializedCancelIdRef.current !== (payment?.id ?? 'cancel')) {
+      initializedCancelIdRef.current = payment?.id ?? 'cancel';
       cancelForm.reset({ reason: '' });
     }
-  }, [payment, mode, editForm, cancelForm]);
+  }, [open, payment, mode, editForm, cancelForm]);
 
   const handleSaveEdit = async (values: EditPaymentFormValues) => {
     setServerError(null);

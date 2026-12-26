@@ -302,9 +302,11 @@ describe('Utility Bills feature (M5-FE)', () => {
     await user.click(screen.getByRole('button', { name: /attach mock doc/i }));
     expect(screen.getByText('Doc: doc_mock_bill_7')).toBeInTheDocument();
 
-    // Advance to Review step (2-step flow for unit scope)
+    // Advance to Review step (2-step flow for unit scope) — must NOT auto-submit on transition
     await user.click(screen.getByRole('button', { name: /next: review/i }));
     expect(await screen.findByText(/owner pays \(absorbed\)/i)).toBeInTheDocument();
+    expect(capturedBody).toBeNull();
+    expect(onSuccess).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: /save utility bill/i }));
 

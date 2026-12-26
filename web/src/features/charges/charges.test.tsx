@@ -2,12 +2,12 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UserOut } from '@/api';
 import { ToastProvider } from '@/components/Toast';
-import { resetLedgerMocks } from '@/features/ledger/mockStore';
+import { mockLedgerStore, resetLedgerMocks } from '@/features/ledger/mockStore';
 import { mockErrorJson } from '@/features/properties/mocks';
 import { resetTenanciesMocks } from '@/features/tenants/mocks';
 import { AuthProvider } from '@/lib/auth';
@@ -132,5 +132,42 @@ describe('Charges feature', () => {
         mockErrorJson(409, 'charge_cancelled', 'Charge is already cancelled.')
       )
     );
+  });
+
+  it('does not reset ChargeDetailSheet edit inputs when background query resolves while editing', async () => {
+    const user = userEvent.setup();
+    const initialCharge = mockLedgerStore
+      .getLedger('ten_1a_active')
+      .charges.find((c) => c.id === 'chg_1a_mar_rent')!;
+
+    let resolveGet!: () => void;
+    const delayed = new Promise<void>((r) => {
+      resolveGet = r;
+    });
+
+    server.use(
+      http.get('*/api/v1/charges/chg_1a_mar_rent', async () => {
+        await delayed;
+        return HttpResponse.json({ ...initialCharge });
+      })
+    );
+
+    renderWithProviders(
+      <ChargeDetailSheet
+        open
+        onOpenChange={vi.fn()}
+        chargeId="chg_1a_mar_rent"
+        initialCharge={initialCharge}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /edit charge/i }));
+    const labelInput = screen.getByLabelText(/^label$/i);
+    await user.clear(labelInput);
+    await user.type(labelInput, 'Revised March Rent');
+
+    resolveGet();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByLabelText(/^label$/i)).toHaveValue('Revised March Rent');
   });
 });

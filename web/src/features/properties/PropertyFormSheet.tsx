@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { ResponsiveSheet } from '@/components/ResponsiveSheet';
@@ -62,12 +62,20 @@ export function PropertyFormSheet({
     defaultValues: buildDefaultValues(property),
   });
 
+  const initializedOpenKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (open) {
-      form.reset(buildDefaultValues(property));
-      setSubmitError(null);
-      setConfirmDiscard(false);
+    if (!open) {
+      initializedOpenKeyRef.current = null;
+      return;
     }
+    const openKey = property?.id ?? 'new';
+    if (initializedOpenKeyRef.current === openKey) return;
+    initializedOpenKeyRef.current = openKey;
+
+    form.reset(buildDefaultValues(property));
+    setSubmitError(null);
+    setConfirmDiscard(false);
   }, [open, property, form]);
 
   const isDirty = form.formState.isDirty;

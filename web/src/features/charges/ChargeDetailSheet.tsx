@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Ban, History, IndianRupee, Pencil } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { ErrorState } from '@/components/ErrorState';
@@ -82,17 +82,26 @@ export function ChargeDetailSheet({
     defaultValues: { reason: '' },
   });
 
+  const initializedEditIdRef = useRef<string | null>(null);
+  const initializedCancelIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (!open) {
       setMode('view');
       setServerError(null);
+      initializedEditIdRef.current = null;
+      initializedCancelIdRef.current = null;
       return;
     }
     setServerError(null);
   }, [open]);
 
   useEffect(() => {
-    if (charge && mode === 'edit') {
+    if (!open) return;
+    if (mode !== 'edit') {
+      initializedEditIdRef.current = null;
+    } else if (charge && initializedEditIdRef.current !== charge.id) {
+      initializedEditIdRef.current = charge.id;
       editForm.reset({
         label: charge.label,
         amount_paise: charge.amount_paise,
@@ -100,10 +109,14 @@ export function ChargeDetailSheet({
         notes: charge.notes ?? '',
       });
     }
-    if (mode === 'cancel') {
+
+    if (mode !== 'cancel') {
+      initializedCancelIdRef.current = null;
+    } else if (initializedCancelIdRef.current !== (charge?.id ?? 'cancel')) {
+      initializedCancelIdRef.current = charge?.id ?? 'cancel';
       cancelForm.reset({ reason: '' });
     }
-  }, [charge, mode, editForm, cancelForm]);
+  }, [open, charge, mode, editForm, cancelForm]);
 
   const handleSaveEdit = async (values: EditChargeFormValues) => {
     setServerError(null);

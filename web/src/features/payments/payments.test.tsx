@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UserOut } from '@/api';
@@ -183,5 +183,42 @@ describe('Payments feature', () => {
     await user.click(screen.getByRole('button', { name: /confirm cancel/i }));
 
     expect(await screen.findByText(/bank transfer reversed/i)).toBeInTheDocument();
+  });
+
+  it('does not reset PaymentDetailSheet edit inputs when background query resolves while editing', async () => {
+    const user = userEvent.setup();
+    const initialPayment = mockLedgerStore
+      .getLedger('ten_1b_active')
+      .payments.find((p) => p.id === 'pay_1b_overpay')!;
+
+    let resolveGet!: () => void;
+    const delayed = new Promise<void>((r) => {
+      resolveGet = r;
+    });
+
+    server.use(
+      http.get('*/api/v1/payments/pay_1b_overpay', async () => {
+        await delayed;
+        return HttpResponse.json({ ...initialPayment });
+      })
+    );
+
+    renderWithProviders(
+      <PaymentDetailSheet
+        open
+        onOpenChange={vi.fn()}
+        paymentId="pay_1b_overpay"
+        initialPayment={initialPayment}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /edit payment/i }));
+    const amtInput = screen.getByLabelText(/amount received/i);
+    await user.clear(amtInput);
+    await user.type(amtInput, '24500');
+
+    resolveGet();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByLabelText(/amount received/i)).toHaveValue('24500');
   });
 });

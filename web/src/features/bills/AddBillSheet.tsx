@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, Camera, Droplets, Info, Landmark, Zap } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { MoneyText } from '@/components/MoneyText';
@@ -183,8 +183,18 @@ export function AddBillSheet({
     [unitsQuery.data]
   );
 
+  const initializedOpenKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      initializedOpenKeyRef.current = null;
+      return;
+    }
+    const openKey =
+      bill?.id ?? `new:${defaultScope}:${defaultPropertyId ?? ''}:${defaultUnitId ?? ''}`;
+    if (initializedOpenKeyRef.current === openKey) return;
+    initializedOpenKeyRef.current = openKey;
+
     const defaults = buildDefaultValues(bill, defaultScope, defaultPropertyId, defaultUnitId);
     form.reset(defaults);
     setStep(0);
@@ -519,9 +529,13 @@ export function AddBillSheet({
 
       {!isReviewStep ? (
         <Button
+          key="bill-next-btn"
           type="button"
           disabled={!isOnline || (isSplitStep && manualExceedsTotal)}
-          onClick={() => void handleNext()}
+          onClick={(e) => {
+            e.preventDefault();
+            void handleNext();
+          }}
         >
           {step === 0
             ? scope === 'property'
@@ -531,6 +545,7 @@ export function AddBillSheet({
         </Button>
       ) : (
         <Button
+          key="bill-submit-btn"
           type="submit"
           form="bill-wizard-form"
           loading={isSubmitting}

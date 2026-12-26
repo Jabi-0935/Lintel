@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { ResponsiveSheet } from '@/components/ResponsiveSheet';
@@ -62,11 +62,19 @@ export function TenantFormSheet({ open, onOpenChange, tenant, onSuccess }: Tenan
     defaultValues: getDefaults(tenant),
   });
 
+  const initializedOpenKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (open) {
-      form.reset(getDefaults(tenant));
-      setFormError(null);
+    if (!open) {
+      initializedOpenKeyRef.current = null;
+      return;
     }
+    const openKey = tenant?.id ?? 'new';
+    if (initializedOpenKeyRef.current === openKey) return;
+    initializedOpenKeyRef.current = openKey;
+
+    form.reset(getDefaults(tenant));
+    setFormError(null);
   }, [open, tenant, form]);
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
