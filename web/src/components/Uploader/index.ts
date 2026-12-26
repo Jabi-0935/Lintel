@@ -1,0 +1,25 @@
+export {
+  DocumentUploader,
+  type DocCategory,
+  type DocRefKind,
+  type DocumentRead,
+  type DocumentUploaderProps,
+  type UploaderSnapshot,
+  type UploaderStatus,
+} from './DocumentUploader';
+export {
+  ALLOWED_DOCUMENT_MIME_TYPES,
+  CAMERA_COMPRESS_THRESHOLD_BYTES,
+  DEFAULT_JPEG_QUALITY,
+  DocumentValidationError,
+  MAX_DOCUMENT_BYTES,
+  MAX_IMAGE_DIMENSION,
+  formatFileSize,
+  isDocumentValidationError,
+  normalizeDocumentMimeType,
+  prepareDocumentForUpload,
+  type AllowedDocumentMimeType,
+  type CompressImageOptions,
+  type DocumentValidationErrorCode,
+  type PreparedDocumentFile,
+} from './imageCompress';

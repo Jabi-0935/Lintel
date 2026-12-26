@@ -3,7 +3,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { PageSkeleton } from '@/components/Skeletons';
 import { AppShell } from './AppShell';
 import { GuestRoute, ProtectedRoute } from './RouteGuard';
-import { NotFoundPage, RoutePlaceholder } from './RoutePlaceholder';
+import { NotFoundPage } from './RoutePlaceholder';
 
 const LoginPage = lazy(() =>
   import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
@@ -29,23 +29,25 @@ const PropertiesListPage = lazy(() =>
   }))
 );
 const PropertyDetailPage = lazy(() =>
-  import('@/features/properties/PropertyDetailPage').then((m) => ({
-    default: m.PropertyDetailPage,
+  import('@/features/documents/WrappedPages').then((m) => ({
+    default: m.PropertyDetailWithDocumentsPage,
   }))
 );
 const UnitsListPage = lazy(() =>
   import('@/features/units/UnitsListPage').then((m) => ({ default: m.UnitsListPage }))
 );
 const UnitDetailWithTenanciesPage = lazy(() =>
-  import('@/features/tenancies/UnitDetailWithTenanciesPage').then((m) => ({
-    default: m.UnitDetailWithTenanciesPage,
+  import('@/features/documents/WrappedPages').then((m) => ({
+    default: m.UnitDetailWithDocumentsPage,
   }))
 );
 const TenantsListPage = lazy(() =>
   import('@/features/tenants/TenantsListPage').then((m) => ({ default: m.TenantsListPage }))
 );
 const TenantDetailPage = lazy(() =>
-  import('@/features/tenants/TenantDetailPage').then((m) => ({ default: m.TenantDetailPage }))
+  import('@/features/documents/WrappedPages').then((m) => ({
+    default: m.TenantDetailWithDocumentsPage,
+  }))
 );
 const CreateTenancyWizard = lazy(() =>
   import('@/features/tenancies/CreateTenancyWizard').then((m) => ({
@@ -53,8 +55,8 @@ const CreateTenancyWizard = lazy(() =>
   }))
 );
 const TenancyDetailWithSettlementPage = lazy(() =>
-  import('@/features/deposits/TenancyDetailWithSettlementPage').then((m) => ({
-    default: m.TenancyDetailWithSettlementPage,
+  import('@/features/documents/WrappedPages').then((m) => ({
+    default: m.TenancyDetailWithDocumentsPage,
   }))
 );
 const MoveOutWizardPage = lazy(() =>
@@ -74,10 +76,19 @@ const MoneyTabWithBills = lazy(() =>
   import('@/features/bills/MoneyTabWithBills').then((m) => ({ default: m.MoneyTabWithBills }))
 );
 const BillsListPage = lazy(() =>
-  import('@/features/bills/BillsListPage').then((m) => ({ default: m.BillsListPage }))
+  import('@/features/documents/WrappedPages').then((m) => ({
+    default: m.BillsListWithDocumentsPage,
+  }))
 );
 const BillDetailPage = lazy(() =>
-  import('@/features/bills/BillDetailPage').then((m) => ({ default: m.BillDetailPage }))
+  import('@/features/documents/WrappedPages').then((m) => ({
+    default: m.BillDetailWithDocumentsPage,
+  }))
+);
+const DocumentsCenterPage = lazy(() =>
+  import('@/features/documents/DocumentsCenterPage').then((m) => ({
+    default: m.DocumentsCenterPage,
+  }))
 );
 
 function LazyScreen({ children }: { children: React.ReactNode }) {
@@ -270,11 +281,9 @@ const router = createBrowserRouter([
           {
             path: '/documents',
             element: (
-              <RoutePlaceholder
-                title="Documents"
-                subtitle="Phase 7"
-                description="Agreements, IDs, and payment proofs will appear here."
-              />
+              <LazyScreen>
+                <DocumentsCenterPage />
+              </LazyScreen>
             ),
           },
         ],

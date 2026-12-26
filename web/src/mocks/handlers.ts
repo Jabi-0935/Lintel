@@ -4,6 +4,7 @@ import { billsHandlers } from '@/features/bills/mocks';
 import { chargesHandlers } from '@/features/charges/mocks';
 import { dashboardHandlers } from '@/features/dashboard/mocks';
 import { depositsHandlers } from '@/features/deposits/mocks';
+import { documentsHandlers } from '@/features/documents/mocks';
 import { ledgerHandlers } from '@/features/ledger/mocks';
 import { moveoutHandlers } from '@/features/moveout/mocks';
 import { paymentsHandlers } from '@/features/payments/mocks';
@@ -26,4 +27,5 @@ export const handlers: RequestHandler[] = [
   ...dashboardHandlers,
   ...depositsHandlers,
   ...moveoutHandlers,
+  ...documentsHandlers,
 ];
