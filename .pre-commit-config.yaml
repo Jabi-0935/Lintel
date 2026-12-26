@@ -1,0 +1,43 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: detect-private-key
+      - id: check-merge-conflict
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^backend/
+      - id: ruff-format
+        files: ^backend/
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.6.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert]
+
+  - repo: local
+    hooks:
+      - id: web-eslint
+        name: web eslint
+        entry: pnpm --filter web lint
+        language: system
+        files: ^web/src/.*\.(ts|tsx)$
+        pass_filenames: false
+      - id: web-prettier
+        name: web prettier check
+        entry: pnpm --filter web exec prettier --check "src/**/*.{ts,tsx,css}"
+        language: system
+        files: ^web/src/.*\.(ts|tsx|css)$
+        pass_filenames: false

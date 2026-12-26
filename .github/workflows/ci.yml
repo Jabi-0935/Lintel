@@ -1,0 +1,369 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  infra-lint:
+    name: Infra & Workflow Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate shell scripts
+        run: |
+          bash -n infra/scripts/backup.sh
+          bash -n infra/scripts/restore.sh
+          sh -n infra/minio/init-minio.sh
+
+      - name: Validate YAML workflows & JSON configs
+        run: |
+          python3 -c "
+          import glob, json, yaml
+          for f in glob.glob('.github/workflows/*.yml'):
+              with open(f) as fh:
+                  yaml.safe_load(fh)
+              print('Valid YAML:', f)
+          with open('infra/minio/cors.json') as fh:
+              json.load(fh)
+          print('Valid JSON: infra/minio/cors.json')
+          "
+
+      - name: Validate Docker Compose config
+        run: docker compose -f infra/docker-compose.yml config -q
+
+  backend:
+    name: Backend (Lint, Typecheck, Tests)
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        command: ["--replSet", "rs0", "--bind_ip_all"]
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval \"db.adminCommand('ping').ok\""
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      minio:
+        image: cgr.dev/chainguard/minio:latest
+        user: "0:0"
+        command: server /data --console-address ":9001"
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin123
+          MINIO_API_CORS_ALLOW_ORIGIN: "http://localhost:5173,http://127.0.0.1:5173"
+        ports:
+          - 9000:9000
+          - 9001:9001
+        options: >-
+          --health-cmd "mc ready local"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      APP_ENV: test
+      MONGODB_URI: mongodb://localhost:27017/?replicaSet=rs0
+      MONGODB_DB: house_test
+      JWT_SECRET: ci-test-jwt-secret-min-32-characters-long
+      ID_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      S3_ENDPOINT: http://localhost:9000
+      S3_BUCKET: house-docs
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin123
+      S3_REGION: auto
+      INTERNAL_JOB_SECRET: ci-test-job-secret
+      EMAIL_PROVIDER: mailpit
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      TZ_BUSINESS: Asia/Kolkata
+      CORS_ORIGINS: http://localhost:5173
+      WEB_BASE_URL: http://localhost:5173
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "backend/uv.lock"
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --all-extras
+
+      - name: Initialize MongoDB replica set rs0 & MinIO bucket
+        working-directory: backend
+        run: |
+          uv run python -c "
+          import time
+          from pymongo import MongoClient
+          client = MongoClient('mongodb://localhost:27017', directConnection=True)
+          try:
+              client.admin.command('replSetInitiate', {'_id': 'rs0', 'members': [{'_id': 0, 'host': 'localhost:27017'}]})
+          except Exception as e:
+              print('replSetInitiate:', e)
+          for _ in range(30):
+              if client.admin.command('hello').get('isWritablePrimary'):
+                  print('Mongo rs0 is PRIMARY')
+                  break
+              time.sleep(1)
+          else:
+              raise RuntimeError('Mongo rs0 failed to become PRIMARY')
+          "
+          uv run python -c "
+          import json, boto3
+          from botocore.exceptions import ClientError
+          s3 = boto3.client(
+              's3',
+              endpoint_url='http://localhost:9000',
+              aws_access_key_id='minioadmin',
+              aws_secret_access_key='minioadmin123',
+              region_name='auto',
+          )
+          try:
+              s3.create_bucket(Bucket='house-docs')
+          except ClientError:
+              pass
+          with open('../infra/minio/cors.json') as f:
+              cors = json.load(f)
+          try:
+              s3.put_bucket_cors(Bucket='house-docs', CORSConfiguration=cors)
+          except ClientError as exc:
+              print('MinIO OSS uses MINIO_API_CORS_ALLOW_ORIGIN (PutBucketCors skipped):', exc)
+          print('MinIO bucket house-docs + CORS ready')
+          "
+
+      - name: Ruff lint & format check
+        working-directory: backend
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Pyright strict typecheck (domain & core)
+        working-directory: backend
+        run: uv run pyright app/domain app/core
+
+      - name: Domain unit tests (>= 95% coverage)
+        working-directory: backend
+        run: uv run pytest tests/unit/domain --cov=app/domain --cov-report=term-missing --cov-fail-under=95
+
+      - name: Full backend test suite
+        working-directory: backend
+        run: uv run pytest
+
+      - name: Python dependency vulnerability audit
+        working-directory: backend
+        run: uv run pip-audit
+
+  web:
+    name: Web (Lint, Typecheck, Test, Build, Budget)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: ESLint
+        working-directory: web
+        run: pnpm lint
+
+      - name: TypeScript typecheck
+        working-directory: web
+        run: pnpm typecheck
+
+      - name: Vitest unit tests
+        working-directory: web
+        run: pnpm test
+
+      - name: Production build
+        working-directory: web
+        run: pnpm build
+
+      - name: Check JS bundle budget (< 250 KB gz)
+        working-directory: web
+        run: node scripts/check-bundle.mjs
+
+      - name: Storybook build
+        working-directory: web
+        run: pnpm build-storybook
+
+      - name: Frontend dependency audit
+        working-directory: web
+        run: pnpm audit --audit-level=moderate
+
+  openapi-drift:
+    name: OpenAPI & Client Drift Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Export OpenAPI schema and verify zero diff
+        working-directory: backend
+        run: |
+          uv sync --all-extras
+          uv run python scripts/export_openapi.py
+          git diff --exit-code openapi.json
+
+      - name: Regenerate TypeScript API client and verify zero diff
+        run: |
+          pnpm install --frozen-lockfile
+          cd web && pnpm gen:api
+          git diff --exit-code src/api
+
+  playwright-smoke:
+    name: Playwright E2E Smoke
+    runs-on: ubuntu-latest
+    needs: [backend, web]
+    services:
+      mongo:
+        image: mongo:7
+        command: ["--replSet", "rs0", "--bind_ip_all"]
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval \"db.adminCommand('ping').ok\""
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      minio:
+        image: cgr.dev/chainguard/minio:latest
+        user: "0:0"
+        command: server /data --console-address ":9001"
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin123
+          MINIO_API_CORS_ALLOW_ORIGIN: "http://localhost:5173,http://127.0.0.1:5173"
+        ports:
+          - 9000:9000
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    env:
+      APP_ENV: test
+      MONGODB_URI: mongodb://localhost:27017/?replicaSet=rs0
+      MONGODB_DB: house_e2e
+      JWT_SECRET: ci-e2e-jwt-secret-min-32-characters-long
+      ID_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      S3_ENDPOINT: http://localhost:9000
+      S3_BUCKET: house-docs
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin123
+      S3_REGION: auto
+      INTERNAL_JOB_SECRET: ci-e2e-job-secret
+      EMAIL_PROVIDER: mailpit
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      TZ_BUSINESS: Asia/Kolkata
+      CORS_ORIGINS: http://localhost:5173,http://localhost:4173
+      WEB_BASE_URL: http://localhost:4173
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup backend & init infra
+        working-directory: backend
+        run: |
+          uv sync --all-extras
+          uv run python -c "
+          import time, json, boto3
+          from pymongo import MongoClient
+          from botocore.exceptions import ClientError
+          client = MongoClient('mongodb://localhost:27017', directConnection=True)
+          try:
+              client.admin.command('replSetInitiate', {'_id': 'rs0', 'members': [{'_id': 0, 'host': 'localhost:27017'}]})
+          except Exception:
+              pass
+          for _ in range(30):
+              if client.admin.command('hello').get('isWritablePrimary'):
+                  break
+              time.sleep(1)
+          s3 = boto3.client('s3', endpoint_url='http://localhost:9000', aws_access_key_id='minioadmin', aws_secret_access_key='minioadmin123', region_name='auto')
+          try:
+              s3.create_bucket(Bucket='house-docs')
+          except ClientError:
+              pass
+          with open('../infra/minio/cors.json') as f:
+              try:
+                  s3.put_bucket_cors(Bucket='house-docs', CORSConfiguration=json.load(f))
+              except ClientError:
+                  pass
+          "
+
+      - name: Install web deps & Playwright browsers
+        run: |
+          pnpm install --frozen-lockfile
+          cd web && pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Run Playwright E2E tests
+        working-directory: web
+        run: pnpm exec playwright test
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7

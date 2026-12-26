@@ -1,0 +1,47 @@
+# Environment & secrets (never commit real secrets)
+.env
+.env.*
+!.env.example
+legacy/**/.env
+legacy/**/.env.*
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+htmlcov/
+.coverage
+coverage.xml
+
+# Node / Web
+node_modules/
+.pnpm-store/
+web/dist/
+web/storybook-static/
+web/playwright-report/
+web/test-results/
+web/blob-report/
+*.tsbuildinfo
+
+# Infra / Backups / Temp
+backups/
+*.dump
+*.dump.gz
+*.dump.gz.enc
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

@@ -1,0 +1,81 @@
+name: Daily Jobs & Encrypted Backup
+
+on:
+  schedule:
+    # 18:35 UTC = 00:05 Asia/Kolkata (IST, UTC+05:30)
+    - cron: "35 18 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: daily-backup-and-jobs
+  cancel-in-progress: false
+
+jobs:
+  daily-jobs:
+    name: Keep-Alive & Daily Rent/Status Jobs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip if PROD_API_URL not provisioned
+        if: secrets.PROD_API_URL == ''
+        run: echo "PROD_API_URL secret not set yet; skipping remote daily job trigger."
+
+      - name: Wake backend & verify /api/v1/health
+        if: secrets.PROD_API_URL != ''
+        run: |
+          for i in $(seq 1 12); do
+            if curl -sf "${{ secrets.PROD_API_URL }}/api/v1/health"; then
+              echo ""
+              exit 0
+            fi
+            echo "Waking sleeping free-tier service ($i/12)..."
+            sleep 10
+          done
+          echo "ERROR: Backend failed to respond to /api/v1/health" >&2
+          exit 1
+
+      - name: Trigger POST /api/v1/internal/jobs/run-daily
+        if: secrets.PROD_API_URL != ''
+        run: |
+          curl -fsS -X POST "${{ secrets.PROD_API_URL }}/api/v1/internal/jobs/run-daily" \
+            -H "X-Job-Secret: ${{ secrets.INTERNAL_JOB_SECRET }}"
+
+  backup-mongo:
+    name: Encrypted Mongodump to R2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip if PROD_MONGODB_URI not provisioned
+        if: secrets.PROD_MONGODB_URI == ''
+        run: echo "PROD_MONGODB_URI secret not set yet; skipping remote backup."
+
+      - name: Install MongoDB Database Tools & AWS CLI
+        if: secrets.PROD_MONGODB_URI != ''
+        run: |
+          curl -fsSL https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz -o /tmp/mongo-tools.tgz
+          tar -xzf /tmp/mongo-tools.tgz -C /tmp
+          sudo mv /tmp/mongodb-database-tools-*/bin/* /usr/local/bin/
+          rm -rf /tmp/mongo-tools.tgz /tmp/mongodb-database-tools-*
+          if ! command -v aws >/dev/null 2>&1; then
+            curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+            unzip -q /tmp/awscliv2.zip -d /tmp
+            sudo /tmp/aws/install
+            rm -rf /tmp/awscliv2.zip /tmp/aws
+          fi
+
+      - name: Run encrypted backup & upload to Cloudflare R2
+        if: secrets.PROD_MONGODB_URI != ''
+        env:
+          MONGODB_URI: ${{ secrets.PROD_MONGODB_URI }}
+          MONGODB_DB: ${{ secrets.MONGODB_DB || 'house_prod' }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          UPLOAD_R2: "1"
+          BACKUP_R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+          BACKUP_R2_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+        run: |
+          chmod +x infra/scripts/backup.sh infra/scripts/restore.sh
+          ./infra/scripts/backup.sh
+          latest=$(ls -1t backups/*.dump.gz.enc | head -n 1)
+          ./infra/scripts/restore.sh "$latest" --dry-run
