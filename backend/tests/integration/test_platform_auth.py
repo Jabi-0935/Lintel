@@ -58,7 +58,11 @@ from app.core.idempotency import (  # noqa: E402
 from app.core.logging import JsonFormatter, redact_pii, request_id_var  # noqa: E402
 from app.core.pagination import paginate  # noqa: E402
 from app.core.schemas import StrictBaseModel, sanitize_no_mongo_operators  # noqa: E402
-from app.core.security import hash_opaque_token, rate_limiter  # noqa: E402
+from app.core.security import (  # noqa: E402
+    SlidingWindowRateLimiter,
+    hash_opaque_token,
+    rate_limiter,
+)
 from app.main import DOCUMENT_MODELS, create_app  # noqa: E402
 from app.modules.audit import service as audit_service  # noqa: E402
 from app.modules.audit.models import AuditLog  # noqa: E402
@@ -423,6 +427,17 @@ async def test_pagination_and_idempotency(app_client: AsyncClient) -> None:
     assert reused_exc.value.status_code == 409
     assert reused_exc.value.code == ErrorCode.IDEMPOTENCY_KEY_REUSED
 
+    # Cross-endpoint key reuse (even with identical payload) -> 409 idempotency_key_reused
+    with pytest.raises(DomainError) as cross_ep_exc:
+        await claim_idempotency(
+            owner_id=owner_id,
+            endpoint="POST:/api/v1/tenancies/123/settlement",
+            key="idem-1",
+            payload={"amount_paise": 50000},
+        )
+    assert cross_ep_exc.value.status_code == 409
+    assert cross_ep_exc.value.code == ErrorCode.IDEMPOTENCY_KEY_REUSED
+
     # Failed claim released allows retry
     claim2 = await claim_idempotency(
         owner_id=owner_id,
@@ -599,6 +614,45 @@ async def test_web_cookie_transport_and_rate_limit(app_client: AsyncClient) -> N
     assert limited.status_code == 429
     assert limited.json()["error"]["code"] == "rate_limited"
     assert "retry-after" in limited.headers
+
+    # Secondary per-IP limit across distinct emails (2 * AUTH_RATE_LIMIT_MAX = 10)
+    rate_limiter.clear()
+    for i in range(10):
+        r = await app_client.post(
+            "/api/v1/auth/login",
+            json={"email": f"enum{i}@example.com", "password": "WrongPassword!"},
+        )
+        assert r.status_code == 401
+    ip_limited_login = await app_client.post(
+        "/api/v1/auth/login",
+        json={"email": "enum10@example.com", "password": "WrongPassword!"},
+    )
+    assert ip_limited_login.status_code == 429
+    assert ip_limited_login.json()["error"]["code"] == "rate_limited"
+
+    # Secondary per-IP limit on forgot-password across distinct emails
+    rate_limiter.clear()
+    for i in range(10):
+        r = await app_client.post(
+            "/api/v1/auth/forgot-password",
+            json={"email": f"forgot{i}@example.com"},
+        )
+        assert r.status_code == 202
+    ip_limited_forgot = await app_client.post(
+        "/api/v1/auth/forgot-password",
+        json={"email": "forgot10@example.com"},
+    )
+    assert ip_limited_forgot.status_code == 429
+    assert ip_limited_forgot.json()["error"]["code"] == "rate_limited"
+
+
+def test_rate_limiter_enforces_strict_max_buckets_cap() -> None:
+    limiter = SlidingWindowRateLimiter(max_buckets=5)
+    for i in range(25):
+        limiter.check(f"active-key-{i}", limit=5, window_seconds=60)
+    assert len(limiter._buckets) == 5
+    # Oldest keys were evicted; newest 5 remain
+    assert list(limiter._buckets.keys()) == [f"active-key-{i}" for i in range(20, 25)]
 
 
 @pytest.mark.asyncio

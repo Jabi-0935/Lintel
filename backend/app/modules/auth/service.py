@@ -4,11 +4,14 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Awaitable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import cast
 from urllib.parse import urlencode
 
 from beanie import PydanticObjectId
+from pymongo.results import UpdateResult
 
 from app.core.clock import now_utc
 from app.core.config import get_settings
@@ -31,13 +34,13 @@ from app.core.security import (
 from app.modules.audit import service as audit_service
 from app.modules.auth.models import PasswordResetToken, RefreshToken
 from app.modules.auth.schemas import AuthResponse
-from app.modules.users.models import User
+from app.modules.users.schemas import UserAuthRecord
 from app.modules.users.service import (
-    create_user,
-    get_user_by_email,
-    get_user_by_id,
+    create_owner_user,
+    get_auth_user_by_email,
+    get_auth_user_by_id,
+    record_login,
     to_user_read,
-    touch_last_login,
     update_user_password,
 )
 
@@ -57,13 +60,12 @@ def _as_utc(dt: datetime) -> datetime:
 
 
 async def _issue_session_for_user(
-    user: User,
+    user: UserAuthRecord,
     *,
     family_id: str | None = None,
     user_agent: str | None = None,
     ip: str | None = None,
 ) -> IssuedSession:
-    assert user.id is not None
     settings = get_settings()
     access_token, expires_in = create_access_token(
         user_id=str(user.id),
@@ -102,7 +104,7 @@ async def register_owner(
 ) -> IssuedSession:
     validate_password_policy(password)
     pw_hash = hash_password(password)
-    user = await create_user(
+    user = await create_owner_user(
         email=email,
         password_hash=pw_hash,
         name=name,
@@ -118,7 +120,7 @@ async def login_owner(
     user_agent: str | None,
     ip: str | None,
 ) -> IssuedSession:
-    user = await get_user_by_email(email)
+    user = await get_auth_user_by_email(email)
     if (
         user is None
         or not user.is_active
@@ -129,15 +131,16 @@ async def login_owner(
             ErrorCode.INVALID_CREDENTIALS,
             "Invalid email or password",
         )
-    await touch_last_login(user)
-    return await _issue_session_for_user(user, user_agent=user_agent, ip=ip)
+    updated_user = await record_login(user.id)
+    return await _issue_session_for_user(updated_user, user_agent=user_agent, ip=ip)
 
 
 async def _revoke_family(family_id: str, now: datetime) -> None:
-    await RefreshToken.find(
+    q = RefreshToken.find(
         RefreshToken.family_id == family_id,
         RefreshToken.revoked_at == None,  # noqa: E711
     ).update({"$set": {"revoked_at": now, "updated_at": now}})
+    await cast(Awaitable[UpdateResult], q)
 
 
 async def revoke_all_user_refresh_tokens(
@@ -146,10 +149,11 @@ async def revoke_all_user_refresh_tokens(
     now: datetime | None = None,
 ) -> None:
     ts = now or now_utc()
-    await RefreshToken.find(
+    q = RefreshToken.find(
         RefreshToken.user_id == user_id,
         RefreshToken.revoked_at == None,  # noqa: E711
     ).update({"$set": {"revoked_at": ts, "updated_at": ts}})
+    await cast(Awaitable[UpdateResult], q)
 
 
 async def refresh_session(
@@ -182,12 +186,11 @@ async def refresh_session(
     if _as_utc(existing.expires_at) <= now:
         raise DomainError(401, ErrorCode.UNAUTHORIZED, "Refresh token expired")
 
-    user = await get_user_by_id(existing.user_id)
+    user = await get_auth_user_by_id(existing.user_id)
     if user is None or not user.is_active:
         raise DomainError(401, ErrorCode.UNAUTHORIZED, "Account is inactive or missing")
 
     settings = get_settings()
-    assert user.id is not None
     new_raw = generate_opaque_token()
     new_doc = RefreshToken(
         user_id=user.id,
@@ -201,7 +204,7 @@ async def refresh_session(
     async with transaction() as session:
         inserted = await new_doc.insert(session=session)
         assert inserted.id is not None
-        update_result = await RefreshToken.find(
+        update_query = RefreshToken.find(
             RefreshToken.id == existing.id,
             RefreshToken.revoked_at == None,  # noqa: E711
             RefreshToken.replaced_by == None,  # noqa: E711
@@ -215,8 +218,8 @@ async def refresh_session(
                 }
             }
         )
-        modified = getattr(update_result, "modified_count", 0)
-        if modified != 1:
+        update_result = await cast(Awaitable[UpdateResult], update_query)
+        if update_result.modified_count != 1:
             # Concurrent reuse race detected
             await _revoke_family(existing.family_id, now)
             raise DomainError(
@@ -255,7 +258,7 @@ async def change_password(
     current_password: str,
     new_password: str,
 ) -> None:
-    user = await get_user_by_id(user_id)
+    user = await get_auth_user_by_id(user_id)
     if user is None or not user.is_active:
         raise DomainError(401, ErrorCode.UNAUTHORIZED, "Account is inactive or missing")
     if not verify_password(current_password, user.password_hash):
@@ -293,8 +296,8 @@ async def change_password(
 
 async def request_password_reset(*, email: str) -> None:
     """Create a 30-min reset token and email it if account exists (always 202)."""
-    user = await get_user_by_email(email)
-    if user is None or not user.is_active or user.id is None:
+    user = await get_auth_user_by_email(email)
+    if user is None or not user.is_active:
         return
 
     raw_token = generate_opaque_token()
@@ -337,8 +340,8 @@ async def reset_password(*, raw_token: str, new_password: str) -> None:
             "Password reset token is invalid or has expired",
         )
 
-    user = await get_user_by_id(reset_doc.user_id)
-    if user is None or not user.is_active or user.id is None:
+    user = await get_auth_user_by_id(reset_doc.user_id)
+    if user is None or not user.is_active:
         raise DomainError(
             401,
             ErrorCode.RESET_TOKEN_INVALID,
@@ -348,13 +351,13 @@ async def reset_password(*, raw_token: str, new_password: str) -> None:
     new_hash = hash_password(new_password)
 
     async with transaction() as session:
-        update_result = await PasswordResetToken.find(
+        update_query = PasswordResetToken.find(
             PasswordResetToken.id == reset_doc.id,
             PasswordResetToken.used_at == None,  # noqa: E711
             session=session,
         ).update({"$set": {"used_at": now, "updated_at": now}})
-        modified = getattr(update_result, "modified_count", 0)
-        if modified != 1:
+        update_result = await cast(Awaitable[UpdateResult], update_query)
+        if update_result.modified_count != 1:
             raise DomainError(
                 401,
                 ErrorCode.RESET_TOKEN_INVALID,

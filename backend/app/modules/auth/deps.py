@@ -11,7 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.errors import DomainError, ErrorCode
 from app.core.security import decode_access_token
-from app.modules.users.service import get_user_by_id
+from app.modules.users.service import get_auth_user_by_id
 
 _bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -40,8 +40,8 @@ async def get_current_user(
     if not isinstance(sub, str) or not sub:
         raise DomainError(401, ErrorCode.UNAUTHORIZED, "Invalid token subject")
 
-    user = await get_user_by_id(sub)
-    if user is None or not user.is_active or user.id is None:
+    user = await get_auth_user_by_id(sub)
+    if user is None or not user.is_active:
         raise DomainError(401, ErrorCode.UNAUTHORIZED, "Account is inactive or missing")
 
     return CurrentUser(

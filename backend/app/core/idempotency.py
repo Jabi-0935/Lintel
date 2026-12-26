@@ -21,7 +21,7 @@ IDEMPOTENCY_TTL_HOURS = 24
 
 
 class IdempotencyRecord(Document):
-    """Stores idempotency state per (owner_id, endpoint, key) with 24h TTL."""
+    """Stores idempotency state per (owner_id, key) with 24h TTL."""
 
     owner_id: PydanticObjectId
     endpoint: str
@@ -39,9 +39,9 @@ class IdempotencyRecord(Document):
         name = "idempotency_keys"
         indexes = [
             IndexModel(
-                [("owner_id", 1), ("endpoint", 1), ("key", 1)],
+                [("owner_id", 1), ("key", 1)],
                 unique=True,
-                name="uniq_owner_endpoint_key",
+                name="uniq_owner_key",
             ),
             IndexModel(
                 [("expires_at", 1)],
@@ -101,16 +101,15 @@ async def claim_idempotency(
         except DuplicateKeyError:
             existing = await IdempotencyRecord.find_one(
                 IdempotencyRecord.owner_id == owner_id,
-                IdempotencyRecord.endpoint == endpoint,
                 IdempotencyRecord.key == key,
             )
             if existing is None:
                 continue
-            if existing.request_hash != req_hash:
+            if existing.endpoint != endpoint or existing.request_hash != req_hash:
                 raise DomainError(
                     409,
                     ErrorCode.IDEMPOTENCY_KEY_REUSED,
-                    "Idempotency-Key already used with a different payload.",
+                    "Idempotency-Key reused with a different endpoint or payload.",
                     details={"idempotency_key": key},
                 ) from None
             if existing.status == "in_flight":

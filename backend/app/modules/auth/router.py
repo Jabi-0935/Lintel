@@ -125,6 +125,11 @@ async def login(
     ip = client_ip(request)
     normalized_email = str(payload.email).strip().lower()
     rate_limiter.check(
+        f"login:ip:{ip}",
+        limit=settings.auth_rate_limit_max * 2,
+        window_seconds=settings.auth_rate_limit_window_sec,
+    )
+    rate_limiter.check(
         f"login:{ip}:{normalized_email}",
         limit=settings.auth_rate_limit_max,
         window_seconds=settings.auth_rate_limit_window_sec,
@@ -241,6 +246,11 @@ async def forgot_password_endpoint(
     settings = get_settings()
     ip = client_ip(request)
     normalized_email = str(payload.email).strip().lower()
+    rate_limiter.check(
+        f"forgot:ip:{ip}",
+        limit=settings.auth_rate_limit_max * 2,
+        window_seconds=settings.auth_rate_limit_window_sec,
+    )
     rate_limiter.check(
         f"forgot:{ip}:{normalized_email}",
         limit=settings.auth_rate_limit_max,

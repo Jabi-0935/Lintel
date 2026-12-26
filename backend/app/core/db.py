@@ -96,6 +96,11 @@ async def init_db(
     _client = AsyncIOMotorClient(uri, tz_aware=True)
     _database = _client[db_name]
 
+    try:
+        await _database["idempotency_keys"].drop_index("uniq_owner_endpoint_key")
+    except OperationFailure:
+        pass
+
     doc_models = get_registered_models()
     await init_beanie(database=_database, document_models=doc_models)
     logger.info(

@@ -7,7 +7,7 @@ import hashlib
 import secrets
 import time
 import uuid
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 from datetime import timedelta
 from typing import Any
 
@@ -125,12 +125,13 @@ def decode_access_token(token: str) -> dict[str, Any]:
 
 
 class SlidingWindowRateLimiter:
-    """In-memory sliding-window rate limiter with bounded bucket eviction."""
+    """In-memory sliding-window rate limiter with strict bounded bucket eviction."""
 
     _MAX_BUCKETS = 10_000
 
-    def __init__(self) -> None:
-        self._buckets: dict[str, deque[float]] = defaultdict(deque)
+    def __init__(self, *, max_buckets: int = _MAX_BUCKETS) -> None:
+        self._max_buckets = max_buckets
+        self._buckets: OrderedDict[str, deque[float]] = OrderedDict()
 
     def _evict_stale(self, now: float, window_seconds: int) -> None:
         cutoff = now - window_seconds
@@ -144,10 +145,17 @@ class SlidingWindowRateLimiter:
         if not get_settings().rate_limit_enabled:
             return
         now = time.monotonic()
-        if len(self._buckets) >= self._MAX_BUCKETS:
+        if key not in self._buckets and len(self._buckets) >= self._max_buckets:
             self._evict_stale(now, window_seconds)
+            while len(self._buckets) >= self._max_buckets:
+                self._buckets.pop(next(iter(self._buckets)))
         cutoff = now - window_seconds
-        bucket = self._buckets[key]
+        if key in self._buckets:
+            self._buckets.move_to_end(key)
+            bucket = self._buckets[key]
+        else:
+            bucket: deque[float] = deque()
+            self._buckets[key] = bucket
         while bucket and bucket[0] <= cutoff:
             bucket.popleft()
         if len(bucket) >= limit:
