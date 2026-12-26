@@ -437,6 +437,8 @@ async def _apply_available_credit_fifo(
 async def _fetch_tenancy_details_map(
     owner_id: PydanticObjectId,
     tenancy_ids: Sequence[PydanticObjectId],
+    *,
+    session: AsyncIOMotorClientSession | None = None,
 ) -> dict[PydanticObjectId, TenancyRead]:
     unique_ids = list(dict.fromkeys(tenancy_ids))
     if not unique_ids:
@@ -452,6 +454,15 @@ async def _fetch_tenancy_details_map(
             return tid, detail
         except DomainError:
             return tid, None
+
+    active_session = session or get_current_session()
+    if active_session is not None:
+        result: dict[PydanticObjectId, TenancyRead] = {}
+        for tid in unique_ids:
+            fetched_tid, detail = await _safe_get(tid)
+            if detail is not None:
+                result[fetched_tid] = detail
+        return result
 
     pairs = await asyncio.gather(*(_safe_get(tid) for tid in unique_ids))
     return {tid: detail for tid, detail in pairs if detail is not None}
@@ -475,7 +486,9 @@ async def _enrich_charges(
 
     if tenancy_map is None:
         if active_session is not None:
-            resolved_t_map = await _fetch_tenancy_details_map(owner_id, tenancy_ids)
+            resolved_t_map = await _fetch_tenancy_details_map(
+                owner_id, tenancy_ids, session=active_session
+            )
             allocs = await Allocation.find_owned(
                 owner_id,
                 {"charge_id": {"$in": charge_ids}},
@@ -610,7 +623,9 @@ async def _enrich_payments(
 
     if tenancy_map is None:
         if active_session is not None:
-            resolved_t_map = await _fetch_tenancy_details_map(owner_id, tenancy_ids)
+            resolved_t_map = await _fetch_tenancy_details_map(
+                owner_id, tenancy_ids, session=active_session
+            )
             allocs = await Allocation.find_owned(
                 owner_id,
                 {"payment_id": {"$in": payment_ids}},
@@ -1794,6 +1809,7 @@ async def get_tenancy_ledger(
     owner_id: PydanticObjectId,
     tenancy_id: str | PydanticObjectId,
     as_of: date | None = None,
+    session: AsyncIOMotorClientSession | None = None,
 ) -> TenancyLedgerRead:
     """Return full balance, charges, payments, and timeline for a tenancy."""
     t_detail = await tenancies_service.get_tenancy_detail(
@@ -1801,18 +1817,43 @@ async def get_tenancy_ledger(
     )
     tenancy_oid = PydanticObjectId(t_detail.id)
     target_date = as_of or clock.today()
-
-    charges_docs, payments_docs, allocs_docs = await asyncio.gather(
-        Charge.find_owned(owner_id, Charge.tenancy_id == tenancy_oid).to_list(),
-        Payment.find_owned(owner_id, Payment.tenancy_id == tenancy_oid).to_list(),
-        Allocation.find_owned(owner_id, Allocation.tenancy_id == tenancy_oid).to_list(),
-    )
-
+    active_session = session or get_current_session()
     t_map = {tenancy_oid: t_detail}
-    charges_read, payments_read = await asyncio.gather(
-        _enrich_charges(owner_id, charges_docs, as_of=target_date, tenancy_map=t_map),
-        _enrich_payments(owner_id, payments_docs, tenancy_map=t_map),
-    )
+
+    if active_session is not None:
+        charges_docs = await Charge.find_owned(
+            owner_id, Charge.tenancy_id == tenancy_oid, session=active_session
+        ).to_list()
+        payments_docs = await Payment.find_owned(
+            owner_id, Payment.tenancy_id == tenancy_oid, session=active_session
+        ).to_list()
+        allocs_docs = await Allocation.find_owned(
+            owner_id, Allocation.tenancy_id == tenancy_oid, session=active_session
+        ).to_list()
+        charges_read = await _enrich_charges(
+            owner_id,
+            charges_docs,
+            as_of=target_date,
+            tenancy_map=t_map,
+            session=active_session,
+        )
+        payments_read = await _enrich_payments(
+            owner_id, payments_docs, tenancy_map=t_map, session=active_session
+        )
+    else:
+        charges_docs, payments_docs, allocs_docs = await asyncio.gather(
+            Charge.find_owned(owner_id, Charge.tenancy_id == tenancy_oid).to_list(),
+            Payment.find_owned(owner_id, Payment.tenancy_id == tenancy_oid).to_list(),
+            Allocation.find_owned(
+                owner_id, Allocation.tenancy_id == tenancy_oid
+            ).to_list(),
+        )
+        charges_read, payments_read = await asyncio.gather(
+            _enrich_charges(
+                owner_id, charges_docs, as_of=target_date, tenancy_map=t_map
+            ),
+            _enrich_payments(owner_id, payments_docs, tenancy_map=t_map),
+        )
 
     charges_read.sort(
         key=lambda c: (c.due_date, _ensure_utc(c.created_at), c.id),
@@ -2260,24 +2301,53 @@ async def get_tenancy_balances_map(
     tenancy_ids: Sequence[PydanticObjectId],
     *,
     as_of: date | None = None,
+    session: AsyncIOMotorClientSession | None = None,
 ) -> dict[PydanticObjectId, TenancyBalanceRead]:
     """Batch-compute derived balances for multiple tenancies (M8-BE dashboard)."""
     unique_ids = list(dict.fromkeys(tenancy_ids))
     if not unique_ids:
         return {}
     target_date = as_of or clock.today()
+    active_session = session or get_current_session()
 
-    charges_docs, payments_docs, allocs_docs, t_map = await asyncio.gather(
-        Charge.find_owned(owner_id, {"tenancy_id": {"$in": unique_ids}}).to_list(),
-        Payment.find_owned(owner_id, {"tenancy_id": {"$in": unique_ids}}).to_list(),
-        Allocation.find_owned(owner_id, {"tenancy_id": {"$in": unique_ids}}).to_list(),
-        _fetch_tenancy_details_map(owner_id, unique_ids),
-    )
-
-    enriched_charges, enriched_payments = await asyncio.gather(
-        _enrich_charges(owner_id, charges_docs, as_of=target_date, tenancy_map=t_map),
-        _enrich_payments(owner_id, payments_docs, tenancy_map=t_map),
-    )
+    if active_session is not None:
+        charges_docs = await Charge.find_owned(
+            owner_id, {"tenancy_id": {"$in": unique_ids}}, session=active_session
+        ).to_list()
+        payments_docs = await Payment.find_owned(
+            owner_id, {"tenancy_id": {"$in": unique_ids}}, session=active_session
+        ).to_list()
+        allocs_docs = await Allocation.find_owned(
+            owner_id, {"tenancy_id": {"$in": unique_ids}}, session=active_session
+        ).to_list()
+        t_map = await _fetch_tenancy_details_map(
+            owner_id, unique_ids, session=active_session
+        )
+        enriched_charges = await _enrich_charges(
+            owner_id,
+            charges_docs,
+            as_of=target_date,
+            tenancy_map=t_map,
+            session=active_session,
+        )
+        enriched_payments = await _enrich_payments(
+            owner_id, payments_docs, tenancy_map=t_map, session=active_session
+        )
+    else:
+        charges_docs, payments_docs, allocs_docs, t_map = await asyncio.gather(
+            Charge.find_owned(owner_id, {"tenancy_id": {"$in": unique_ids}}).to_list(),
+            Payment.find_owned(owner_id, {"tenancy_id": {"$in": unique_ids}}).to_list(),
+            Allocation.find_owned(
+                owner_id, {"tenancy_id": {"$in": unique_ids}}
+            ).to_list(),
+            _fetch_tenancy_details_map(owner_id, unique_ids),
+        )
+        enriched_charges, enriched_payments = await asyncio.gather(
+            _enrich_charges(
+                owner_id, charges_docs, as_of=target_date, tenancy_map=t_map
+            ),
+            _enrich_payments(owner_id, payments_docs, tenancy_map=t_map),
+        )
 
     ch_by_t: dict[PydanticObjectId, list[ChargeRead]] = defaultdict(list)
     pay_by_t: dict[PydanticObjectId, list[PaymentRead]] = defaultdict(list)
@@ -2306,11 +2376,13 @@ async def dues_summary(
     property_id: str | None = None,
     month: str | None = None,
     as_of: date | None = None,
+    session: AsyncIOMotorClientSession | None = None,
 ) -> DuesSummaryRead:
     """Aggregate expected, collected, pending, overdue, and credit paise (M8-BE)."""
     target_date = as_of or clock.today()
     resolved_month = month or target_date.strftime("%Y-%m")
     month_start, month_end = _parse_period_ym(resolved_month)
+    active_session = session or get_current_session()
 
     scoped_tenancy_ids: list[PydanticObjectId] | None = None
     if property_id is not None:
@@ -2334,20 +2406,50 @@ async def dues_summary(
         pay_criteria.append({"tenancy_id": {"$in": scoped_tenancy_ids}})
         alloc_criteria.append({"tenancy_id": {"$in": scoped_tenancy_ids}})
 
-    charges_docs, payments_docs, allocs_docs = await asyncio.gather(
-        Charge.find_owned(owner_id, *ch_criteria).to_list(),
-        Payment.find_owned(owner_id, *pay_criteria).to_list(),
-        Allocation.find_owned(owner_id, *alloc_criteria).to_list(),
-    )
-
-    all_tids = list(
-        {ch.tenancy_id for ch in charges_docs} | {p.tenancy_id for p in payments_docs}
-    )
-    t_map = await _fetch_tenancy_details_map(owner_id, all_tids)
-    enriched_charges, enriched_payments = await asyncio.gather(
-        _enrich_charges(owner_id, charges_docs, as_of=target_date, tenancy_map=t_map),
-        _enrich_payments(owner_id, payments_docs, tenancy_map=t_map),
-    )
+    if active_session is not None:
+        charges_docs = await Charge.find_owned(
+            owner_id, *ch_criteria, session=active_session
+        ).to_list()
+        payments_docs = await Payment.find_owned(
+            owner_id, *pay_criteria, session=active_session
+        ).to_list()
+        allocs_docs = await Allocation.find_owned(
+            owner_id, *alloc_criteria, session=active_session
+        ).to_list()
+        all_tids = list(
+            {ch.tenancy_id for ch in charges_docs}
+            | {p.tenancy_id for p in payments_docs}
+        )
+        t_map = await _fetch_tenancy_details_map(
+            owner_id, all_tids, session=active_session
+        )
+        enriched_charges = await _enrich_charges(
+            owner_id,
+            charges_docs,
+            as_of=target_date,
+            tenancy_map=t_map,
+            session=active_session,
+        )
+        enriched_payments = await _enrich_payments(
+            owner_id, payments_docs, tenancy_map=t_map, session=active_session
+        )
+    else:
+        charges_docs, payments_docs, allocs_docs = await asyncio.gather(
+            Charge.find_owned(owner_id, *ch_criteria).to_list(),
+            Payment.find_owned(owner_id, *pay_criteria).to_list(),
+            Allocation.find_owned(owner_id, *alloc_criteria).to_list(),
+        )
+        all_tids = list(
+            {ch.tenancy_id for ch in charges_docs}
+            | {p.tenancy_id for p in payments_docs}
+        )
+        t_map = await _fetch_tenancy_details_map(owner_id, all_tids)
+        enriched_charges, enriched_payments = await asyncio.gather(
+            _enrich_charges(
+                owner_id, charges_docs, as_of=target_date, tenancy_map=t_map
+            ),
+            _enrich_payments(owner_id, payments_docs, tenancy_map=t_map),
+        )
 
     expected_paise = sum(
         ch.amount_paise

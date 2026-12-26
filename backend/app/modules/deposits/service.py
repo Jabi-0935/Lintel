@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
-from typing import Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 from beanie import PydanticObjectId
 from motor.motor_asyncio import AsyncIOMotorClientSession
@@ -16,7 +16,6 @@ from app.domain.allocation import OpenCharge, OpenPayment, reallocate_all
 from app.domain.dues import tenancy_balance as domain_tenancy_balance
 from app.domain.rent import LastPeriodMode
 from app.modules.billing import service as billing_service
-from app.modules.billing.models import PaymentMode as BillingPaymentMode
 from app.modules.deposits.schemas import (
     DepositStateRead,
     DepositUpsert,
@@ -26,9 +25,11 @@ from app.modules.deposits.schemas import (
     SettlementSummaryRead,
 )
 from app.modules.tenancies import service as tenancies_service
-from app.modules.tenancies.models import SettlementDeduction, Tenancy
 from app.modules.tenancies.schemas import SettlementDeductionRead, TenancyRead
 from app.modules.units import service as units_service
+
+if TYPE_CHECKING:
+    from app.modules.tenancies.models import SettlementDeduction, Tenancy
 
 
 def _ensure_utc(dt: datetime) -> datetime:
@@ -589,10 +590,13 @@ async def commit_settlement(
 
         # 3. Compute non-negative refund, persist settlement, end tenancy, audit
         refund_paise = deposit_received - deductions_total - applied_to_dues
-        deduction_models = [
-            SettlementDeduction(reason=d.reason, amount_paise=d.amount_paise)
-            for d in payload.deductions
-        ]
+        deduction_models = cast(
+            "list[SettlementDeduction]",
+            [
+                {"reason": d.reason, "amount_paise": d.amount_paise}
+                for d in payload.deductions
+            ],
+        )
         await tenancies_service.set_settlement_and_end(
             owner_id,
             actor_id,
@@ -658,12 +662,11 @@ async def get_settlement_summary(
         payments, _ = await billing_service.list_payments(
             owner_id=owner_id,
             tenancy_id=tenancy_detail.id,
-            mode=BillingPaymentMode.OTHER,
             include_cancelled=False,
             limit=50,
         )
         for payment in payments:
-            if payment.reference == "Deposit adjustment":
+            if payment.mode == "other" and payment.reference == "Deposit adjustment":
                 adjustment_payment_id = payment.id
                 break
 

@@ -15,8 +15,11 @@ from app.core.schemas import (
     StrictBaseModel,
 )
 from app.domain.rent import LastPeriodMode
-from app.modules.tenancies.models import PaymentMode, TenancyStatus
-from app.modules.tenancies.schemas import SettlementDeductionRead
+from app.modules.tenancies.schemas import (
+    PaymentMode,
+    SettlementDeductionRead,
+    TenancyStatus,
+)
 
 
 def _strip_optional(value: str | None) -> str | None:

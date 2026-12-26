@@ -9,20 +9,19 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from beanie import PydanticObjectId
 from motor.motor_asyncio import AsyncIOMotorClientSession
 
 from app.core import clock
-from app.core.db import transaction
+from app.core.db import get_current_session, transaction
 from app.core.errors import DomainError, ErrorCode
 from app.core.pagination import DEFAULT_PAGE_LIMIT, PageResult, paginate
 from app.domain.splits import SplitMode, split_property_bill
 from app.modules.audit import service as audit_service
 from app.modules.billing import service as billing_service
-from app.modules.billing.models import ChargeType
-from app.modules.billing.schemas import ChargeRead
+from app.modules.billing.schemas import ChargeRead, ChargeType
 from app.modules.billing.service import BillChargeSpec
 from app.modules.bills.models import Bill, BillScope, BillShare
 from app.modules.bills.schemas import (
@@ -40,10 +39,12 @@ from app.modules.documents import service as documents_service
 from app.modules.properties import service as properties_service
 from app.modules.properties.schemas import PropertyRead, UtilityType
 from app.modules.tenancies import service as tenancies_service
-from app.modules.tenancies.models import Tenancy
 from app.modules.tenancies.schemas import TenancyRead
 from app.modules.units import service as units_service
 from app.modules.units.schemas import UnitRead
+
+if TYPE_CHECKING:
+    from app.modules.tenancies.models import Tenancy
 
 _PERIOD_YM_RE = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 
@@ -256,6 +257,7 @@ async def _compute_unit_bill_plan(
     period_end: date,
     amount_paise: int,
     charge_tenant: bool,
+    include_tenant_names: bool = True,
     session: AsyncIOMotorClientSession | None = None,
 ) -> _ComputedBillPlan:
     if not charge_tenant:
@@ -284,19 +286,20 @@ async def _compute_unit_bill_plan(
         )
 
     tenant_name: str | None = None
-    if unit.current_tenancy is not None and unit.current_tenancy.tenancy_id == str(
-        selected.id
-    ):
-        tenant_name = unit.current_tenancy.tenant_name
-    else:
-        try:
-            t_detail = await tenancies_service.get_tenancy_detail(
-                owner_id=owner_id, tenancy_id=selected.id
-            )
-            if t_detail.tenant_summary is not None:
-                tenant_name = t_detail.tenant_summary.full_name
-        except DomainError:
-            tenant_name = None
+    if include_tenant_names:
+        if unit.current_tenancy is not None and unit.current_tenancy.tenancy_id == str(
+            selected.id
+        ):
+            tenant_name = unit.current_tenancy.tenant_name
+        else:
+            try:
+                t_detail = await tenancies_service.get_tenancy_detail(
+                    owner_id=owner_id, tenancy_id=selected.id
+                )
+                if t_detail.tenant_summary is not None:
+                    tenant_name = t_detail.tenant_summary.full_name
+            except DomainError:
+                tenant_name = None
 
     return _ComputedBillPlan(
         shares=[
@@ -323,6 +326,7 @@ async def _compute_property_bill_plan(
     amount_paise: int,
     split_mode: SplitMode,
     manual_shares: Sequence[BillManualShareInput] | None,
+    include_tenant_names: bool = True,
     session: AsyncIOMotorClientSession | None = None,
 ) -> _ComputedBillPlan:
     units = await _list_all_property_units(owner_id, property_id)
@@ -382,16 +386,18 @@ async def _compute_property_bill_plan(
         if tid is not None:
             tenancy_ids_to_lookup.append(tid)
     tenant_names_by_tenancy: dict[PydanticObjectId, str] = {}
-    if tenancy_ids_to_lookup:
-        t_details = await asyncio.gather(
-            *(
-                tenancies_service.get_tenancy_detail(owner_id=owner_id, tenancy_id=tid)
-                for tid in tenancy_ids_to_lookup
-            ),
-            return_exceptions=True,
-        )
-        for tid, res in zip(tenancy_ids_to_lookup, t_details, strict=True):
-            if isinstance(res, TenancyRead) and res.tenant_summary is not None:
+    if include_tenant_names and tenancy_ids_to_lookup:
+        active_session = session or get_current_session()
+        if active_session is not None:
+            t_pairs = [
+                await _safe_get_tenancy(owner_id, tid) for tid in tenancy_ids_to_lookup
+            ]
+        else:
+            t_pairs = await asyncio.gather(
+                *(_safe_get_tenancy(owner_id, tid) for tid in tenancy_ids_to_lookup)
+            )
+        for tid, res in t_pairs:
+            if res is not None and res.tenant_summary is not None:
                 tenant_names_by_tenancy[tid] = res.tenant_summary.full_name
 
     resolved_shares: list[_ResolvedShare] = []
@@ -548,12 +554,18 @@ async def _enrich_bills(
         )
     )
 
-    prop_pairs, unit_pairs, tenancy_pairs, charge_pairs = await asyncio.gather(
-        asyncio.gather(*(_safe_get_property(owner_id, pid) for pid in prop_ids)),
-        asyncio.gather(*(_safe_get_unit(owner_id, uid) for uid in unit_ids)),
-        asyncio.gather(*(_safe_get_tenancy(owner_id, tid) for tid in tenancy_ids)),
-        asyncio.gather(*(_safe_get_charge(owner_id, cid) for cid in charge_ids)),
-    )
+    if get_current_session() is not None:
+        prop_pairs = [await _safe_get_property(owner_id, pid) for pid in prop_ids]
+        unit_pairs = [await _safe_get_unit(owner_id, uid) for uid in unit_ids]
+        tenancy_pairs = [await _safe_get_tenancy(owner_id, tid) for tid in tenancy_ids]
+        charge_pairs = [await _safe_get_charge(owner_id, cid) for cid in charge_ids]
+    else:
+        prop_pairs, unit_pairs, tenancy_pairs, charge_pairs = await asyncio.gather(
+            asyncio.gather(*(_safe_get_property(owner_id, pid) for pid in prop_ids)),
+            asyncio.gather(*(_safe_get_unit(owner_id, uid) for uid in unit_ids)),
+            asyncio.gather(*(_safe_get_tenancy(owner_id, tid) for tid in tenancy_ids)),
+            asyncio.gather(*(_safe_get_charge(owner_id, cid) for cid in charge_ids)),
+        )
 
     prop_map = {pid: val for pid, val in prop_pairs if val is not None}
     unit_map = {uid: val for uid, val in unit_pairs if val is not None}
@@ -792,6 +804,7 @@ async def create_bill(
                 period_end=period_end,
                 amount_paise=payload.amount_paise,
                 charge_tenant=payload.charge_tenant,
+                include_tenant_names=False,
                 session=session,
             )
         else:
@@ -804,6 +817,7 @@ async def create_bill(
                 amount_paise=payload.amount_paise,
                 split_mode=resolved_split_mode,
                 manual_shares=payload.manual_shares,
+                include_tenant_names=False,
                 session=session,
             )
 
@@ -1141,6 +1155,7 @@ async def update_bill(
                     period_end=new_period_end,
                     amount_paise=new_amount_paise,
                     charge_tenant=new_charge_tenant,
+                    include_tenant_names=False,
                     session=session,
                 )
             else:
@@ -1153,6 +1168,7 @@ async def update_bill(
                     amount_paise=new_amount_paise,
                     split_mode=new_split_mode,
                     manual_shares=effective_manual_shares,
+                    include_tenant_names=False,
                     session=session,
                 )
 
