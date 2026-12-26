@@ -42,6 +42,9 @@ from app.modules.billing.service import (
     on_tenancy_ended_hook,
     payment_owned_exists,
 )
+from app.modules.bills.models import Bill
+from app.modules.bills.router import router as bills_router
+from app.modules.bills.service import bill_owned_exists
 from app.modules.documents.models import DocumentRecord
 from app.modules.documents.router import router as documents_router
 from app.modules.documents.service import register_ref_checker
@@ -87,6 +90,7 @@ DOCUMENT_MODELS: list[type[Document]] = [
     Payment,
     Allocation,
     TenancyLedgerLock,
+    Bill,
 ]
 
 # === Append-only API v1 Routers Registry ===
@@ -101,6 +105,7 @@ API_V1_ROUTERS: list[APIRouter] = [
     tenants_router,
     tenancies_router,
     billing_router,
+    bills_router,
 ]
 
 
@@ -142,6 +147,12 @@ async def _check_payment_owned(
     return await payment_owned_exists(owner_id, ref_id)
 
 
+async def _check_bill_owned(
+    owner_id: PydanticObjectId, ref_id: PydanticObjectId
+) -> bool:
+    return await bill_owned_exists(owner_id, ref_id)
+
+
 def _register_cross_module_hooks() -> None:
     """Wire provider callbacks between isolated modules at startup (append-only)."""
     register_ref_checker("property", _check_property_owned)
@@ -149,6 +160,7 @@ def _register_cross_module_hooks() -> None:
     register_ref_checker("tenant", _check_tenant_owned)
     register_ref_checker("tenancy", _check_tenancy_owned)
     register_ref_checker("payment", _check_payment_owned)
+    register_ref_checker("bill", _check_bill_owned)
     units_service.register_occupancy_provider(active_tenancy_map)
     units_service.register_unit_in_use_checker(has_any_tenancy_for_unit)
     units_service.register_active_tenancy_checker(has_active_tenancy_for_units)

@@ -125,6 +125,898 @@
         "title": "AuthResponse",
         "type": "object"
       },
+      "BillCancelRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "BillCancelRequest",
+        "type": "object"
+      },
+      "BillCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "bill_document_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Document Id"
+          },
+          "bill_due_date": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Due Date"
+          },
+          "bill_number": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Number"
+          },
+          "charge_tenant": {
+            "default": true,
+            "title": "Charge Tenant",
+            "type": "boolean"
+          },
+          "manual_shares": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BillManualShareInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Shares"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/BillScope"
+          },
+          "split_mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/UtilityType"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "units_consumed": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units Consumed"
+          }
+        },
+        "required": [
+          "scope",
+          "property_id",
+          "type",
+          "amount_paise"
+        ],
+        "title": "BillCreate",
+        "type": "object"
+      },
+      "BillManualShareInput": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_id",
+          "amount_paise"
+        ],
+        "title": "BillManualShareInput",
+        "type": "object"
+      },
+      "BillPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BillRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BillPage",
+        "type": "object"
+      },
+      "BillPreviewShareRead": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          },
+          "tenant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Name"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_id",
+          "unit_name",
+          "tenancy_id",
+          "amount_paise"
+        ],
+        "title": "BillPreviewShareRead",
+        "type": "object"
+      },
+      "BillPreviewSplitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "manual_shares": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BillManualShareInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Shares"
+          },
+          "period_end": {
+            "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "split_mode": {
+            "$ref": "#/components/schemas/SplitMode"
+          },
+          "type": {
+            "$ref": "#/components/schemas/UtilityType"
+          }
+        },
+        "required": [
+          "property_id",
+          "type",
+          "period_start",
+          "period_end",
+          "amount_paise",
+          "split_mode"
+        ],
+        "title": "BillPreviewSplitRequest",
+        "type": "object"
+      },
+      "BillPreviewSplitResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "owner_absorbed_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Owner Absorbed Paise",
+            "type": "integer"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/BillPreviewShareRead"
+            },
+            "title": "Shares",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "shares",
+          "owner_absorbed_paise"
+        ],
+        "title": "BillPreviewSplitResponse",
+        "type": "object"
+      },
+      "BillRead": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "bill_document_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Document Id"
+          },
+          "bill_due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Due Date"
+          },
+          "bill_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Number"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "charge_tenant": {
+            "title": "Charge Tenant",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_edited": {
+            "default": false,
+            "title": "Is Edited",
+            "type": "boolean"
+          },
+          "last_edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Edited At"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "owner_absorbed_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Owner Absorbed Paise",
+            "type": "integer"
+          },
+          "owner_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Name"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/BillScope"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/BillShareRead"
+            },
+            "title": "Shares",
+            "type": "array"
+          },
+          "split_mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/UtilityType"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          },
+          "units_consumed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units Consumed"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "owner_id",
+          "scope",
+          "property_id",
+          "type",
+          "period_start",
+          "period_end",
+          "amount_paise",
+          "charge_tenant",
+          "owner_absorbed_paise",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BillRead",
+        "type": "object"
+      },
+      "BillScope": {
+        "enum": [
+          "unit",
+          "property"
+        ],
+        "title": "BillScope",
+        "type": "string"
+      },
+      "BillShareRead": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "charge_allocated_paise": {
+            "anyOf": [
+              {
+                "description": "Non-negative monetary amount in integer paise",
+                "ge": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge Allocated Paise"
+          },
+          "charge_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge Id"
+          },
+          "charge_is_overdue": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge Is Overdue"
+          },
+          "charge_outstanding_paise": {
+            "anyOf": [
+              {
+                "description": "Non-negative monetary amount in integer paise",
+                "ge": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge Outstanding Paise"
+          },
+          "charge_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChargeStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tenancy_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenancy Id"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          },
+          "tenant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Name"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          }
+        },
+        "required": [
+          "unit_id",
+          "amount_paise"
+        ],
+        "title": "BillShareRead",
+        "type": "object"
+      },
+      "BillUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_paise": {
+            "anyOf": [
+              {
+                "description": "Strictly positive monetary amount in integer paise",
+                "gt": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          },
+          "bill_document_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Document Id"
+          },
+          "bill_due_date": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Due Date"
+          },
+          "bill_number": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Number"
+          },
+          "charge_tenant": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge Tenant"
+          },
+          "manual_shares": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BillManualShareInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Shares"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "description": "Business date in YYYY-MM-DD (evaluated in Asia/Kolkata)",
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "split_mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UtilityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "units_consumed": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units Consumed"
+          }
+        },
+        "title": "BillUpdate",
+        "type": "object"
+      },
       "CancelRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2434,6 +3326,15 @@
         ],
         "title": "SettlementRead",
         "type": "object"
+      },
+      "SplitMode": {
+        "enum": [
+          "equal",
+          "manual",
+          "owner_pays"
+        ],
+        "title": "SplitMode",
+        "type": "string"
       },
       "TenancyBalanceRead": {
         "additionalProperties": false,
@@ -4968,6 +5869,550 @@
         "summary": "Reset password using single-use reset token and revoke all sessions",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/bills": {
+      "get": {
+        "operationId": "bills_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenancy_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenancy Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UtilityType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "description": "Month filter YYYY-MM",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Month filter YYYY-MM",
+              "title": "Period"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_cancelled",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Cancelled",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List owner-scoped utility bills (default sort: period_start descending)",
+        "tags": [
+          "bills"
+        ]
+      },
+      "post": {
+        "operationId": "bills_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Property, unit, or bill document not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "bill_period_invalid, bill_split_invalid, or validation_error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create a unit- or property-scope utility bill and generate linked charges",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/api/v1/bills/preview-split": {
+      "post": {
+        "operationId": "bills_preview_split",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillPreviewSplitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillPreviewSplitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Property not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "bill_period_invalid, bill_split_invalid, or validation_error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview property-scope utility bill split without saving",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/api/v1/bills/{bill_id}": {
+      "get": {
+        "operationId": "bills_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "title": "Bill Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bill not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get utility bill details with per-unit shares and charge status summaries",
+        "tags": [
+          "bills"
+        ]
+      },
+      "patch": {
+        "operationId": "bills_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "title": "Bill Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bill or bill document not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bill already cancelled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "bill_period_invalid, bill_split_invalid, or validation_error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit a utility bill, transactionally replace linked charges, and audit",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/api/v1/bills/{bill_id}/cancel": {
+      "post": {
+        "operationId": "bills_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "title": "Bill Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BillCancelRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bill not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bill already cancelled"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel a utility bill and cancel its linked charges",
+        "tags": [
+          "bills"
         ]
       }
     },
