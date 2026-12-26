@@ -1,0 +1,125 @@
+import { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { z } from 'zod';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { isApiError } from '@/lib/apiClient';
+import { useAuth } from '@/lib/auth';
+import { AuthLayout } from './AuthLayout';
+
+const loginSchema = z.object({
+  email: z.string().trim().email('Enter a valid email address'),
+  password: z.string().min(1, 'Enter your password'),
+});
+
+type LoginValues = z.infer<typeof loginSchema>;
+
+export function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  const fromPath =
+    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/';
+
+  const onSubmit = async (values: LoginValues) => {
+    setFormError(null);
+    try {
+      await login({ email: values.email, password: values.password });
+      navigate(fromPath, { replace: true });
+    } catch (err) {
+      if (isApiError(err)) {
+        if (err.code === 'rate_limited') {
+          setFormError('Too many sign-in attempts. Please wait a minute and try again.');
+        } else {
+          setFormError(err.message);
+        }
+      } else {
+        setFormError('Unable to sign in right now. Please try again.');
+      }
+    }
+  };
+
+  return (
+    <AuthLayout>
+      <div className="flex items-center gap-2.5">
+        <img src="/mark.svg" alt="" className="h-9 w-9 rounded-lg" />
+        <span className="text-xl font-bold tracking-tight text-text">House</span>
+      </div>
+
+      <div className="mt-5">
+        <h1 className="text-2xl font-bold tracking-tight text-text">Welcome back</h1>
+        <p className="mt-1 text-sm text-text-muted">
+          Sign in to manage your properties and rent ledger.
+        </p>
+      </div>
+
+      {formError && (
+        <div
+          role="alert"
+          className="mt-4 rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2.5 text-xs font-medium text-status-overdue-fg"
+        >
+          {formError}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="vikram.rao@example.com"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+
+        <Input
+          label="Password"
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          error={errors.password?.message}
+          labelRight={
+            <Link to="/forgot-password" className="text-xs font-medium text-link hover:underline">
+              Forgot password?
+            </Link>
+          }
+          rightAdornment={
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              className="px-2 py-1 text-xs font-medium text-text-muted hover:text-text"
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
+          }
+          {...register('password')}
+        />
+
+        <Button type="submit" fullWidth loading={isSubmitting}>
+          Sign in
+        </Button>
+      </form>
+
+      <p className="mt-5 text-center text-sm text-text-muted">
+        New to House?{' '}
+        <Link to="/register" className="font-semibold text-link hover:underline">
+          Create owner account
+        </Link>
+      </p>
+    </AuthLayout>
+  );
+}

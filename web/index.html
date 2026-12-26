@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>House — Calm Property &amp; Rent Ledger</title>
+    <meta
+      name="description"
+      content="Every flat, tenant, and paisa — crystal clear. Auditable rent ledgers, utility splits, and move-out settlements for residential property owners."
+    />
+    <meta name="theme-color" content="#4F46E5" />
+
+    <!-- Favicons & Social Preview (No PWA manifest in v1 per Decision #44) -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="House — Calm Property &amp; Rent Ledger" />
+    <meta
+      property="og:description"
+      content="Auditable rent ledgers, utility splits, and move-out settlements for residential property owners."
+    />
+    <meta property="og:image" content="/social-preview.png" />
+
+    <!-- Zero-flash theme bootstrap -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('house-theme') || 'system';
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored === 'dark' || (stored === 'system' && prefersDark);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-bg text-text antialiased selection:bg-primary-soft selection:text-primary-soft-text">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

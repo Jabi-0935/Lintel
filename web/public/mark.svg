@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="houseGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#houseGrad)"/>
+  <path d="M16 30.5L32 17L48 30.5V46C48 47.6569 46.6569 49 45 49H19C17.3431 49 16 47.6569 16 46V30.5Z" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+  <circle cx="32" cy="34" r="4.2" fill="#FFFFFF"/>
+  <path d="M30.2 36.8H33.8L34.7 43.5H29.3L30.2 36.8Z" fill="#FFFFFF"/>
+</svg>
