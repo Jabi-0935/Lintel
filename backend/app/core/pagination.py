@@ -65,17 +65,23 @@ def _encode_value(val: Any) -> Any:
 def _decode_value(raw: Any) -> Any:
     if isinstance(raw, dict):
         raw_dict = cast(dict[str, Any], raw)
-        if "__type" in raw_dict and "v" in raw_dict:
-            kind = str(raw_dict["__type"])
-            val = str(raw_dict["v"])
+        if set(raw_dict.keys()) == {"__type", "v"} and isinstance(
+            raw_dict["__type"], str
+        ):
+            kind = raw_dict["__type"]
+            val = raw_dict["v"]
+            if not isinstance(val, str):
+                raise ValueError("Invalid typed cursor value")
             if kind == "dt":
                 return datetime.fromisoformat(val)
             if kind == "d":
                 return date.fromisoformat(val)
             if kind == "oid":
                 return PydanticObjectId(val)
-        return raw_dict
-    return raw
+        raise ValueError("Disallowed dict in pagination cursor")
+    if isinstance(raw, (str, int, float, bool)) or raw is None:
+        return raw
+    raise ValueError("Disallowed type in pagination cursor")
 
 
 def _extract_field(doc: Document, field_name: str) -> Any:
@@ -102,6 +108,8 @@ def encode_cursor(values: list[Any]) -> str:
 
 def decode_cursor(cursor: str, expected_len: int) -> list[Any]:
     try:
+        if len(cursor) > 1024:
+            raise ValueError("Cursor exceeds maximum length")
         padded = cursor + "=" * (-len(cursor) % 4)
         raw = base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8")
         decoded: Any = json.loads(raw)

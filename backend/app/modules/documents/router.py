@@ -94,11 +94,11 @@ async def post_confirm_document(
 )
 async def get_documents(
     ref_kind: DocRefKind | None = Query(default=None),
-    ref_id: str | None = Query(default=None),
+    ref_id: str | None = Query(default=None, max_length=64),
     category: DocCategory | None = Query(default=None),
     include_archived: bool = Query(default=False),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> DocumentPage:
     page = await list_documents(

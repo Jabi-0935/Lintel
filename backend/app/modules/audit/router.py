@@ -25,10 +25,10 @@ router = APIRouter(prefix="/audit-logs", tags=["audit"])
     },
 )
 async def get_audit_logs(
-    entity_type: str | None = Query(default=None),
-    entity_id: str | None = Query(default=None),
+    entity_type: str | None = Query(default=None, max_length=64),
+    entity_id: str | None = Query(default=None, max_length=64),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> AuditLogPage:
     page = await list_audit_logs(

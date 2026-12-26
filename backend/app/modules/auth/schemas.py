@@ -22,11 +22,11 @@ class LoginRequest(StrictBaseModel):
 
 
 class RefreshRequest(StrictBaseModel):
-    refresh_token: str | None = Field(default=None, min_length=1)
+    refresh_token: str | None = Field(default=None, min_length=1, max_length=512)
 
 
 class LogoutRequest(StrictBaseModel):
-    refresh_token: str | None = Field(default=None, min_length=1)
+    refresh_token: str | None = Field(default=None, min_length=1, max_length=512)
 
 
 class ChangePasswordRequest(StrictBaseModel):
@@ -39,7 +39,7 @@ class ForgotPasswordRequest(StrictBaseModel):
 
 
 class ResetPasswordRequest(StrictBaseModel):
-    token: str = Field(min_length=1)
+    token: str = Field(min_length=1, max_length=512)
     new_password: str = Field(min_length=8, max_length=128)
 
 

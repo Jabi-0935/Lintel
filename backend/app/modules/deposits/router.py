@@ -163,7 +163,9 @@ async def post_settlement_preview(
 async def post_settlement_commit(
     tenancy_id: str,
     payload: SettlementCommitRequest,
-    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    idempotency_key: str | None = Header(
+        default=None, alias="Idempotency-Key", max_length=256
+    ),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> SettlementSummaryRead | Response:
     record_id = None

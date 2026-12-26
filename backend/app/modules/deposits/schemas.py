@@ -95,7 +95,8 @@ class SettlementPreviewRequest(StrictBaseModel):
     end_date: BusinessDate
     last_period_mode: LastPeriodMode = LastPeriodMode.PRORATED
     deductions: list[SettlementDeductionInput] = Field(
-        default_factory=_empty_deduction_inputs
+        default_factory=_empty_deduction_inputs,
+        max_length=100,
     )
     apply_dues_from_deposit: bool = True
 
@@ -138,7 +139,8 @@ class SettlementCommitRequest(StrictBaseModel):
     end_date: BusinessDate
     last_period_mode: LastPeriodMode = LastPeriodMode.PRORATED
     deductions: list[SettlementDeductionInput] = Field(
-        default_factory=_empty_deduction_inputs
+        default_factory=_empty_deduction_inputs,
+        max_length=100,
     )
     apply_dues_from_deposit: bool = True
     refunded_on: BusinessDate | None = None

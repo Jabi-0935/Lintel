@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import datetime
 from enum import StrEnum
 
@@ -36,6 +37,12 @@ def _strip_required(value: str, field_name: str) -> str:
     return stripped
 
 
+def _validate_finite_area(value: float | None) -> float | None:
+    if value is not None and not math.isfinite(value):
+        raise ValueError("area_sqft must be a finite number")
+    return value
+
+
 def _empty_unit_utility_connections() -> list[UtilityConnectionSchema]:
     return []
 
@@ -55,13 +62,19 @@ class UnitCreate(StrictBaseModel):
     under_maintenance: bool = False
     notes: str | None = Field(default=None, max_length=2000)
     utility_connections: list[UtilityConnectionSchema] = Field(
-        default_factory=_empty_unit_utility_connections
+        default_factory=_empty_unit_utility_connections,
+        max_length=10,
     )
 
     @field_validator("name")
     @classmethod
     def _validate_name(cls, v: str) -> str:
         return _strip_required(v, "name")
+
+    @field_validator("area_sqft")
+    @classmethod
+    def _clean_area(cls, v: float | None) -> float | None:
+        return _validate_finite_area(v)
 
     @field_validator("floor", "bhk", "notes")
     @classmethod
@@ -100,6 +113,11 @@ class UnitBulkCreate(StrictBaseModel):
             cleaned.append(name)
         return cleaned
 
+    @field_validator("area_sqft")
+    @classmethod
+    def _clean_area(cls, v: float | None) -> float | None:
+        return _validate_finite_area(v)
+
     @field_validator("floor", "bhk", "notes")
     @classmethod
     def _clean_optional(cls, v: str | None) -> str | None:
@@ -114,12 +132,19 @@ class UnitUpdate(StrictBaseModel):
     listed_rent_paise: PaiseInt | None = None
     under_maintenance: bool | None = None
     notes: str | None = Field(default=None, max_length=2000)
-    utility_connections: list[UtilityConnectionSchema] | None = None
+    utility_connections: list[UtilityConnectionSchema] | None = Field(
+        default=None, max_length=10
+    )
 
     @field_validator("name")
     @classmethod
     def _validate_name(cls, v: str | None) -> str | None:
         return _strip_required(v, "name") if v is not None else None
+
+    @field_validator("area_sqft")
+    @classmethod
+    def _clean_area(cls, v: float | None) -> float | None:
+        return _validate_finite_area(v)
 
     @field_validator("floor", "bhk", "notes")
     @classmethod

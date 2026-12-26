@@ -40,10 +40,10 @@ router = APIRouter(prefix="/properties", tags=["properties"])
     },
 )
 async def get_properties(
-    q: str | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=200),
     include_archived: bool = Query(default=False),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> PropertyPage:
     page, counts = await list_properties(

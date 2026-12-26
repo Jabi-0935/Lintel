@@ -132,14 +132,16 @@ async def post_generate_rent(
     },
 )
 async def get_charges(
-    tenancy_id: str | None = Query(default=None),
-    property_id: str | None = Query(default=None),
+    tenancy_id: str | None = Query(default=None, max_length=64),
+    property_id: str | None = Query(default=None, max_length=64),
     charge_type: ChargeType | None = Query(default=None, alias="type"),
     status_filter: ChargeStatus | None = Query(default=None, alias="status"),
     overdue: bool | None = Query(default=None),
-    period: str | None = Query(default=None, description="Month filter YYYY-MM"),
+    period: str | None = Query(
+        default=None, max_length=16, description="Month filter YYYY-MM"
+    ),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> ChargePage:
     items, next_cursor = await list_charges(
@@ -261,12 +263,12 @@ async def post_cancel_charge(
     },
 )
 async def get_payments(
-    tenancy_id: str | None = Query(default=None),
-    property_id: str | None = Query(default=None),
+    tenancy_id: str | None = Query(default=None, max_length=64),
+    property_id: str | None = Query(default=None, max_length=64),
     mode: PaymentMode | None = Query(default=None),
     include_cancelled: bool = Query(default=False),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> PaymentPage:
     items, next_cursor = await list_payments(
@@ -305,7 +307,9 @@ async def get_payments(
 )
 async def post_payment(
     payload: PaymentCreate,
-    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    idempotency_key: str | None = Header(
+        default=None, alias="Idempotency-Key", max_length=256
+    ),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> PaymentRead | Response:
     record_id = None

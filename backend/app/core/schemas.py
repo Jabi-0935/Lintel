@@ -63,16 +63,26 @@ def _validate_business_date(v: Any) -> date:
     raise ValueError("Date must be in YYYY-MM-DD format")
 
 
+_MAX_BSON_PAISE = 9_000_000_000_000_000_000
+
 PaiseInt = Annotated[
     int,
     BeforeValidator(_validate_strict_int_paise),
-    Field(gt=0, description="Strictly positive monetary amount in integer paise"),
+    Field(
+        gt=0,
+        le=_MAX_BSON_PAISE,
+        description="Strictly positive monetary amount in integer paise",
+    ),
 ]
 
 NonNegativePaiseInt = Annotated[
     int,
     BeforeValidator(_validate_strict_int_paise),
-    Field(ge=0, description="Non-negative monetary amount in integer paise"),
+    Field(
+        ge=0,
+        le=_MAX_BSON_PAISE,
+        description="Non-negative monetary amount in integer paise",
+    ),
 ]
 
 BusinessDate = Annotated[

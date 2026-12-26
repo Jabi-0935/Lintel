@@ -67,14 +67,16 @@ async def post_preview_split(
     },
 )
 async def get_bills(
-    property_id: str | None = Query(default=None),
-    unit_id: str | None = Query(default=None),
-    tenancy_id: str | None = Query(default=None),
+    property_id: str | None = Query(default=None, max_length=64),
+    unit_id: str | None = Query(default=None, max_length=64),
+    tenancy_id: str | None = Query(default=None, max_length=64),
     bill_type: UtilityType | None = Query(default=None, alias="type"),
-    period: str | None = Query(default=None, description="Month filter YYYY-MM"),
+    period: str | None = Query(
+        default=None, max_length=16, description="Month filter YYYY-MM"
+    ),
     include_cancelled: bool = Query(default=True),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> BillPage:
     items, next_cursor = await list_bills(

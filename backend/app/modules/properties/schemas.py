@@ -80,7 +80,8 @@ class PropertyCreate(StrictBaseModel):
     pincode: str = Field(min_length=1, max_length=20)
     notes: str | None = Field(default=None, max_length=2000)
     utility_connections: list[UtilityConnectionSchema] = Field(
-        default_factory=_empty_utility_connections
+        default_factory=_empty_utility_connections,
+        max_length=10,
     )
 
     @field_validator("name")
@@ -129,7 +130,9 @@ class PropertyUpdate(StrictBaseModel):
     state: str | None = Field(default=None, min_length=1, max_length=100)
     pincode: str | None = Field(default=None, min_length=1, max_length=20)
     notes: str | None = Field(default=None, max_length=2000)
-    utility_connections: list[UtilityConnectionSchema] | None = None
+    utility_connections: list[UtilityConnectionSchema] | None = Field(
+        default=None, max_length=10
+    )
 
     @field_validator("name")
     @classmethod

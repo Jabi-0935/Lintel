@@ -66,11 +66,11 @@ async def post_tenancies_preview(
 )
 async def get_tenancies(
     status_filter: TenancyStatus | None = Query(default=None, alias="status"),
-    unit_id: str | None = Query(default=None),
-    tenant_id: str | None = Query(default=None),
+    unit_id: str | None = Query(default=None, max_length=64),
+    tenant_id: str | None = Query(default=None, max_length=64),
     include_archived: bool = Query(default=False),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> TenancyPage:
     items, next_cursor = await list_tenancies(
@@ -250,7 +250,7 @@ async def post_end_tenancy(
 async def get_unit_tenancies(
     unit_id: str,
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> TenancyPage:
     items, next_cursor = await list_unit_tenancies(
@@ -275,7 +275,7 @@ async def get_unit_tenancies(
 async def get_tenant_tenancies(
     tenant_id: str,
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> TenancyPage:
     items, next_cursor = await list_tenant_tenancies(

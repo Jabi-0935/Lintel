@@ -47,10 +47,10 @@ router = APIRouter(tags=["units"])
 async def get_property_units(
     property_id: str,
     occupancy: OccupancyStatus | None = Query(default=None),
-    q: str | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=200),
     include_archived: bool = Query(default=False),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> UnitPage:
     items, next_cursor = await list_property_units(
@@ -135,12 +135,12 @@ async def post_property_units_bulk(
     },
 )
 async def get_units(
-    property_id: str | None = Query(default=None),
+    property_id: str | None = Query(default=None, max_length=64),
     occupancy: OccupancyStatus | None = Query(default=None),
-    q: str | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=200),
     include_archived: bool = Query(default=False),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> UnitPage:
     items, next_cursor = await list_units(

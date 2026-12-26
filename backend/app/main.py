@@ -51,6 +51,7 @@ from app.modules.deposits.service import settlement_required_for_end
 from app.modules.documents.models import DocumentRecord
 from app.modules.documents.router import router as documents_router
 from app.modules.documents.service import register_ref_checker
+from app.modules.exports.router import router as exports_router
 from app.modules.properties.models import Property
 from app.modules.properties.router import router as properties_router
 from app.modules.properties.service import get_property_or_404
@@ -111,6 +112,7 @@ API_V1_ROUTERS: list[APIRouter] = [
     bills_router,
     deposits_router,
     dashboard_router,
+    exports_router,
 ]
 
 

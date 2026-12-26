@@ -147,6 +147,10 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "INTERNAL_JOB_SECRET must be a strong secret in APP_ENV=prod"
                 )
+            if "*" in self.cors_origins_list:
+                raise ValueError(
+                    "CORS_ORIGINS cannot contain '*' with credentials in APP_ENV=prod"
+                )
         return self
 
 

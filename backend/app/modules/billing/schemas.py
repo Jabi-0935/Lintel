@@ -168,7 +168,9 @@ class PaymentCreate(StrictBaseModel):
     reference: str | None = Field(default=None, max_length=120)
     notes: str | None = Field(default=None, max_length=2000)
     proof_document_id: ObjectIdStr | None = None
-    allocations: list[PaymentAllocationInput] | None = None
+    allocations: list[PaymentAllocationInput] | None = Field(
+        default=None, max_length=500
+    )
 
     @field_validator("reference", "notes")
     @classmethod

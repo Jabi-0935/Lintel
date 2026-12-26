@@ -61,7 +61,9 @@ class BillCreate(StrictBaseModel):
     bill_due_date: BusinessDate | None = None
     bill_document_id: ObjectIdStr | None = None
     split_mode: SplitMode | None = None
-    manual_shares: list[BillManualShareInput] | None = None
+    manual_shares: list[BillManualShareInput] | None = Field(
+        default=None, max_length=500
+    )
     charge_tenant: bool = True
     notes: str | None = Field(default=None, max_length=2000)
 
@@ -86,7 +88,9 @@ class BillUpdate(StrictBaseModel):
     bill_due_date: BusinessDate | None = None
     bill_document_id: ObjectIdStr | None = None
     split_mode: SplitMode | None = None
-    manual_shares: list[BillManualShareInput] | None = None
+    manual_shares: list[BillManualShareInput] | None = Field(
+        default=None, max_length=500
+    )
     charge_tenant: bool | None = None
     notes: str | None = Field(default=None, max_length=2000)
 
@@ -117,7 +121,9 @@ class BillPreviewSplitRequest(StrictBaseModel):
     period_end: BusinessDate
     amount_paise: PaiseInt
     split_mode: SplitMode
-    manual_shares: list[BillManualShareInput] | None = None
+    manual_shares: list[BillManualShareInput] | None = Field(
+        default=None, max_length=500
+    )
 
 
 class BillPreviewShareRead(StrictBaseModel):

@@ -42,9 +42,10 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
     },
 )
 async def get_summary(
-    property_id: str | None = Query(default=None),
+    property_id: str | None = Query(default=None, max_length=64),
     month: str | None = Query(
         default=None,
+        max_length=16,
         description="Month in YYYY-MM (default current Asia/Kolkata month)",
     ),
     current_user: CurrentUser = Depends(get_current_user),
@@ -68,10 +69,10 @@ async def get_summary(
     },
 )
 async def get_overdue(
-    property_id: str | None = Query(default=None),
+    property_id: str | None = Query(default=None, max_length=64),
     sort: OverdueSort = Query(default=OverdueSort.OVERDUE_DESC),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> OverduePage:
     items, next_cursor = await list_overdue_tenancies(
@@ -96,10 +97,10 @@ async def get_overdue(
     },
 )
 async def get_who_owes(
-    property_id: str | None = Query(default=None),
+    property_id: str | None = Query(default=None, max_length=64),
     sort: WhoOwesSort = Query(default=WhoOwesSort.OUTSTANDING_DESC),
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=1, le=MAX_PAGE_LIMIT),
-    cursor: str | None = Query(default=None),
+    cursor: str | None = Query(default=None, max_length=1024),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> WhoOwesPage:
     items, next_cursor = await list_who_owes(
@@ -124,7 +125,7 @@ async def get_who_owes(
     },
 )
 async def get_recent_payments_route(
-    property_id: str | None = Query(default=None),
+    property_id: str | None = Query(default=None, max_length=64),
     limit: int = Query(default=10, ge=1, le=50),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> RecentPaymentsResponse:
@@ -147,7 +148,7 @@ async def get_recent_payments_route(
     },
 )
 async def get_upcoming_dues_route(
-    property_id: str | None = Query(default=None),
+    property_id: str | None = Query(default=None, max_length=64),
     days: int = Query(default=7, ge=1, le=90),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> UpcomingDuesResponse:
@@ -170,7 +171,7 @@ async def get_upcoming_dues_route(
     },
 )
 async def get_vacant_units_route(
-    property_id: str | None = Query(default=None),
+    property_id: str | None = Query(default=None, max_length=64),
     current_user: CurrentUser = Depends(get_current_user),
 ) -> VacantUnitsResponse:
     return await get_vacant_units(
