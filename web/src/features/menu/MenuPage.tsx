@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, Info, KeyRound, LogOut, Users, Zap } from 'lucide-react';
+import { Download, FileText, Info, KeyRound, Loader2, LogOut, Users, Zap } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import type { VersionResponse } from '@/api';
 import { ListRow } from '@/components/ListRow';
+import { useOnlineStatus } from '@/components/OfflineBanner';
 import { PageHeader } from '@/components/PageHeader';
 import { ResponsiveSheet } from '@/components/ResponsiveSheet';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -17,6 +18,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { apiClient, isApiError } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth';
+import { getTodayIstIso } from '@/features/tenancies/schemas';
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Enter at least 2 characters'),
@@ -41,6 +43,7 @@ type PasswordValues = z.infer<typeof passwordSchema>;
 export function MenuPage() {
   const { user, updateProfile, changePassword, logout } = useAuth();
   const { toast } = useToast();
+  const isOnline = useOnlineStatus();
   const navigate = useNavigate();
 
   const [editProfileOpen, setEditProfileOpen] = useState(false);
@@ -48,6 +51,8 @@ export function MenuPage() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const versionQuery = useQuery({
     queryKey: ['system', 'version'],
@@ -101,6 +106,39 @@ export function MenuPage() {
   const handleSignOut = async () => {
     await logout();
     navigate('/login', { replace: true });
+  };
+
+  const handleExportData = async () => {
+    if (isExporting || !isOnline) return;
+    setIsExporting(true);
+    setExportError(null);
+    try {
+      const { blob, filename } = await apiClient.getBlob('/me/export');
+      const downloadName = filename ?? `house-export-${getTodayIstIso()}.zip`;
+      const objectUrl = window.URL.createObjectURL(blob);
+      try {
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = downloadName;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } finally {
+        window.URL.revokeObjectURL(objectUrl);
+      }
+      toast({
+        title: 'Data export ready',
+        description: `Downloaded ${downloadName}`,
+        tone: 'success',
+      });
+    } catch (err) {
+      const message = isApiError(err) ? err.message : 'Unable to export your data right now.';
+      setExportError(message);
+      toast({ title: 'Export failed', description: message, tone: 'error' });
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -161,8 +199,45 @@ export function MenuPage() {
           <ThemeToggle variant="segmented" />
         </Card>
 
-        {/* Security & About */}
+        {/* Security, Data & About */}
+        {exportError && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-lg border border-danger/30 bg-status-overdue-bg px-3.5 py-2.5 text-xs font-medium text-status-overdue-fg"
+          >
+            <span>{exportError}</span>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={!isOnline || isExporting}
+              onClick={() => void handleExportData()}
+            >
+              Retry
+            </Button>
+          </div>
+        )}
+
         <Card padding="none" className="overflow-hidden divide-y divide-border">
+          <ListRow
+            leading={
+              isExporting ? (
+                <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+              ) : (
+                <Download className="h-5 w-5 text-text-muted" aria-hidden="true" />
+              )
+            }
+            title="Export my data"
+            subtitle={
+              !isOnline
+                ? 'Available when online · JSON & CSV ZIP archive'
+                : isExporting
+                  ? 'Preparing your JSON & CSV ZIP archive...'
+                  : 'Download all properties, tenants & ledgers (ZIP)'
+            }
+            showChevron={!isExporting}
+            onClick={!isOnline || isExporting ? undefined : () => void handleExportData()}
+          />
           <ListRow
             leading={<KeyRound className="h-5 w-5 text-text-muted" aria-hidden="true" />}
             title="Change password"

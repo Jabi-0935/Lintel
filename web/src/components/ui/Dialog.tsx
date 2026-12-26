@@ -1,6 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { useId, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export const Dialog = DialogPrimitive.Root;
@@ -18,10 +18,12 @@ export function DialogContent({
   description?: string;
   children: ReactNode;
 }) {
+  const descId = useId();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-modal bg-neutral-950/55 backdrop-blur-[2px] transition-opacity" />
       <DialogPrimitive.Content
+        aria-describedby={description ? descId : undefined}
         className={cn(
           'fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2',
           'rounded-xl border border-border bg-surface p-6 shadow-lg',
@@ -36,14 +38,14 @@ export function DialogContent({
               {title}
             </DialogPrimitive.Title>
             {description && (
-              <DialogPrimitive.Description className="mt-1 text-sm text-text-muted">
+              <DialogPrimitive.Description id={descId} className="mt-1 text-sm text-text-muted">
                 {description}
               </DialogPrimitive.Description>
             )}
           </div>
           <DialogPrimitive.Close
             aria-label="Close"
-            className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text shrink-0"
+            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </DialogPrimitive.Close>

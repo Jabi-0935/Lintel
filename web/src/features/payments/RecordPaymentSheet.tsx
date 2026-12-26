@@ -14,7 +14,12 @@ import { Select } from '@/components/ui/Select';
 import type { ChargeOut } from '@/features/charges/schemas';
 import { useTenancyLedgerQuery } from '@/features/ledger/api';
 import { useTenanciesListQuery } from '@/features/tenancies/api';
-import { getTodayIstIso } from '@/features/tenancies/schemas';
+import {
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyUnitName,
+  getTodayIstIso,
+} from '@/features/tenancies/schemas';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn, usePrefersReducedMotion } from '@/lib/utils';
 import { mapPaymentApiError, useCreatePaymentMutation } from './api';
@@ -63,7 +68,7 @@ export function DefaultRecordPaymentProofSlot() {
         <div className="min-w-0">
           <p className="text-xs font-medium text-text">Payment Proof (optional)</p>
           <p className="text-[11px] text-text-muted truncate">
-            Screenshot or receipt attachment arrives in Phase 7
+            Attach a UPI screenshot or bank receipt when available
           </p>
         </div>
       </div>
@@ -239,8 +244,8 @@ export function RecordPaymentSheet({
 
   const tenancyOptions = (tenanciesQuery.data?.items ?? []).map((t) => ({
     value: t.id,
-    label: `${t.unit_name ?? 'Flat'} · ${t.tenant_name ?? 'Tenant'}`,
-    description: t.property_name ?? undefined,
+    label: `${getTenancyUnitName(t)} · ${getTenancyTenantName(t)}`,
+    description: getTenancyPropertyName(t) ?? undefined,
   }));
 
   const resolvedTenancyLabel = useMemo(() => {
@@ -250,7 +255,7 @@ export function RecordPaymentSheet({
     }
     const found = tenanciesQuery.data?.items.find((t) => t.id === watchedTenancyId);
     if (found) {
-      return `${found.unit_name ?? 'Flat'} · ${found.tenant_name ?? 'Tenant'}`;
+      return `${getTenancyUnitName(found)} · ${getTenancyTenantName(found)}`;
     }
     return undefined;
   }, [tenancyLabel, defaultCharge, tenanciesQuery.data, watchedTenancyId]);
@@ -433,7 +438,7 @@ export function RecordPaymentSheet({
                       setValue('amount_paise', effectiveOutstanding, { shouldValidate: true })
                     }
                     className={cn(
-                      'inline-flex min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                      'inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-semibold transition-colors',
                       watchedAmountPaise === effectiveOutstanding
                         ? 'bg-primary-soft text-primary-soft-text border border-primary/40'
                         : 'bg-surface-muted text-text-muted hover:text-text border border-border'
@@ -453,7 +458,7 @@ export function RecordPaymentSheet({
                         })
                       }
                       className={cn(
-                        'inline-flex min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                        'inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-semibold transition-colors',
                         watchedAmountPaise === defaultCharge.outstanding_paise
                           ? 'bg-primary-soft text-primary-soft-text border border-primary/40'
                           : 'bg-surface-muted text-text-muted hover:text-text border border-border'

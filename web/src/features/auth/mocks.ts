@@ -203,4 +203,24 @@ export const authHandlers = [
     };
     return HttpResponse.json(found.user);
   }),
+
+  http.get(`${BASE}/me/export`, ({ request }) => {
+    const auth = request.headers.get('Authorization');
+    if (!auth || !auth.startsWith('Bearer ')) {
+      return errorJson(401, 'unauthorized', 'Authentication required.');
+    }
+    // Minimal valid empty ZIP end-of-central-directory record (22 bytes)
+    const zipBytes = new Uint8Array([
+      0x50, 0x4b, 0x05, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ]);
+    return new HttpResponse(zipBytes, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': 'attachment; filename="house-export-2026-03-15.zip"',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }),
 ];

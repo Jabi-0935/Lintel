@@ -18,7 +18,9 @@ const ResetPasswordPage = lazy(() =>
   import('@/features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
 );
 const DashboardPage = lazy(() =>
-  import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+  import('@/features/documents/DashboardWithDocumentsPage').then((m) => ({
+    default: m.DashboardWithDocumentsPage,
+  }))
 );
 const MenuPage = lazy(() =>
   import('@/features/menu/MenuPage').then((m) => ({ default: m.MenuPage }))
@@ -70,10 +72,14 @@ const SettlementSummaryPage = lazy(() =>
   }))
 );
 const TenancyLedgerPage = lazy(() =>
-  import('@/features/ledger/TenancyLedgerPage').then((m) => ({ default: m.TenancyLedgerPage }))
+  import('@/features/documents/TenancyLedgerWithDocumentsPage').then((m) => ({
+    default: m.TenancyLedgerWithDocumentsPage,
+  }))
 );
 const MoneyTabWithBills = lazy(() =>
-  import('@/features/bills/MoneyTabWithBills').then((m) => ({ default: m.MoneyTabWithBills }))
+  import('@/features/documents/MoneyTabWithDocumentsPage').then((m) => ({
+    default: m.MoneyTabWithDocumentsPage,
+  }))
 );
 const BillsListPage = lazy(() =>
   import('@/features/documents/WrappedPages').then((m) => ({

@@ -16,7 +16,6 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
           query: ['@tanstack/react-query'],
-          motion: ['framer-motion'],
           ui: ['vaul', '@radix-ui/react-dialog', '@radix-ui/react-tabs', 'lucide-react'],
         },
       },

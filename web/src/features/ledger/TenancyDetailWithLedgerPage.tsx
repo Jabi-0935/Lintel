@@ -8,13 +8,26 @@ import { StatusChip } from '@/components/StatusChip';
 import { useToast } from '@/components/Toast';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { RecordPaymentSheet } from '@/features/payments/RecordPaymentSheet';
+import {
+  RecordPaymentSheet,
+  type RecordPaymentSheetProps,
+} from '@/features/payments/RecordPaymentSheet';
 import { TenancyDetailPage, type TenancyDetailSlots } from '@/features/tenancies/TenancyDetailPage';
-import type { TenancyOut } from '@/features/tenancies/schemas';
+import {
+  getTenancyTenantName,
+  getTenancyUnitName,
+  type TenancyOut,
+} from '@/features/tenancies/schemas';
 import { formatDate, formatMoney } from '@/lib/format';
 import { mapLedgerApiError, useGenerateRentMutation, useTenancyBalanceQuery } from './api';
 
-export function TenancyLedgerSlot({ tenancy }: { tenancy: TenancyOut }) {
+export function TenancyLedgerSlot({
+  tenancy,
+  renderPaymentProofSlot,
+}: {
+  tenancy: TenancyOut;
+  renderPaymentProofSlot?: RecordPaymentSheetProps['renderProofSlot'];
+}) {
   const isOnline = useOnlineStatus();
   const { toast } = useToast();
   const [recordPayOpen, setRecordPayOpen] = useState(false);
@@ -160,8 +173,9 @@ export function TenancyLedgerSlot({ tenancy }: { tenancy: TenancyOut }) {
         open={recordPayOpen}
         onOpenChange={setRecordPayOpen}
         tenancyId={tenancy.id}
-        tenancyLabel={[tenancy.unit_name, tenancy.tenant_name].filter(Boolean).join(' · ')}
+        tenancyLabel={`${getTenancyUnitName(tenancy)} · ${getTenancyTenantName(tenancy)}`}
         outstandingPaise={balance?.outstanding ?? 0}
+        renderProofSlot={renderPaymentProofSlot}
       />
     </>
   );
@@ -169,20 +183,27 @@ export function TenancyLedgerSlot({ tenancy }: { tenancy: TenancyOut }) {
 
 export interface TenancyDetailWithLedgerPageProps {
   slots?: TenancyDetailSlots;
+  renderPaymentProofSlot?: RecordPaymentSheetProps['renderProofSlot'];
 }
 
 /**
  * Wraps `TenancyDetailPage` with the Phase 4 `TenancyLedgerSlot` while preserving
  * reserved `renderDepositSlot` (M6-FE) and `renderDocumentsSlot` (M7-FE) forwarding.
  */
-export function TenancyDetailWithLedgerPage({ slots }: TenancyDetailWithLedgerPageProps = {}) {
+export function TenancyDetailWithLedgerPage({
+  slots,
+  renderPaymentProofSlot,
+}: TenancyDetailWithLedgerPageProps = {}) {
   return (
     <TenancyDetailPage
       slots={{
         renderDepositSlot: slots?.renderDepositSlot,
         renderDocumentsSlot: slots?.renderDocumentsSlot,
         renderLedgerSlot:
-          slots?.renderLedgerSlot ?? ((tenancy) => <TenancyLedgerSlot tenancy={tenancy} />),
+          slots?.renderLedgerSlot ??
+          ((tenancy) => (
+            <TenancyLedgerSlot tenancy={tenancy} renderPaymentProofSlot={renderPaymentProofSlot} />
+          )),
       }}
     />
   );

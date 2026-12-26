@@ -10,7 +10,7 @@ import { TimelineRow } from '@/components/ui/TimelineRow';
 import { isApiError } from '@/lib/apiClient';
 import { formatDate } from '@/lib/format';
 import { useUnitTenanciesQuery } from './api';
-import { TENANCY_STATUS_LABELS, type TenancyStatus } from './schemas';
+import { getTenancyTenantName, TENANCY_STATUS_LABELS, type TenancyStatus } from './schemas';
 
 function getTone(status: TenancyStatus): 'primary' | 'warning' | 'neutral' {
   if (status === 'active') return 'primary';
@@ -74,7 +74,7 @@ export function FlatHistoryTimeline({ unitId }: FlatHistoryTimelineProps) {
               tone={getTone(tenancy.status)}
               isEdited={Boolean(tenancy.is_edited)}
               isLast={idx === items.length - 1}
-              title={tenancy.tenant_name ?? 'Tenant'}
+              title={getTenancyTenantName(tenancy)}
               subtitle={`${formatDate(tenancy.start_date)} – ${
                 tenancy.end_date ? formatDate(tenancy.end_date) : 'Present'
               }`}

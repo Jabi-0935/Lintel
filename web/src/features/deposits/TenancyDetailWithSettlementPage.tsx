@@ -9,6 +9,7 @@ export type { TenancyDetailSlots };
 
 export interface TenancyDetailWithSettlementPageProps {
   slots?: TenancyDetailWithLedgerPageProps['slots'];
+  renderPaymentProofSlot?: TenancyDetailWithLedgerPageProps['renderPaymentProofSlot'];
 }
 
 /**
@@ -17,9 +18,11 @@ export interface TenancyDetailWithSettlementPageProps {
  */
 export function TenancyDetailWithSettlementPage({
   slots,
+  renderPaymentProofSlot,
 }: TenancyDetailWithSettlementPageProps = {}) {
   return (
     <TenancyDetailWithLedgerPage
+      renderPaymentProofSlot={renderPaymentProofSlot}
       slots={{
         renderLedgerSlot: slots?.renderLedgerSlot,
         renderDocumentsSlot: slots?.renderDocumentsSlot,

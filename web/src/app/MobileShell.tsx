@@ -14,8 +14,20 @@ const MOBILE_TABS = [
 export function MobileShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-toast focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-text focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <OfflineBanner />
-      <main className="flex-1 pb-[calc(80px+env(safe-area-inset-bottom))]">{children}</main>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 pb-[calc(80px+env(safe-area-inset-bottom))] focus:outline-none"
+      >
+        {children}
+      </main>
 
       <nav
         aria-label="Primary navigation"
@@ -32,6 +44,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
                 className={({ isActive }) =>
                   cn(
                     'relative flex min-h-[44px] flex-col items-center justify-center gap-1 px-1 transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset',
                     isActive
                       ? 'text-primary font-semibold'
                       : 'text-text-muted hover:text-text font-medium'

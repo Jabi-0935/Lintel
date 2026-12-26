@@ -35,6 +35,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes house-route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-route-enter {
+  animation: house-route-enter var(--motion-duration-normal) var(--motion-easing-standard) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

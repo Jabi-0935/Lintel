@@ -158,6 +158,17 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     unit_name: 'Flat 1A',
     tenant_name: 'Aarav Mehta',
     tenant_phone: '+91 98765 43210',
+    unit_summary: {
+      id: 'unit_sunrise_1a',
+      property_id: 'prop_sunrise_01',
+      property_name: 'Sunrise Apartments',
+      name: 'Flat 1A',
+    },
+    tenant_summary: {
+      id: 'tenant_aarav',
+      full_name: 'Aarav Mehta',
+      phone: '+91 98765 43210',
+    },
     status: 'active',
     start_date: '2025-10-03',
     end_date: null,
@@ -209,6 +220,17 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     unit_name: 'Flat 1B',
     tenant_name: 'Priya Nair',
     tenant_phone: '+91 98111 22334',
+    unit_summary: {
+      id: 'unit_sunrise_1b',
+      property_id: 'prop_sunrise_01',
+      property_name: 'Sunrise Apartments',
+      name: 'Flat 1B',
+    },
+    tenant_summary: {
+      id: 'tenant_priya',
+      full_name: 'Priya Nair',
+      phone: '+91 98111 22334',
+    },
     status: 'active',
     start_date: '2025-06-01',
     end_date: null,
@@ -249,6 +271,17 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     unit_name: 'Ground Floor',
     tenant_name: 'Rohan Kulkarni',
     tenant_phone: '+91 99000 11223',
+    unit_summary: {
+      id: 'unit_kaveri_gf',
+      property_id: 'prop_kaveri_02',
+      property_name: 'Kaveri Villa',
+      name: 'Ground Floor',
+    },
+    tenant_summary: {
+      id: 'tenant_rohan',
+      full_name: 'Rohan Kulkarni',
+      phone: '+91 99000 11223',
+    },
     status: 'active',
     start_date: '2025-04-05',
     end_date: null,
@@ -289,6 +322,17 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     unit_name: 'Flat 2A',
     tenant_name: 'Sneha Deshmukh',
     tenant_phone: '+91 97400 55190',
+    unit_summary: {
+      id: 'unit_sunrise_2a',
+      property_id: 'prop_sunrise_01',
+      property_name: 'Sunrise Apartments',
+      name: 'Flat 2A',
+    },
+    tenant_summary: {
+      id: 'tenant_sneha',
+      full_name: 'Sneha Deshmukh',
+      phone: '+91 97400 55190',
+    },
     status: 'ended',
     start_date: '2023-05-01',
     end_date: '2025-09-30',
@@ -329,6 +373,17 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     unit_name: 'Flat 1A',
     tenant_name: 'Karthik Iyer',
     tenant_phone: '+91 96200 44112',
+    unit_summary: {
+      id: 'unit_sunrise_1a',
+      property_id: 'prop_sunrise_01',
+      property_name: 'Sunrise Apartments',
+      name: 'Flat 1A',
+    },
+    tenant_summary: {
+      id: 'tenant_karthik',
+      full_name: 'Karthik Iyer',
+      phone: '+91 96200 44112',
+    },
     status: 'ended',
     start_date: '2022-01-01',
     end_date: '2023-04-15',
@@ -485,6 +540,10 @@ export const tenantsHandlers = [
       if (ten.tenant_id === id) {
         ten.tenant_name = tenant.full_name;
         ten.tenant_phone = tenant.phone;
+        if (ten.tenant_summary) {
+          ten.tenant_summary.full_name = tenant.full_name;
+          ten.tenant_summary.phone = tenant.phone;
+        }
       }
     }
     for (const unit of mockPortfolioStore.units) {
@@ -632,7 +691,6 @@ export function computeMockPreview(req: TenancyPreviewRequest): TenancyPreviewRe
   return {
     first_period: firstPeriod,
     first_charge_paise: firstChargePaise,
-    full_period_days: containing.days,
     next_periods: nextPeriods,
   };
 }
@@ -659,13 +717,24 @@ export function buildMockTenancyFromPayload(
     unit_name: unitName,
     tenant_name: tenantName,
     tenant_phone: tenantPhone,
+    unit_summary: {
+      id: body.unit_id,
+      property_id: propertyId,
+      property_name: propertyName ?? 'Property',
+      name: unitName,
+    },
+    tenant_summary: {
+      id: body.tenant_id,
+      full_name: tenantName,
+      phone: tenantPhone,
+    },
     status,
     start_date: body.start_date,
     end_date: null,
     agreement_end_date: body.agreement_end_date ?? null,
     billing_day: body.billing_day,
-    grace_days: body.grace_days,
-    first_period_mode: body.first_period_mode,
+    grace_days: body.grace_days ?? 0,
+    first_period_mode: body.first_period_mode ?? 'full',
     rent_revisions: [
       {
         effective_from: body.start_date,
@@ -676,14 +745,15 @@ export function buildMockTenancyFromPayload(
     ],
     current_rent_paise: body.agreed_rent_paise,
     next_revision: null,
-    deposit: body.deposit
-      ? {
-          amount_paise: body.deposit.amount_paise,
-          received_on: null,
-          mode: null,
-          notes: body.deposit.notes ?? null,
-        }
-      : null,
+    deposit:
+      body.deposit_amount_paise !== undefined && body.deposit_amount_paise !== null
+        ? {
+            amount_paise: body.deposit_amount_paise,
+            received_on: null,
+            mode: null,
+            notes: null,
+          }
+        : null,
     notes: body.notes ?? null,
     is_edited: false,
     last_edited_at: null,

@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import type { components } from '@/api';
 
 export const TENANCY_STATUSES = ['upcoming', 'active', 'ended'] as const;
-export type TenancyStatus = (typeof TENANCY_STATUSES)[number];
+export type TenancyStatus = components['schemas']['TenancyStatus'];
 
 export const TENANCY_STATUS_LABELS: Record<TenancyStatus, string> = {
   upcoming: 'Upcoming',
@@ -10,108 +11,50 @@ export const TENANCY_STATUS_LABELS: Record<TenancyStatus, string> = {
 };
 
 export const FIRST_PERIOD_MODES = ['full', 'prorated'] as const;
-export type FirstPeriodMode = (typeof FIRST_PERIOD_MODES)[number];
+export type FirstPeriodMode = components['schemas']['FirstPeriodMode'];
 
 export const LAST_PERIOD_MODES = ['prorated', 'full', 'none'] as const;
-export type LastPeriodMode = (typeof LAST_PERIOD_MODES)[number];
+export type LastPeriodMode = components['schemas']['LastPeriodMode'];
 
-export interface RentRevisionOut {
-  effective_from: string;
-  amount_paise: number;
-  reason?: string | null;
-  created_at: string;
-}
+export type RentRevisionOut = components['schemas']['RentRevisionRead'];
+export type TenancyDepositOut = components['schemas']['DepositRead'];
+export type TenancyUnitSummary = components['schemas']['TenancyUnitSummary'];
+export type TenancyTenantSummary = components['schemas']['TenancyTenantSummary'];
 
-export interface TenancyDepositOut {
-  amount_paise: number;
-  received_on?: string | null;
-  mode?: 'cash' | 'upi' | 'bank_transfer' | 'cheque' | 'other' | null;
-  notes?: string | null;
-}
-
-export interface TenancyOut {
-  id: string;
-  owner_id: string;
-  unit_id: string;
-  tenant_id: string;
+export type TenancyOut = components['schemas']['TenancyRead'] & {
   property_id?: string | null;
   property_name?: string | null;
   unit_name?: string | null;
   tenant_name?: string | null;
   tenant_phone?: string | null;
-  status: TenancyStatus;
-  start_date: string;
-  end_date?: string | null;
-  agreement_end_date?: string | null;
-  billing_day: number;
-  grace_days: number;
-  first_period_mode: FirstPeriodMode;
-  rent_revisions: RentRevisionOut[];
-  current_rent_paise: number;
-  next_revision?: RentRevisionOut | null;
-  deposit?: TenancyDepositOut | null;
-  notes?: string | null;
-  is_edited?: boolean;
-  last_edited_at?: string | null;
-  archived_at?: string | null;
-  created_at: string;
-  updated_at: string;
+};
+
+export type TenancyPreviewRequest = components['schemas']['TenancyPreviewRequest'];
+export type TenancyPreviewPeriod = components['schemas']['PeriodRead'];
+export type TenancyPreviewResponse = components['schemas']['TenancyPreviewResponse'];
+export type TenancyCreatePayload = components['schemas']['TenancyCreate'];
+export type TenancyUpdatePayload = components['schemas']['TenancyUpdate'];
+export type RentRevisionCreatePayload = components['schemas']['RentRevisionCreate'];
+export type EndTenancyPayload = components['schemas']['TenancyEndRequest'];
+
+export function getTenancyUnitName(tenancy: TenancyOut): string {
+  return tenancy.unit_summary?.name ?? tenancy.unit_name ?? 'Flat';
 }
 
-export interface TenancyPreviewRequest {
-  start_date: string;
-  billing_day: number;
-  first_period_mode: FirstPeriodMode;
-  rent_paise: number;
+export function getTenancyPropertyName(tenancy: TenancyOut): string | null {
+  return tenancy.unit_summary?.property_name ?? tenancy.property_name ?? null;
 }
 
-export interface TenancyPreviewPeriod {
-  start: string;
-  end: string;
-  days: number;
-  is_stub?: boolean;
+export function getTenancyPropertyId(tenancy: TenancyOut): string | null {
+  return tenancy.unit_summary?.property_id ?? tenancy.property_id ?? null;
 }
 
-export interface TenancyPreviewResponse {
-  first_period: TenancyPreviewPeriod;
-  first_charge_paise: number;
-  full_period_days: number;
-  next_periods: TenancyPreviewPeriod[];
+export function getTenancyTenantName(tenancy: TenancyOut): string {
+  return tenancy.tenant_summary?.full_name ?? tenancy.tenant_name ?? 'Tenant';
 }
 
-export interface TenancyCreatePayload {
-  unit_id: string;
-  tenant_id: string;
-  start_date: string;
-  agreed_rent_paise: number;
-  billing_day: number;
-  grace_days: number;
-  first_period_mode: FirstPeriodMode;
-  agreement_end_date?: string | null;
-  deposit?: {
-    amount_paise: number;
-    notes?: string | null;
-  } | null;
-  notes?: string | null;
-}
-
-export interface TenancyUpdatePayload {
-  billing_day?: number;
-  grace_days?: number;
-  agreement_end_date?: string | null;
-  notes?: string | null;
-}
-
-export interface RentRevisionCreatePayload {
-  effective_from: string;
-  amount_paise: number;
-  reason?: string | null;
-  force?: boolean;
-}
-
-export interface EndTenancyPayload {
-  end_date: string;
-  last_period_mode: LastPeriodMode;
+export function getTenancyTenantPhone(tenancy: TenancyOut): string | null {
+  return tenancy.tenant_summary?.phone ?? tenancy.tenant_phone ?? null;
 }
 
 export const rentRevisionFormSchema = z.object({

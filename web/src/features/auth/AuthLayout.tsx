@@ -39,7 +39,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* Form panel */}
-      <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
+      <main className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
         <div className="absolute right-4 top-4 lg:right-6 lg:top-6">
           <ThemeToggle variant="icon" />
         </div>
@@ -47,7 +47,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div className="w-full max-w-[440px] rounded-lg border border-border bg-surface p-6 sm:p-7 shadow-md">
           {children}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

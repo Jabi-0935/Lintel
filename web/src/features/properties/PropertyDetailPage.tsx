@@ -300,7 +300,7 @@ export function PropertyDetailPage() {
                     aria-pressed={active}
                     onClick={() => setOccupancyFilter(f.value)}
                     className={cn(
-                      'min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors',
+                      'min-h-[44px] lg:min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors',
                       active
                         ? 'bg-primary text-primary-text'
                         : 'border border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text'

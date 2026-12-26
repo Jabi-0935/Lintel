@@ -30,6 +30,10 @@ import { mapTenancyApiError, useDeleteRentRevisionMutation, useTenancyQuery } fr
 import {
   TENANCY_STATUS_LABELS,
   formatOrdinalDay,
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyTenantPhone,
+  getTenancyUnitName,
   getTodayIstIso,
   type TenancyOut,
   type TenancyStatus,
@@ -64,7 +68,6 @@ export function DefaultTenancyDepositSlot({ tenancy }: { tenancy: TenancyOut }) 
           <ShieldCheck className="h-4 w-4 text-text-muted" aria-hidden="true" />
           <h2 className="text-sm font-semibold text-text">Security Deposit</h2>
         </div>
-        <Badge tone="neutral">Phase 6</Badge>
       </div>
       {tenancy.deposit && tenancy.deposit.amount_paise > 0 ? (
         <div className="flex items-baseline justify-between gap-3">
@@ -77,13 +80,11 @@ export function DefaultTenancyDepositSlot({ tenancy }: { tenancy: TenancyOut }) 
             />
             {tenancy.deposit.received_on
               ? ` · Received ${formatDate(tenancy.deposit.received_on)}`
-              : ' · Receipt & settlement recorded in P6'}
+              : ' · Not yet received'}
           </div>
         </div>
       ) : (
-        <p className="text-xs text-text-muted">
-          No deposit recorded yet. Deposit receipt and move-out settlement arrive in Phase 6.
-        </p>
+        <p className="text-xs text-text-muted">No security deposit recorded yet.</p>
       )}
     </Card>
   );
@@ -97,11 +98,10 @@ export function DefaultTenancyLedgerSlot({ tenancy }: { tenancy: TenancyOut }) {
           <IndianRupee className="h-4 w-4 text-text-muted" aria-hidden="true" />
           <h2 className="text-sm font-semibold text-text">Rent Ledger & Balance</h2>
         </div>
-        <Badge tone="neutral">Phase 4</Badge>
       </div>
       <p className="text-xs text-text-muted leading-relaxed">
         Monthly rent charges ({formatOrdinalDay(tenancy.billing_day)} of month), payments, and
-        outstanding balance will appear here in Phase 4.
+        outstanding balance appear here.
       </p>
     </Card>
   );
@@ -115,10 +115,9 @@ export function DefaultTenancyDocumentsSlot() {
           <FileText className="h-4 w-4 text-text-muted" aria-hidden="true" />
           <h2 className="text-sm font-semibold text-text">Agreement & Documents</h2>
         </div>
-        <Badge tone="neutral">Phase 7</Badge>
       </div>
       <p className="text-xs text-text-muted leading-relaxed">
-        Signed rental agreement and move-in photos will attach here in Phase 7.
+        No signed rental agreement or move-in photos attached yet.
       </p>
     </Card>
   );
@@ -194,8 +193,10 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
     );
   }
 
-  const unitLabel = tenancy.unit_name ?? 'Flat';
-  const tenantLabel = tenancy.tenant_name ?? 'Tenant';
+  const unitLabel = getTenancyUnitName(tenancy);
+  const propertyLabel = getTenancyPropertyName(tenancy);
+  const tenantLabel = getTenancyTenantName(tenancy);
+  const tenantPhone = getTenancyTenantPhone(tenancy);
   const isEnded = tenancy.status === 'ended';
 
   // Display newest revision first in timeline while tracking original index for deletion
@@ -258,7 +259,7 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
                   to={`/units/${tenancy.unit_id}`}
                   className="font-semibold text-primary hover:underline"
                 >
-                  {tenancy.property_name ? `${tenancy.property_name} · ${unitLabel}` : unitLabel}
+                  {propertyLabel ? `${propertyLabel} · ${unitLabel}` : unitLabel}
                 </Link>
                 <span>·</span>
                 <Link
@@ -305,9 +306,7 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
             </div>
             <div>
               <dt className="text-text-muted">Tenant phone</dt>
-              <dd className="mt-0.5 font-semibold text-text tabular-nums">
-                {tenancy.tenant_phone || '—'}
-              </dd>
+              <dd className="mt-0.5 font-semibold text-text tabular-nums">{tenantPhone || '—'}</dd>
             </div>
             <div>
               <dt className="text-text-muted">Next revision</dt>

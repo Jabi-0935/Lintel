@@ -33,14 +33,24 @@ export function DesktopShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-bg text-text">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-toast focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-text focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <aside
+        aria-label="Sidebar"
         className={cn(
           'sticky top-0 flex h-dvh flex-col border-r border-border bg-surface transition-all duration-normal ease-standard shrink-0',
           collapsed ? 'w-[72px]' : 'w-[248px]'
         )}
       >
         <div className="flex h-[72px] items-center justify-between gap-2 px-4 border-b border-border/60">
-          <NavLink to="/" className="flex items-center gap-2.5 min-w-0">
+          <NavLink
+            to="/"
+            className="flex items-center gap-2.5 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
             <img src="/mark.svg" alt="" className="h-8 w-8 rounded-lg shrink-0" />
             {!collapsed && (
               <span className="text-lg font-bold tracking-tight text-text truncate">House</span>
@@ -49,8 +59,9 @@ export function DesktopShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
             onClick={() => setCollapsed((c) => !c)}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {collapsed ? (
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -95,7 +106,8 @@ export function DesktopShell({ children }: { children: ReactNode }) {
           >
             <NavLink
               to="/menu"
-              className="flex min-w-0 items-center gap-2.5 rounded-md p-1 hover:bg-surface-muted"
+              aria-label="Account and settings"
+              className="flex min-w-0 items-center gap-2.5 rounded-md p-1 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <Avatar name={user?.name ?? 'Owner'} size="sm" />
               {!collapsed && (
@@ -114,7 +126,9 @@ export function DesktopShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <OfflineBanner />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+          {children}
+        </main>
       </div>
     </div>
   );

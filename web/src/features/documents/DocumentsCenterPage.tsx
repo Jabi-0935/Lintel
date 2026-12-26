@@ -205,7 +205,7 @@ export function DocumentsCenterPage() {
             aria-pressed={refKindFilter === 'all'}
             onClick={() => handleSelectRefKind('all')}
             className={cn(
-              'min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
+              'min-h-[44px] lg:min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
               refKindFilter === 'all'
                 ? 'border-primary bg-primary-soft text-primary-soft-text'
                 : 'border-border bg-surface text-text-muted hover:text-text'
@@ -222,7 +222,7 @@ export function DocumentsCenterPage() {
                 aria-pressed={active}
                 onClick={() => handleSelectRefKind(kind)}
                 className={cn(
-                  'min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
+                  'min-h-[44px] lg:min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
                   active
                     ? 'border-primary bg-primary-soft text-primary-soft-text'
                     : 'border-border bg-surface text-text-muted hover:text-text'

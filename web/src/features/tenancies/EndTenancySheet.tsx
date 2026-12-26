@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils';
 import { mapTenancyApiError, useEndTenancyMutation } from './api';
 import {
   endTenancyFormSchema,
+  getTenancyTenantName,
+  getTenancyUnitName,
   getTodayIstIso,
   type EndTenancyFormValues,
   type LastPeriodMode,
@@ -67,6 +69,9 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
     }
   }, [open, form]);
 
+  const unitLabel = getTenancyUnitName(tenancy);
+  const tenantLabel = getTenancyTenantName(tenancy);
+
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
     try {
@@ -76,7 +81,7 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
       });
       toast({
         title: 'Tenancy ended',
-        description: `${tenancy.unit_name ?? 'Flat'} is now vacant`,
+        description: `${unitLabel} is now vacant`,
         tone: 'success',
       });
       onOpenChange(false);
@@ -90,7 +95,7 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
       open={open}
       onOpenChange={onOpenChange}
       title="End Tenancy"
-      description={`${tenancy.unit_name ?? 'Flat'} · ${tenancy.tenant_name ?? 'Tenant'}`}
+      description={`${unitLabel} · ${tenantLabel}`}
       footer={
         <div className="flex justify-end gap-2">
           <Button
@@ -175,8 +180,8 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
         />
 
         <p className="rounded-md bg-surface-muted px-3 py-2 text-xs text-text-muted leading-relaxed">
-          Ending this tenancy marks the flat vacant while preserving history. Full security deposit
-          deductions & final settlement arrive in Phase 6.
+          Ending this tenancy marks the flat vacant while preserving history. To calculate deposit
+          deductions and final refund, use Move-out Settlement.
         </p>
       </form>
     </ResponsiveSheet>

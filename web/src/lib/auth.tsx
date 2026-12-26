@@ -16,7 +16,7 @@ import type {
   UpdateMeRequest,
   UserOut,
 } from '@/api';
-import { apiClient, configureApiAuth } from './apiClient';
+import { apiClient, configureApiAuth, runSingleFlightRefresh } from './apiClient';
 
 const SESSION_HINT_KEY = 'house-has-session';
 
@@ -88,7 +88,7 @@ export function AuthProvider({
     return res.user;
   }, []);
 
-  const refreshSession = useCallback(async (): Promise<string | null> => {
+  const performRefresh = useCallback(async (): Promise<string | null> => {
     try {
       const res = await apiClient.post<AuthResponse>('/auth/refresh', undefined, {
         skipAuth: true,
@@ -113,13 +113,17 @@ export function AuthProvider({
     }
   }, [clearSession]);
 
+  const refreshSession = useCallback(async (): Promise<string | null> => {
+    return runSingleFlightRefresh(performRefresh);
+  }, [performRefresh]);
+
   useEffect(() => {
     configureApiAuth({
       getAccessToken: () => tokenRef.current,
-      onRefresh: refreshSession,
+      onRefresh: performRefresh,
       onUnauthorized: clearSession,
     });
-  }, [refreshSession, clearSession]);
+  }, [performRefresh, clearSession]);
 
   useEffect(() => {
     if (skipBootstrap || initialUser) {
@@ -133,14 +137,16 @@ export function AuthProvider({
         if (mounted) setIsLoading(false);
         return;
       }
-      await refreshSession();
+      if (!tokenRef.current) {
+        await runSingleFlightRefresh(performRefresh);
+      }
       if (mounted) setIsLoading(false);
     };
     void bootstrap();
     return () => {
       mounted = false;
     };
-  }, [skipBootstrap, initialUser, refreshSession]);
+  }, [skipBootstrap, initialUser, performRefresh]);
 
   const login = useCallback(
     async (payload: LoginRequest): Promise<UserOut> => {

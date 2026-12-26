@@ -695,6 +695,7 @@ export function AddBillSheet({
                 <Input
                   label="Units consumed (optional)"
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   min="0"
                   placeholder={BILL_UTILITY_UNIT_HINTS[utilityType]}
@@ -826,7 +827,7 @@ export function AddBillSheet({
                           Attach bill copy (optional)
                         </p>
                         <p className="text-[11px] text-text-muted truncate">
-                          Camera &amp; PDF upload enabled in Phase 7
+                          Attach a photo or PDF of the utility bill when available
                         </p>
                       </div>
                     </div>

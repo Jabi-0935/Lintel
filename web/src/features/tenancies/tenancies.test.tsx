@@ -123,11 +123,25 @@ describe('Tenancies feature', () => {
       results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
     ).toEqual([]);
 
+    let capturedTenancyPayload: Record<string, unknown> | null = null;
+    server.use(
+      http.post('*/api/v1/tenancies', async ({ request }) => {
+        capturedTenancyPayload = (await request.clone().json()) as Record<string, unknown>;
+        return undefined;
+      })
+    );
+
     await user.click(screen.getByRole('button', { name: /create tenancy/i }));
 
     expect(
       await screen.findByRole('heading', { name: /flat 2a.*meera joshi/i })
     ).toBeInTheDocument();
+    expect(capturedTenancyPayload).toMatchObject({
+      unit_id: 'unit_sunrise_2a',
+      tenant_id: 'tenant_meera',
+      deposit_amount_paise: 5000000,
+    });
+    expect(capturedTenancyPayload).not.toHaveProperty('deposit');
     expect(window.sessionStorage.getItem(CREATE_TENANCY_DRAFT_KEY)).toBeNull();
   });
 

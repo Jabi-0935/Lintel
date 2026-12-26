@@ -52,7 +52,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             'min-h-[44px]',
             error
               ? 'border-danger focus-within:ring-2 focus-within:ring-danger/30'
-              : 'border-border-strong/60 focus-within:border-primary focus-within:ring-2 focus-within:ring-focus-ring/25',
+              : 'border-border-strong/80 hover:border-border-strong focus-within:border-primary focus-within:ring-2 focus-within:ring-focus-ring/25',
             disabled && 'opacity-50 bg-surface-muted'
           )}
         >

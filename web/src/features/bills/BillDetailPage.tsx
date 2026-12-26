@@ -283,12 +283,12 @@ export function BillDetailPage({
                   <h2 className="text-sm font-semibold text-text">Bill Copy</h2>
                   <p className="text-xs text-text-muted truncate">
                     {bill.bill_document_id
-                      ? 'Bill document attached — viewer enabled in Phase 7.'
-                      : 'No bill copy attached yet. Upload & viewer enabled in Phase 7.'}
+                      ? 'Bill document attached.'
+                      : 'No bill copy attached yet.'}
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 text-xs font-medium text-text-subtle">Phase 7</span>
+              <span className="shrink-0 text-xs font-medium text-text-subtle">Optional</span>
             </Card>
           )}
         </div>

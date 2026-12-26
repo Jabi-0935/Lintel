@@ -1,6 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Drawer } from 'vaul';
 import { cn, useIsDesktop } from '@/lib/utils';
 
@@ -24,6 +24,7 @@ export function ResponsiveSheet({
   className,
 }: ResponsiveSheetProps) {
   const isDesktop = useIsDesktop();
+  const descId = useId();
 
   if (isDesktop) {
     return (
@@ -31,6 +32,7 @@ export function ResponsiveSheet({
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0 z-modal bg-neutral-950/55 backdrop-blur-[2px]" />
           <DialogPrimitive.Content
+            aria-describedby={description ? descId : undefined}
             className={cn(
               'fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2',
               'rounded-xl border border-border bg-surface shadow-lg focus:outline-none',
@@ -44,14 +46,14 @@ export function ResponsiveSheet({
                   {title}
                 </DialogPrimitive.Title>
                 {description && (
-                  <DialogPrimitive.Description className="mt-1 text-sm text-text-muted">
+                  <DialogPrimitive.Description id={descId} className="mt-1 text-sm text-text-muted">
                     {description}
                   </DialogPrimitive.Description>
                 )}
               </div>
               <DialogPrimitive.Close
                 aria-label="Close sheet"
-                className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text shrink-0"
+                className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </DialogPrimitive.Close>
@@ -73,6 +75,7 @@ export function ResponsiveSheet({
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-sheet bg-neutral-950/45" />
         <Drawer.Content
+          aria-describedby={description ? descId : undefined}
           className={cn(
             'fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] flex-col rounded-t-xl border-t border-border bg-surface shadow-lg focus:outline-none',
             className
@@ -84,7 +87,7 @@ export function ResponsiveSheet({
               <div className="min-w-0">
                 <Drawer.Title className="text-base font-semibold text-text">{title}</Drawer.Title>
                 {description && (
-                  <Drawer.Description className="mt-0.5 text-xs text-text-muted">
+                  <Drawer.Description id={descId} className="mt-0.5 text-xs text-text-muted">
                     {description}
                   </Drawer.Description>
                 )}
@@ -93,7 +96,7 @@ export function ResponsiveSheet({
                 type="button"
                 aria-label="Close sheet"
                 onClick={() => onOpenChange(false)}
-                className="flex h-11 w-11 -mr-2 -mt-2 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text shrink-0"
+                className="flex h-11 w-11 -mr-2 -mt-2 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

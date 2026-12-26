@@ -1,12 +1,15 @@
+import { StrictMode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { ToastProvider } from '@/components/Toast';
-import { AuthProvider } from '@/lib/auth';
+import { AuthProvider, useAuth } from '@/lib/auth';
 import { createQueryClient } from '@/lib/queryClient';
 import { ThemeProvider } from '@/lib/theme';
+import { server } from '@/mocks/server';
 import { ForgotPasswordPage } from './ForgotPasswordPage';
 import { LoginPage } from './LoginPage';
 import { RegisterPage } from './RegisterPage';
@@ -87,5 +90,74 @@ describe('Auth screens', () => {
     await user.click(screen.getByRole('button', { name: /reset password/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/expired/i);
+  });
+
+  it('persists session on page reload under React StrictMode with a single refresh request', async () => {
+    window.localStorage.setItem('house-has-session', '1');
+    let refreshCalls = 0;
+
+    server.use(
+      http.post('*/api/v1/auth/refresh', () => {
+        refreshCalls += 1;
+        // Simulate real refresh token rotation: a second concurrent call with stale token fails
+        if (refreshCalls > 1) {
+          return HttpResponse.json(
+            {
+              error: {
+                code: 'token_reused',
+                message: 'Refresh token reuse detected.',
+              },
+            },
+            { status: 401 }
+          );
+        }
+        return HttpResponse.json({
+          user: {
+            id: '507f1f77bcf86cd799439011',
+            email: 'vikram.rao@example.com',
+            name: 'Vikram Rao',
+            phone: '+91 98450 12345',
+            roles: ['owner'],
+            is_active: true,
+            created_at: '2026-01-01T09:00:00Z',
+            updated_at: '2026-03-01T09:00:00Z',
+          },
+          access_token: 'rotated_access_token_1',
+          expires_in: 900,
+        });
+      })
+    );
+
+    function SessionProbe() {
+      const { isLoading, isAuthenticated, user } = useAuth();
+      if (isLoading) return <div>Loading session...</div>;
+      return (
+        <div data-testid="session-probe">
+          {isAuthenticated ? `Authenticated: ${user?.name}` : 'Signed out'}
+        </div>
+      );
+    }
+
+    const queryClient = createQueryClient();
+    render(
+      <StrictMode>
+        <ThemeProvider defaultTheme="light">
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+              <ToastProvider>
+                <SessionProbe />
+              </ToastProvider>
+            </AuthProvider>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </StrictMode>
+    );
+
+    expect(await screen.findByTestId('session-probe')).toHaveTextContent(
+      'Authenticated: Vikram Rao'
+    );
+    expect(refreshCalls).toBe(1);
+    expect(window.localStorage.getItem('house-has-session')).toBe('1');
+    window.localStorage.removeItem('house-has-session');
   });
 });

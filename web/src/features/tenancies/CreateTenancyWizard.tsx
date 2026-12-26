@@ -284,10 +284,8 @@ export function CreateTenancyWizard() {
         grace_days: draft.graceDays,
         first_period_mode: draft.firstPeriodMode,
         agreement_end_date: draft.agreementEndDate.trim() || null,
-        deposit:
-          draft.depositPaise && draft.depositPaise > 0
-            ? { amount_paise: draft.depositPaise }
-            : null,
+        deposit_amount_paise:
+          draft.depositPaise && draft.depositPaise > 0 ? draft.depositPaise : null,
         notes: draft.notes.trim() || null,
       });
 
@@ -775,7 +773,7 @@ export function CreateTenancyWizard() {
                 label="Expected security deposit (optional)"
                 valuePaise={draft.depositPaise}
                 onChangePaise={(paise) => setDraft((prev) => ({ ...prev, depositPaise: paise }))}
-                helperText="Actual receipt & settlement are recorded in Phase 6."
+                helperText="Actual receipt & settlement are recorded on the tenancy page."
               />
               <DatePicker
                 label="Agreement end date (optional)"
@@ -797,7 +795,7 @@ export function CreateTenancyWizard() {
                 value={draft.notes}
                 onChange={(e) => setDraft((prev) => ({ ...prev, notes: e.target.value }))}
                 placeholder="e.g. 11-month agreement, parking included..."
-                className="w-full rounded-md border border-border-strong/60 bg-surface px-3 py-2 text-base sm:text-sm text-text placeholder:text-text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus-ring/25"
+                className="w-full rounded-md border border-border-strong/80 bg-surface px-3 py-2 text-base sm:text-sm text-text placeholder:text-text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus-ring/25"
               />
             </div>
 

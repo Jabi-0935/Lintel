@@ -100,8 +100,10 @@ export function LoginPage() {
           rightAdornment={
             <button
               type="button"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
               onClick={() => setShowPassword((s) => !s)}
-              className="px-2 py-1 text-xs font-medium text-text-muted hover:text-text"
+              className="inline-flex min-h-[36px] min-w-[44px] items-center justify-center rounded px-2 text-xs font-medium text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>

@@ -5,11 +5,13 @@ import { TenancyDetailWithSettlementPage } from '@/features/deposits/TenancyDeta
 import { PropertyDetailPage } from '@/features/properties/PropertyDetailPage';
 import { usePropertyQuery } from '@/features/properties/api';
 import { UnitDetailWithTenanciesPage } from '@/features/tenancies/UnitDetailWithTenanciesPage';
+import { getTenancyTenantName, getTenancyUnitName } from '@/features/tenancies/schemas';
 import { TenantDetailPage } from '@/features/tenants/TenantDetailPage';
 import { useUnitQuery } from '@/features/units/api';
 import { BillDetailDocumentCard, BillDocumentAttachment } from './BillDocumentAttachment';
 import { DocumentsSection } from './DocumentsSection';
 import { KycChecklistCard } from './KycChecklistCard';
+import { PaymentProofAttachment } from './PaymentProofAttachment';
 
 /**
  * Wraps `TenantDetailPage` with Phase 7 `KycChecklistCard` and `DocumentsSection`.
@@ -41,12 +43,13 @@ export function TenantDetailWithDocumentsPage() {
 export function TenancyDetailWithDocumentsPage() {
   return (
     <TenancyDetailWithSettlementPage
+      renderPaymentProofSlot={(ctx) => <PaymentProofAttachment {...ctx} />}
       slots={{
         renderDocumentsSlot: (tenancy) => (
           <DocumentsSection
             refKind="tenancy"
             refId={tenancy.id}
-            refLabel={[tenancy.unit_name, tenancy.tenant_name].filter(Boolean).join(' · ')}
+            refLabel={`${getTenancyUnitName(tenancy)} · ${getTenancyTenantName(tenancy)}`}
             title="Agreement & Documents"
             defaultCategory="agreement"
           />

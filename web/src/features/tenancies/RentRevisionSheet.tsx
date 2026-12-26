@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/Input';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { mapTenancyApiError, useAddRentRevisionMutation } from './api';
 import {
+  getTenancyTenantName,
+  getTenancyUnitName,
   getTodayIstIso,
   rentRevisionFormSchema,
   type RentRevisionFormValues,
@@ -81,7 +83,7 @@ export function RentRevisionSheet({ open, onOpenChange, tenancy }: RentRevisionS
       open={open}
       onOpenChange={onOpenChange}
       title="Add Rent Revision"
-      description={`${tenancy.unit_name ?? 'Flat'} · ${tenancy.tenant_name ?? 'Tenant'}`}
+      description={`${getTenancyUnitName(tenancy)} · ${getTenancyTenantName(tenancy)}`}
       footer={
         <div className="flex justify-end gap-2">
           <Button

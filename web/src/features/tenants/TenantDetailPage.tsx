@@ -29,7 +29,12 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useTenantTenanciesHistoryQuery } from '@/features/tenancies/api';
-import { TENANCY_STATUS_LABELS, type TenancyStatus } from '@/features/tenancies/schemas';
+import {
+  TENANCY_STATUS_LABELS,
+  getTenancyPropertyName,
+  getTenancyUnitName,
+  type TenancyStatus,
+} from '@/features/tenancies/schemas';
 import { isApiError } from '@/lib/apiClient';
 import { formatDate } from '@/lib/format';
 import { useIsDesktop } from '@/lib/utils';
@@ -75,19 +80,16 @@ export function DefaultTenantDocumentsSlot({ tenant }: { tenant: TenantOut }) {
           <FileText className="h-4 w-4 text-text-muted" aria-hidden="true" />
           <h2 className="text-sm font-semibold text-text">Documents & KYC</h2>
         </div>
-        <Badge tone="neutral">Phase 7</Badge>
       </div>
       <div className="flex flex-wrap gap-1.5">
         <Badge tone={tenant.id_number ? 'success' : 'warning'}>
           {tenant.id_proof_type ? ID_PROOF_TYPE_LABELS[tenant.id_proof_type] : 'ID Proof'}{' '}
           {tenant.id_number ? 'recorded' : 'missing'}
         </Badge>
-        <Badge tone="neutral">Agreement · P7</Badge>
-        <Badge tone="neutral">Police verification · P7</Badge>
       </div>
       <p className="text-xs text-text-muted leading-relaxed">
-        Document uploads (Aadhaar, PAN, signed agreement, and police verification) will appear here
-        once Documents & KYC ships in Phase 7.
+        No KYC documents uploaded yet. Upload Aadhaar, PAN, signed agreement, or police verification
+        from the Documents section.
       </p>
     </Card>
   );
@@ -384,7 +386,7 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
                         aria-pressed={idRevealed}
                         aria-label={idRevealed ? 'Hide ID number' : 'Reveal ID number'}
                         onClick={() => setIdRevealed((prev) => !prev)}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary hover:bg-primary-soft transition-colors"
+                        className="inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary hover:bg-primary-soft transition-colors"
                       >
                         {idRevealed ? (
                           <>
@@ -489,9 +491,9 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold text-text truncate">
-                            {[tenancy.property_name, tenancy.unit_name]
+                            {[getTenancyPropertyName(tenancy), getTenancyUnitName(tenancy)]
                               .filter(Boolean)
-                              .join(' · ') || 'Flat'}
+                              .join(' · ')}
                           </span>
                           <StatusChip
                             status={getTenancyStatusTone(tenancy.status)}

@@ -10,7 +10,12 @@ import { Input } from '@/components/ui/Input';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Select } from '@/components/ui/Select';
 import { useTenanciesListQuery } from '@/features/tenancies/api';
-import { getTodayIstIso } from '@/features/tenancies/schemas';
+import {
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyUnitName,
+  getTodayIstIso,
+} from '@/features/tenancies/schemas';
 import { cn } from '@/lib/utils';
 import { mapChargeApiError, useCreateChargeMutation } from './api';
 import {
@@ -88,8 +93,8 @@ export function AddChargeSheet({
 
   const tenancyOptions = (tenanciesQuery.data?.items ?? []).map((t) => ({
     value: t.id,
-    label: `${t.unit_name ?? 'Flat'} · ${t.tenant_name ?? 'Tenant'}`,
-    description: t.property_name ?? undefined,
+    label: `${getTenancyUnitName(t)} · ${getTenancyTenantName(t)}`,
+    description: getTenancyPropertyName(t) ?? undefined,
   }));
 
   const onSubmit = async (values: AddChargeFormValues) => {

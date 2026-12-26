@@ -55,10 +55,13 @@ export function configureApiAuth(options: {
   onUnauthorized = options.onUnauthorized;
 }
 
-export async function runSingleFlightRefresh(): Promise<string | null> {
-  if (!refreshHandler) return null;
+export async function runSingleFlightRefresh(
+  fallbackHandler?: RefreshHandler
+): Promise<string | null> {
+  const handler = refreshHandler ?? fallbackHandler;
+  if (!handler) return null;
   if (!inFlightRefresh) {
-    inFlightRefresh = refreshHandler().finally(() => {
+    inFlightRefresh = handler().finally(() => {
       inFlightRefresh = null;
     });
   }
@@ -172,9 +175,81 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   return JSON.parse(text) as T;
 }
 
+export async function apiRequestBlob(
+  path: string,
+  options: Omit<ApiRequestOptions, 'body'> = {}
+): Promise<{ blob: Blob; filename: string | null }> {
+  const { idempotencyKey, skipAuth = false, headers: customHeaders, ...init } = options;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const url = `${getApiBaseUrl()}${normalizedPath}`;
+
+  const execute = async (overrideToken?: string | null): Promise<Response> => {
+    const headers = new Headers(customHeaders);
+    if (idempotencyKey) {
+      headers.set('Idempotency-Key', idempotencyKey);
+    }
+    const token = overrideToken !== undefined ? overrideToken : getAccessToken();
+    if (!skipAuth && token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+    return fetch(url, {
+      ...init,
+      method: init.method ?? 'GET',
+      headers,
+      credentials: init.credentials ?? 'same-origin',
+    });
+  };
+
+  let res: Response;
+  try {
+    res = await execute();
+  } catch {
+    throw new ApiError(0, 'network_error', 'Unable to reach server. Check your connection.');
+  }
+
+  if (res.status === 401 && !skipAuth && !AUTH_PATHS_NO_RETRY.has(normalizedPath)) {
+    const refreshedToken = await runSingleFlightRefresh();
+    if (refreshedToken) {
+      try {
+        res = await execute(refreshedToken);
+      } catch {
+        throw new ApiError(0, 'network_error', 'Unable to reach server. Check your connection.');
+      }
+    } else {
+      onUnauthorized();
+      throw await parseErrorResponse(res);
+    }
+  }
+
+  if (!res.ok) {
+    throw await parseErrorResponse(res);
+  }
+
+  const disposition = res.headers.get('Content-Disposition');
+  let filename: string | null = null;
+  if (disposition) {
+    const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+    const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
+    if (utf8Match?.[1]) {
+      try {
+        filename = decodeURIComponent(utf8Match[1].trim());
+      } catch {
+        filename = utf8Match[1].trim();
+      }
+    } else if (plainMatch?.[1]) {
+      filename = plainMatch[1].trim();
+    }
+  }
+
+  const blob = await res.blob();
+  return { blob, filename };
+}
+
 export const apiClient = {
   get: <T>(path: string, options?: ApiRequestOptions) =>
     apiRequest<T>(path, { ...options, method: 'GET' }),
+  getBlob: (path: string, options?: Omit<ApiRequestOptions, 'body'>) =>
+    apiRequestBlob(path, { ...options, method: 'GET' }),
   post: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
     apiRequest<T>(path, { ...options, method: 'POST', body }),
   put: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>

@@ -10,6 +10,7 @@ const config: Config = {
         surface: 'var(--color-semantic-surface)',
         'surface-elevated': 'var(--color-semantic-surface-elevated)',
         'surface-muted': 'var(--color-semantic-surface-muted)',
+        'surface-subtle': 'var(--color-semantic-surface-muted)',
         border: 'var(--color-semantic-border)',
         'border-strong': 'var(--color-semantic-border-strong)',
         text: 'var(--color-semantic-text)',

@@ -32,7 +32,10 @@ import { Select } from '@/components/ui/Select';
 import { AddChargeSheet } from '@/features/charges/AddChargeSheet';
 import { chargeKeys } from '@/features/charges/api';
 import { ledgerKeys } from '@/features/ledger/api';
-import { RecordPaymentSheet } from '@/features/payments/RecordPaymentSheet';
+import {
+  RecordPaymentSheet,
+  type RecordPaymentSheetProps,
+} from '@/features/payments/RecordPaymentSheet';
 import { paymentKeys } from '@/features/payments/api';
 import { PAYMENT_MODE_LABELS } from '@/features/payments/schemas';
 import { useInfinitePropertiesQuery } from '@/features/properties/api';
@@ -106,7 +109,11 @@ function DashboardSkeleton() {
   );
 }
 
-export function DashboardPage() {
+export interface DashboardPageProps {
+  renderPaymentProofSlot?: RecordPaymentSheetProps['renderProofSlot'];
+}
+
+export function DashboardPage({ renderPaymentProofSlot }: DashboardPageProps = {}) {
   const { user } = useAuth();
   const isDesktop = useIsDesktop();
   const isOnline = useOnlineStatus();
@@ -305,13 +312,13 @@ export function DashboardPage() {
           value={selectedPropertyId}
           onChange={handlePropertyChange}
           options={propertyOptions}
-          className="min-h-[40px] lg:min-h-[36px] py-1.5 text-xs font-medium"
+          className="min-h-[44px] lg:min-h-[36px] py-1.5 text-xs font-medium"
         />
       </div>
 
       {/* Month Switcher */}
       <div
-        className="inline-flex min-h-[40px] lg:min-h-[36px] items-center rounded-md border border-border bg-surface shadow-xs"
+        className="inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-md border border-border bg-surface shadow-sm"
         role="group"
         aria-label="Select month"
       >
@@ -319,7 +326,7 @@ export function DashboardPage() {
           type="button"
           onClick={() => handleMonthStep(-1)}
           aria-label="Previous month"
-          className="inline-flex h-10 w-9 lg:h-9 lg:w-8 items-center justify-center rounded-l-md text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="inline-flex h-11 w-11 lg:h-9 lg:w-8 items-center justify-center rounded-l-md text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -333,7 +340,7 @@ export function DashboardPage() {
           type="button"
           onClick={() => handleMonthStep(1)}
           aria-label="Next month"
-          className="inline-flex h-10 w-9 lg:h-9 lg:w-8 items-center justify-center rounded-r-md text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="inline-flex h-11 w-11 lg:h-9 lg:w-8 items-center justify-center rounded-r-md text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -348,7 +355,7 @@ export function DashboardPage() {
         disabled={isRefreshing || !isOnline}
         aria-label="Refresh dashboard"
         title="Refresh"
-        className="inline-flex h-10 w-10 lg:h-9 lg:w-9 items-center justify-center rounded-md border border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text disabled:opacity-45"
+        className="inline-flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-md border border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         <RefreshCw
           className={cn('h-4 w-4', isRefreshing && !reducedMotion && 'animate-spin')}
@@ -902,7 +909,7 @@ export function DashboardPage() {
                           <Link
                             key={unit.unit_id}
                             to={`/units/${unit.unit_id}`}
-                            className="inline-flex min-h-[40px] flex-col justify-center rounded-xl border border-border bg-surface-subtle px-3 py-1.5 text-left hover:border-primary/40 transition-colors"
+                            className="inline-flex min-h-[44px] flex-col justify-center rounded-xl border border-border bg-surface-subtle px-3 py-1.5 text-left hover:border-primary/40 transition-colors"
                           >
                             <span className="text-xs font-semibold text-text tabular-nums">
                               {unit.unit_name} · {formatMoney(unit.listed_rent_paise)}
@@ -995,6 +1002,7 @@ export function DashboardPage() {
         tenancyId={payTarget.tenancyId}
         tenancyLabel={payTarget.tenancyLabel}
         outstandingPaise={payTarget.outstandingPaise}
+        renderProofSlot={renderPaymentProofSlot}
         onSuccess={() => {
           invalidateDashboardAndLedger();
         }}

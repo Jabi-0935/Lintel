@@ -158,12 +158,16 @@ export const tenanciesHandlers = [
       return mockErrorJson(404, 'not_found', 'Tenancy not found.');
     }
     const body = (await request.json()) as TenancyUpdatePayload;
-    if (body.grace_days !== undefined) tenancy.grace_days = body.grace_days;
+    if (body.grace_days !== undefined && body.grace_days !== null) {
+      tenancy.grace_days = body.grace_days;
+    }
     if (body.agreement_end_date !== undefined) {
       tenancy.agreement_end_date = body.agreement_end_date;
     }
     if (body.notes !== undefined) tenancy.notes = body.notes;
-    if (body.billing_day !== undefined) tenancy.billing_day = body.billing_day;
+    if (body.billing_day !== undefined && body.billing_day !== null) {
+      tenancy.billing_day = body.billing_day;
+    }
     tenancy.is_edited = true;
     tenancy.last_edited_at = new Date().toISOString();
     tenancy.updated_at = tenancy.last_edited_at;

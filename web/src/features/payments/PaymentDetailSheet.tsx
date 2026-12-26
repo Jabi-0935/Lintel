@@ -57,12 +57,12 @@ export function DefaultPaymentProofSlot({ payment }: { payment: PaymentOut }) {
         <p className="mt-0.5 text-xs text-text-muted">
           {payment.proof_document_id
             ? `Document attached (${payment.proof_document_id})`
-            : 'Optional screenshot / receipt (Phase 7)'}
+            : 'No screenshot or receipt attached.'}
         </p>
       </div>
       <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-text-muted shrink-0">
         <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
-        P7
+        Optional
       </span>
     </div>
   );

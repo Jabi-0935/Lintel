@@ -77,7 +77,7 @@ export function HeroCollectionCard({
       className={cn(
         'relative overflow-hidden rounded-xl p-4 sm:p-5 text-white shadow-md',
         celebratory
-          ? 'bg-gradient-to-br from-emerald-600 to-emerald-700'
+          ? 'bg-gradient-to-br from-emerald-700 to-emerald-800'
           : 'bg-gradient-to-br from-brand-600 to-brand-700',
         className
       )}
@@ -85,14 +85,14 @@ export function HeroCollectionCard({
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-white/85">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-white/95">
               Collected · {monthShortLabel}
             </span>
             <button
               type="button"
               onClick={onOpenInfo}
               aria-label="Explain dashboard metrics"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white/90 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex h-11 w-11 -m-2 lg:h-8 lg:w-8 lg:-m-0.5 items-center justify-center rounded-full text-white/95 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <Info className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -105,7 +105,7 @@ export function HeroCollectionCard({
             {formatMoney(animatedCollected)}
           </div>
 
-          <p className="mt-1 text-xs text-white/85 tabular-nums">
+          <p className="mt-1 text-xs text-white/95 tabular-nums">
             {expectedPaise > 0
               ? `of ${formatMoney(animatedExpected)} expected`
               : celebratory

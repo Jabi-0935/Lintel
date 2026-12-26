@@ -27,10 +27,21 @@ import { Card } from '@/components/ui/Card';
 import { AddChargeSheet } from '@/features/charges/AddChargeSheet';
 import { ChargeDetailSheet } from '@/features/charges/ChargeDetailSheet';
 import { getChargeChipState, type ChargeOut, type ChargeType } from '@/features/charges/schemas';
-import { PaymentDetailSheet } from '@/features/payments/PaymentDetailSheet';
-import { RecordPaymentSheet } from '@/features/payments/RecordPaymentSheet';
+import {
+  PaymentDetailSheet,
+  type PaymentDetailSheetProps,
+} from '@/features/payments/PaymentDetailSheet';
+import {
+  RecordPaymentSheet,
+  type RecordPaymentSheetProps,
+} from '@/features/payments/RecordPaymentSheet';
 import { PAYMENT_MODE_LABELS, type PaymentOut } from '@/features/payments/schemas';
 import { useTenancyQuery } from '@/features/tenancies/api';
+import {
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyUnitName,
+} from '@/features/tenancies/schemas';
 import { isApiError } from '@/lib/apiClient';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn, useIsDesktop } from '@/lib/utils';
@@ -199,7 +210,15 @@ function SwipeableLedgerChargeRow({
   );
 }
 
-export function TenancyLedgerPage() {
+export interface TenancyLedgerPageProps {
+  renderPaymentProofSlot?: RecordPaymentSheetProps['renderProofSlot'];
+  renderPaymentDetailProofSlot?: PaymentDetailSheetProps['renderProofSlot'];
+}
+
+export function TenancyLedgerPage({
+  renderPaymentProofSlot,
+  renderPaymentDetailProofSlot,
+}: TenancyLedgerPageProps = {}) {
   const { id } = useParams<{ id: string }>();
   const isDesktop = useIsDesktop();
   const isOnline = useOnlineStatus();
@@ -338,13 +357,12 @@ export function TenancyLedgerPage() {
     );
   }
 
-  const unitLabel = tenancy?.unit_name ?? 'Flat';
-  const tenantLabel = tenancy?.tenant_name ?? 'Tenant';
+  const unitLabel = tenancy ? getTenancyUnitName(tenancy) : 'Flat';
+  const tenantLabel = tenancy ? getTenancyTenantName(tenancy) : 'Tenant';
+  const propertyLabel = tenancy ? getTenancyPropertyName(tenancy) : null;
   const headerTitle = isDesktop ? `Ledger · ${unitLabel} (${tenantLabel})` : `${unitLabel} Ledger`;
   const headerSubtitle = tenancy
-    ? [tenancy.property_name, tenantLabel, `Billing day ${tenancy.billing_day}`]
-        .filter(Boolean)
-        .join(' · ')
+    ? [propertyLabel, tenantLabel, `Billing day ${tenancy.billing_day}`].filter(Boolean).join(' · ')
     : undefined;
 
   const { balance } = ledger;
@@ -457,7 +475,7 @@ export function TenancyLedgerPage() {
                   aria-pressed={active}
                   onClick={() => setFilter(opt.id)}
                   className={cn(
-                    'min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
+                    'min-h-[44px] lg:min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
                     active
                       ? 'border-primary bg-primary-soft text-primary-soft-text'
                       : 'border-border bg-surface text-text-muted hover:text-text'
@@ -664,6 +682,7 @@ export function TenancyLedgerPage() {
         outstandingPaise={balance.outstanding}
         openCharges={openCharges}
         defaultCharge={payTargetCharge}
+        renderProofSlot={renderPaymentProofSlot}
       />
 
       <AddChargeSheet
@@ -693,6 +712,7 @@ export function TenancyLedgerPage() {
         }}
         paymentId={selectedPayment?.id}
         initialPayment={selectedPayment}
+        renderProofSlot={renderPaymentDetailProofSlot}
       />
 
       <AuditHistorySheet

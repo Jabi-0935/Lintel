@@ -129,7 +129,7 @@ export function BillsListPage({ renderBillDocumentSlot }: BillsListPageProps = {
                   aria-pressed={active}
                   onClick={() => setTypeFilter(opt.value)}
                   className={cn(
-                    'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
+                    'inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
                     active
                       ? 'border-primary bg-primary-soft text-primary-soft-text'
                       : 'border-border bg-surface text-text-muted hover:text-text'

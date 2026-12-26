@@ -41,7 +41,7 @@ export function SearchInput({
   return (
     <div
       className={cn(
-        'relative flex items-center min-h-[44px] rounded-md border border-border bg-surface transition-colors',
+        'relative flex items-center min-h-[44px] rounded-md border border-border-strong/80 hover:border-border-strong bg-surface transition-colors',
         'focus-within:border-primary focus-within:ring-2 focus-within:ring-focus-ring/25',
         containerClassName
       )}

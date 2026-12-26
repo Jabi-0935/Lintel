@@ -85,7 +85,7 @@ export function Select({
         'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-md border bg-surface px-3 py-2 text-left text-base sm:text-sm transition-colors',
         error
           ? 'border-danger focus-visible:ring-2 focus-visible:ring-danger/30'
-          : 'border-border-strong/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring/25',
+          : 'border-border-strong/80 hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring/25',
         disabled && 'opacity-50 bg-surface-muted cursor-not-allowed',
         className
       )}
@@ -115,7 +115,10 @@ export function Select({
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
           <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay className="fixed inset-0 z-modal bg-neutral-950/50" />
-            <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-surface p-4 shadow-lg focus:outline-none">
+            <DialogPrimitive.Content
+              aria-describedby={undefined}
+              className="fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-surface p-4 shadow-lg focus:outline-none"
+            >
               <DialogPrimitive.Title className="mb-3 text-sm font-semibold text-text">
                 {label ?? placeholder}
               </DialogPrimitive.Title>
@@ -127,7 +130,10 @@ export function Select({
         <Drawer.Root open={open} onOpenChange={setOpen}>
           <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 z-sheet bg-neutral-950/45" />
-            <Drawer.Content className="fixed inset-x-0 bottom-0 z-sheet rounded-t-xl border-t border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg focus:outline-none">
+            <Drawer.Content
+              aria-describedby={undefined}
+              className="fixed inset-x-0 bottom-0 z-sheet rounded-t-xl border-t border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg focus:outline-none"
+            >
               <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-border-strong/50" />
               <Drawer.Title className="mb-3 text-base font-semibold text-text">
                 {label ?? placeholder}

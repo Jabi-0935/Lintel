@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Archive, ArrowLeft, History, Pencil, RotateCcw, UserPlus } from 'lucide-react';
+import { Archive, ArrowLeft, History, Pencil, RotateCcw } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ErrorState } from '@/components/ErrorState';
 import { MoneyText } from '@/components/MoneyText';
@@ -77,15 +77,11 @@ export function DefaultCurrentTenantSlot({ unit }: { unit: UnitOut }) {
     <Card className="space-y-2.5" data-slot="current-tenant">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-text">Current Tenant</h2>
-        <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-text-muted">
-          <UserPlus className="h-3 w-3" aria-hidden="true" />
-          Phase 3
-        </span>
       </div>
       <p className="text-xs text-text-muted leading-relaxed">
         {unit.under_maintenance
           ? 'This flat is currently marked under maintenance.'
-          : 'No active tenant right now. Assign a tenant and start a tenancy once Phase 3 Tenants & Tenancies ships.'}
+          : 'No active tenant right now.'}
       </p>
     </Card>
   );
@@ -103,8 +99,8 @@ export function DefaultTenancyHistorySlot({ unit }: { unit: UnitOut }) {
       </div>
       <p className="text-xs text-text-muted leading-relaxed">
         {unit.current_tenancy
-          ? 'Past and upcoming tenancies for this flat will appear here in Phase 3.'
-          : 'Full flat tenancy timeline enabled in Phase 3.'}
+          ? 'Past and upcoming tenancies for this flat appear here.'
+          : 'Tenancy history for this flat appears here once tenancies are created.'}
       </p>
     </Card>
   );

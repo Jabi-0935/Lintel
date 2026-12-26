@@ -17,7 +17,10 @@ import { AddChargeSheet } from '@/features/charges/AddChargeSheet';
 import { ChargeDetailSheet } from '@/features/charges/ChargeDetailSheet';
 import { useChargesListQuery } from '@/features/charges/api';
 import { getChargeChipState, type ChargeOut } from '@/features/charges/schemas';
-import { RecordPaymentSheet } from '@/features/payments/RecordPaymentSheet';
+import {
+  RecordPaymentSheet,
+  type RecordPaymentSheetProps,
+} from '@/features/payments/RecordPaymentSheet';
 import { useInfinitePropertiesQuery } from '@/features/properties/api';
 import { isApiError } from '@/lib/apiClient';
 import { formatDate } from '@/lib/format';
@@ -30,6 +33,7 @@ export interface MoneyTabPageProps {
    * Reserved extension slot for Phase 5 (`M5-FE`) to mount a Bills shortcut or inline tab panel.
    */
   renderBillsAction?: () => ReactNode;
+  renderPaymentProofSlot?: RecordPaymentSheetProps['renderProofSlot'];
 }
 
 interface MoneyChargeRowProps {
@@ -132,7 +136,7 @@ function MoneyChargeRow({
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to={`/tenancies/${charge.tenancy_id}/ledger`}
-              className="inline-flex min-h-[36px] items-center rounded-md px-2.5 text-xs font-semibold text-primary hover:bg-primary-soft"
+              className="inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-md px-2.5 text-xs font-semibold text-primary hover:bg-primary-soft"
             >
               Ledger
             </Link>
@@ -161,7 +165,10 @@ function MoneyChargeRow({
   );
 }
 
-export function MoneyTabPage({ renderBillsAction }: MoneyTabPageProps = {}) {
+export function MoneyTabPage({
+  renderBillsAction,
+  renderPaymentProofSlot,
+}: MoneyTabPageProps = {}) {
   const isDesktop = useIsDesktop();
   const isOnline = useOnlineStatus();
 
@@ -412,6 +419,7 @@ export function MoneyTabPage({ renderBillsAction }: MoneyTabPageProps = {}) {
         }
         outstandingPaise={payTargetCharge?.outstanding_paise}
         defaultCharge={payTargetCharge}
+        renderProofSlot={renderPaymentProofSlot}
       />
 
       <AddChargeSheet
