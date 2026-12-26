@@ -15,7 +15,6 @@ import { ArchiveDeleteSheet } from '@/features/properties/ArchiveDeleteSheet';
 import { UtilityConnectionsCard } from '@/features/properties/UtilityConnectionsCard';
 import { usePropertyQuery } from '@/features/properties/api';
 import { isApiError } from '@/lib/apiClient';
-import { formatDate } from '@/lib/format';
 import { useIsDesktop } from '@/lib/utils';
 import { UnitFormSheet } from './UnitFormSheet';
 import {
@@ -56,16 +55,9 @@ export function DefaultCurrentTenantSlot({ unit }: { unit: UnitOut }) {
         <div className="flex items-center gap-3">
           <Avatar name={tenancy.tenant_name} size="md" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-text truncate">
-              {tenancy.tenant_name}
-              {tenancy.tenant_phone ? (
-                <span className="ml-2 font-normal text-text-muted">{tenancy.tenant_phone}</span>
-              ) : null}
-            </p>
+            <p className="text-sm font-semibold text-text truncate">{tenancy.tenant_name}</p>
             <p className="mt-0.5 text-xs text-text-muted">
-              {tenancy.start_date ? `Since ${formatDate(tenancy.start_date)} · ` : ''}
               Agreed <MoneyText paise={tenancy.agreed_rent_paise} size="sm" className="text-xs" />
-              {tenancy.billing_day ? ` · Billing day ${tenancy.billing_day}` : ''}
             </p>
           </div>
         </div>
@@ -139,7 +131,7 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
             <Link
               to="/properties"
               aria-label="Back to properties"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
@@ -161,7 +153,7 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
             <Link
               to="/properties"
               aria-label="Back to properties"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
@@ -185,7 +177,7 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
     );
   }
 
-  const propertyName = unit.property_name || propertyQuery.data?.name || 'Property';
+  const propertyName = propertyQuery.data?.name || 'Property';
   const isArchived = Boolean(unit.archived_at);
   const specSummary = [
     'LISTED RENT',
@@ -209,7 +201,7 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
           <Link
             to={`/properties/${unit.property_id}`}
             aria-label={`Back to ${propertyName}`}
-            className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
@@ -292,9 +284,9 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
             <div className="lg:hidden">
               <UtilityConnectionsCard
                 title="Utility Connections"
-                connections={unit.utility_connections}
+                connections={unit.utility_connections ?? []}
                 inheritedLabel={`Inherited from ${propertyName}`}
-                showMissingTypes={unit.utility_connections.length > 0}
+                showMissingTypes={(unit.utility_connections ?? []).length > 0}
                 onEdit={isOnline ? () => openEditAtStep(2) : undefined}
                 onAddType={isOnline ? () => openEditAtStep(2) : undefined}
               />
@@ -312,7 +304,7 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
           <div className="hidden lg:block lg:col-span-5 space-y-4">
             <UtilityConnectionsCard
               title="Utility Connections"
-              connections={unit.utility_connections}
+              connections={unit.utility_connections ?? []}
               inheritedLabel={`Inherited from ${propertyName}`}
               showMissingTypes
               onEdit={isOnline ? () => openEditAtStep(2) : undefined}

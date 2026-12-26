@@ -30,6 +30,7 @@ import { Input } from '@/components/ui/Input';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
+import { useInfinitePropertiesQuery } from '@/features/properties/api';
 import { TenantFormSheet } from '@/features/tenants/TenantFormSheet';
 import { useInfiniteTenantsQuery } from '@/features/tenants/api';
 import type { TenantOut } from '@/features/tenants/schemas';
@@ -44,7 +45,13 @@ import {
   useTenanciesListQuery,
   useTenancyPreviewQuery,
 } from './api';
-import { formatOrdinalDay, getTodayIstIso, type FirstPeriodMode, type TenancyOut } from './schemas';
+import {
+  formatOrdinalDay,
+  getTenancyUnitName,
+  getTodayIstIso,
+  type FirstPeriodMode,
+  type TenancyOut,
+} from './schemas';
 
 export const CREATE_TENANCY_DRAFT_KEY = 'house.createTenancyDraft.v1';
 
@@ -155,10 +162,19 @@ export function CreateTenancyWizard() {
     }
   }, [draft]);
 
+  const propertiesQuery = useInfinitePropertiesQuery({ limit: 100 });
   const unitsQuery = useInfiniteUnitsQuery({ limit: 100 });
   const tenantsQuery = useInfiniteTenantsQuery({ limit: 100 });
   const activeTenanciesQuery = useTenanciesListQuery({ status: 'active', limit: 100 });
   const createMutation = useCreateTenancyMutation();
+
+  const propertyNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const prop of propertiesQuery.data?.pages.flatMap((p) => p.items) ?? []) {
+      map.set(prop.id, prop.name);
+    }
+    return map;
+  }, [propertiesQuery.data]);
 
   const allUnits = useMemo(
     () => unitsQuery.data?.pages.flatMap((p) => p.items) ?? [],
@@ -202,13 +218,15 @@ export function CreateTenancyWizard() {
   const filteredUnits = useMemo(() => {
     const q = unitSearch.trim().toLowerCase();
     if (!q) return allUnits;
-    return allUnits.filter(
-      (u) =>
+    return allUnits.filter((u) => {
+      const propName = propertyNameById.get(u.property_id)?.toLowerCase() ?? '';
+      return (
         u.name.toLowerCase().includes(q) ||
-        (u.property_name?.toLowerCase().includes(q) ?? false) ||
+        propName.includes(q) ||
         (u.bhk?.toLowerCase().includes(q) ?? false)
-    );
-  }, [allUnits, unitSearch]);
+      );
+    });
+  }, [allUnits, unitSearch, propertyNameById]);
 
   const filteredTenants = useMemo(() => {
     const q = tenantSearch.trim().toLowerCase();
@@ -304,8 +322,11 @@ export function CreateTenancyWizard() {
   };
 
   const backHref = selectedUnit ? `/units/${selectedUnit.id}` : '/properties';
+  const selectedPropertyName = selectedUnit
+    ? (propertyNameById.get(selectedUnit.property_id) ?? 'Property')
+    : null;
   const headerSubtitle = selectedUnit
-    ? `${selectedUnit.property_name ?? 'Property'} · ${selectedUnit.name}`
+    ? `${selectedPropertyName ?? 'Property'} · ${selectedUnit.name}`
     : 'Step-by-step tenancy setup with live period preview';
 
   return (
@@ -419,7 +440,7 @@ export function CreateTenancyWizard() {
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-text truncate">{unit.name}</p>
                           <p className="text-xs text-text-muted truncate">
-                            {unit.property_name ?? 'Property'}
+                            {propertyNameById.get(unit.property_id) ?? 'Property'}
                             {unit.bhk ? ` · ${unit.bhk}` : ''}
                           </p>
                         </div>
@@ -547,7 +568,8 @@ export function CreateTenancyWizard() {
                             </span>
                             {activeList.length > 0 && (
                               <Badge tone="primary">
-                                Currently in {activeList.map((t) => t.unit_name).join(', ')}
+                                Currently in{' '}
+                                {activeList.map((t) => getTenancyUnitName(t)).join(', ')}
                               </Badge>
                             )}
                           </div>
@@ -809,7 +831,9 @@ export function CreateTenancyWizard() {
                 <div>
                   <dt className="text-text-muted">Flat</dt>
                   <dd className="font-semibold text-text">
-                    {selectedUnit?.property_name} · {selectedUnit?.name}
+                    {selectedUnit
+                      ? `${propertyNameById.get(selectedUnit.property_id) ?? 'Property'} · ${selectedUnit.name}`
+                      : '—'}
                   </dd>
                 </div>
                 <div>

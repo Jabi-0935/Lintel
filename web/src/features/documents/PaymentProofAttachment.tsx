@@ -8,7 +8,11 @@ import { Button } from '@/components/ui/Button';
 import type { RecordPaymentProofSlotProps } from '@/features/payments/RecordPaymentSheet';
 import { useUpdatePaymentMutation } from '@/features/payments/api';
 import type { PaymentOut } from '@/features/payments/schemas';
-import { invalidateAfterDocumentChange, useDocumentsListQuery } from './api';
+import {
+  invalidateAfterDocumentChange,
+  useDocumentDownloadUrlQuery,
+  useDocumentsListQuery,
+} from './api';
 import { DocumentViewerSheet } from './DocumentViewerSheet';
 import { getFileTypeLabel, type DocumentOut } from './schemas';
 import { UploadDocumentSheet } from './UploadDocumentSheet';
@@ -139,17 +143,28 @@ export function PaymentDetailProofCard({ payment }: { payment: PaymentOut }) {
     limit: 20,
   });
 
-  const attachedDoc = useMemo(() => {
+  const matchedFromList = useMemo(() => {
     const docs = paymentDocsQuery.data?.items ?? [];
     if (payment.proof_document_id) {
-      const matched = docs.find((d) => d.id === payment.proof_document_id);
-      if (matched) return matched;
+      return docs.find((d) => d.id === payment.proof_document_id) ?? null;
+    }
+    return docs[0] ?? null;
+  }, [payment.proof_document_id, paymentDocsQuery.data]);
+
+  const proofMetaQuery = useDocumentDownloadUrlQuery(
+    payment.proof_document_id ?? undefined,
+    Boolean(payment.proof_document_id && !matchedFromList)
+  );
+
+  const attachedDoc = useMemo(() => {
+    if (matchedFromList) return matchedFromList;
+    if (payment.proof_document_id) {
       return {
         id: payment.proof_document_id,
         ref: { kind: 'payment', id: payment.id },
         category: 'payment_proof',
-        file_name: 'Payment proof',
-        content_type: 'image/png',
+        file_name: proofMetaQuery.data?.file_name ?? 'Payment proof',
+        content_type: proofMetaQuery.data?.content_type ?? 'image/png',
         size_bytes: 0,
         uploaded_by: payment.owner_id,
         note: null,
@@ -158,8 +173,8 @@ export function PaymentDetailProofCard({ payment }: { payment: PaymentOut }) {
         archived_at: null,
       } satisfies DocumentOut;
     }
-    return docs[0] ?? null;
-  }, [payment, paymentDocsQuery.data]);
+    return null;
+  }, [payment, matchedFromList, proofMetaQuery.data]);
 
   const isCancelled = Boolean(payment.cancelled_at);
 

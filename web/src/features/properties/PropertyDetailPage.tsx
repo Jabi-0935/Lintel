@@ -95,7 +95,7 @@ export function PropertyDetailPage() {
             <Link
               to="/properties"
               aria-label="Back to properties"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
@@ -117,7 +117,7 @@ export function PropertyDetailPage() {
             <Link
               to="/properties"
               aria-label="Back to properties"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
@@ -169,7 +169,7 @@ export function PropertyDetailPage() {
           <Link
             to="/properties"
             aria-label="Back to properties"
-            className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>

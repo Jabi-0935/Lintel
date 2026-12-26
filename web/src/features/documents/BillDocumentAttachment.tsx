@@ -10,13 +10,18 @@ import type { BillDocumentSlotContext } from '@/features/bills/AddBillSheet';
 import { useUpdateBillMutation } from '@/features/bills/api';
 import type { BillOut } from '@/features/bills/schemas';
 import { useInfinitePropertiesQuery } from '@/features/properties/api';
-import { invalidateAfterDocumentChange, useDocumentsListQuery } from './api';
+import {
+  invalidateAfterDocumentChange,
+  useDocumentDownloadUrlQuery,
+  useDocumentsListQuery,
+} from './api';
 import { DocumentViewerSheet } from './DocumentViewerSheet';
 import { getFileTypeLabel, type DocumentOut } from './schemas';
 import { UploadDocumentSheet } from './UploadDocumentSheet';
 
 export function BillDocumentAttachment({
   billId,
+  propertyId,
   documentId,
   onChangeDocumentId,
   disabled = false,
@@ -30,6 +35,7 @@ export function BillDocumentAttachment({
     () => propertiesQuery.data?.pages.flatMap((p) => p.items)[0]?.id ?? '',
     [propertiesQuery.data]
   );
+  const resolvedPropertyId = propertyId || firstPropertyId;
 
   const billDocsQuery = useDocumentsListQuery(
     { refKind: 'bill', refId: billId, limit: 20 },
@@ -44,7 +50,7 @@ export function BillDocumentAttachment({
     const now = new Date().toISOString();
     return {
       id: documentId,
-      ref: { kind: billId ? 'bill' : 'property', id: billId ?? firstPropertyId },
+      ref: { kind: billId ? 'bill' : 'property', id: billId ?? resolvedPropertyId },
       category: 'bill',
       file_name: 'Attached bill copy',
       content_type: 'application/pdf',
@@ -55,12 +61,12 @@ export function BillDocumentAttachment({
       updated_at: now,
       archived_at: null,
     };
-  }, [documentId, uploadedDoc, billDocsQuery.data, billId, firstPropertyId]);
+  }, [documentId, uploadedDoc, billDocsQuery.data, billId, resolvedPropertyId]);
 
   const targetRef = billId
     ? ({ kind: 'bill', id: billId } as const)
-    : firstPropertyId
-      ? ({ kind: 'property', id: firstPropertyId } as const)
+    : resolvedPropertyId
+      ? ({ kind: 'property', id: resolvedPropertyId } as const)
       : null;
 
   return (
@@ -162,18 +168,29 @@ export function BillDetailDocumentCard({ bill }: { bill: BillOut }) {
     limit: 20,
   });
 
-  const attachedDoc = useMemo(() => {
+  const matchedFromList = useMemo(() => {
     const docs = billDocsQuery.data?.items ?? [];
     if (bill.bill_document_id) {
-      const matched = docs.find((d) => d.id === bill.bill_document_id);
-      if (matched) return matched;
+      return docs.find((d) => d.id === bill.bill_document_id) ?? null;
+    }
+    return docs[0] ?? null;
+  }, [bill.bill_document_id, billDocsQuery.data]);
+
+  const billDocMetaQuery = useDocumentDownloadUrlQuery(
+    bill.bill_document_id ?? undefined,
+    Boolean(bill.bill_document_id && !matchedFromList)
+  );
+
+  const attachedDoc = useMemo(() => {
+    if (matchedFromList) return matchedFromList;
+    if (bill.bill_document_id) {
       const now = bill.updated_at || new Date().toISOString();
       return {
         id: bill.bill_document_id,
         ref: { kind: 'bill', id: bill.id },
         category: 'bill',
-        file_name: `${bill.type} bill copy`,
-        content_type: 'application/pdf',
+        file_name: billDocMetaQuery.data?.file_name ?? `${bill.type} bill copy`,
+        content_type: billDocMetaQuery.data?.content_type ?? 'application/pdf',
         size_bytes: 0,
         uploaded_by: bill.owner_id,
         note: null,
@@ -182,8 +199,8 @@ export function BillDetailDocumentCard({ bill }: { bill: BillOut }) {
         archived_at: null,
       } satisfies DocumentOut;
     }
-    return docs[0] ?? null;
-  }, [bill, billDocsQuery.data]);
+    return null;
+  }, [bill, matchedFromList, billDocMetaQuery.data]);
 
   const isCancelled = Boolean(bill.cancelled_at);
 

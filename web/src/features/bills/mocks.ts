@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { mockLedgerStore } from '@/features/ledger/mockStore';
 import { mockErrorJson, mockPortfolioStore, paginateMockItems } from '@/features/properties/mocks';
 import type { UtilityType } from '@/features/properties/schemas';
-import type { TenancyOut } from '@/features/tenancies/schemas';
+import { getTenancyTenantName, type TenancyOut } from '@/features/tenancies/schemas';
 import { mockTenancyStore } from '@/features/tenants/mocks';
 import type {
   BillCancelPayload,
@@ -156,7 +156,7 @@ function computePropertySplitPlan(payload: {
       unit_name: item.unitName,
       tenancy_id: item.tenancy.id,
       tenant_id: item.tenancy.tenant_id,
-      tenant_name: item.tenancy.tenant_name ?? null,
+      tenant_name: getTenancyTenantName(item.tenancy),
       amount_paise: parts[idx] ?? 0,
     }));
     if (vacantCount > 0) {
@@ -235,7 +235,7 @@ function computePropertySplitPlan(payload: {
         unit_name: item.unitName,
         tenancy_id: item.tenancy.id,
         tenant_id: item.tenancy.tenant_id,
-        tenant_name: item.tenancy.tenant_name ?? null,
+        tenant_name: getTenancyTenantName(item.tenancy),
         amount_paise: amt,
       });
     }
@@ -522,7 +522,7 @@ class MockBillStore {
         unit_name: sUnit?.name ?? null,
         tenancy_id: s.tenancy_id,
         tenant_id: sTenancy?.tenant_id ?? null,
-        tenant_name: sTenancy?.tenant_name ?? null,
+        tenant_name: sTenancy ? getTenancyTenantName(sTenancy) : null,
         amount_paise: s.amount_paise,
         charge_id: s.charge_id,
         charge_status: chargeOut?.status ?? null,
@@ -678,7 +678,7 @@ export const billsHandlers = [
               unit_name: unit.name,
               tenancy_id: tenancy.id,
               tenant_id: tenancy.tenant_id,
-              tenant_name: tenancy.tenant_name ?? null,
+              tenant_name: getTenancyTenantName(tenancy),
               amount_paise: body.amount_paise,
             },
           ];
@@ -866,7 +866,7 @@ export const billsHandlers = [
               unit_name: unit.name,
               tenancy_id: tenancy.id,
               tenant_id: tenancy.tenant_id,
-              tenant_name: tenancy.tenant_name ?? null,
+              tenant_name: getTenancyTenantName(tenancy),
               amount_paise: nextAmount,
             },
           ];

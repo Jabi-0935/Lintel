@@ -28,7 +28,11 @@ import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Select } from '@/components/ui/Select';
 import type { TenancyWithSettlement } from '@/features/deposits/schemas';
 import { useTenancyQuery } from '@/features/tenancies/api';
-import { getTodayIstIso } from '@/features/tenancies/schemas';
+import {
+  getTenancyTenantName,
+  getTenancyUnitName,
+  getTodayIstIso,
+} from '@/features/tenancies/schemas';
 import { isApiError } from '@/lib/apiClient';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn, useIsDesktop } from '@/lib/utils';
@@ -260,7 +264,7 @@ export function MoveOutWizardPage() {
 
       toast({
         title: 'Move-out settlement completed',
-        description: `${tenancy.unit_name ?? tenancy.unit_summary?.name ?? 'Flat'} is now vacant.`,
+        description: `${getTenancyUnitName(tenancy)} is now vacant.`,
         tone: 'success',
       });
       void navigate(`/tenancies/${id}/settlement`, { replace: true });
@@ -324,8 +328,8 @@ export function MoveOutWizardPage() {
     );
   }
 
-  const unitLabel = tenancy.unit_name ?? tenancy.unit_summary?.name ?? 'Flat';
-  const tenantLabel = tenancy.tenant_name ?? tenancy.tenant_summary?.full_name ?? 'Tenant';
+  const unitLabel = getTenancyUnitName(tenancy);
+  const tenantLabel = getTenancyTenantName(tenancy);
   const isSettled = Boolean(tenancy.settlement);
   const isEnded = tenancy.status === 'ended';
 

@@ -1,7 +1,14 @@
 import { http, HttpResponse } from 'msw';
 import { mockLedgerStore } from '@/features/ledger/mockStore';
 import { mockErrorJson, mockPortfolioStore } from '@/features/properties/mocks';
-import { getTodayIstIso } from '@/features/tenancies/schemas';
+import {
+  getTenancyPropertyId,
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyTenantPhone,
+  getTenancyUnitName,
+  getTodayIstIso,
+} from '@/features/tenancies/schemas';
 import { mockTenancyStore } from '@/features/tenants/mocks';
 import {
   getCurrentMonthIst,
@@ -78,7 +85,7 @@ function resolveScopedContext(propertyIdParam: string | null) {
   const scopedTenancies = mockTenancyStore.tenancies.filter((t) => {
     if (t.archived_at) return false;
     if (propertyIdParam) {
-      return t.property_id === propertyIdParam || scopedUnitIds.has(t.unit_id);
+      return getTenancyPropertyId(t) === propertyIdParam || scopedUnitIds.has(t.unit_id);
     }
     return true;
   });
@@ -243,7 +250,7 @@ export const dashboardHandlers = [
 
       const unit = mockPortfolioStore.units.find((u) => u.id === tenancy.unit_id);
       const prop = mockPortfolioStore.properties.find(
-        (p) => p.id === (tenancy.property_id ?? unit?.property_id)
+        (p) => p.id === (getTenancyPropertyId(tenancy) ?? unit?.property_id)
       );
       const tenant = mockTenancyStore.tenants.find((t) => t.id === tenancy.tenant_id);
 
@@ -251,12 +258,12 @@ export const dashboardHandlers = [
         tenancy_id: tenancy.id,
         tenancy_status: tenancy.status,
         unit_id: tenancy.unit_id,
-        unit_name: tenancy.unit_name ?? unit?.name ?? 'Flat',
-        property_id: tenancy.property_id ?? unit?.property_id ?? '',
-        property_name: tenancy.property_name ?? prop?.name ?? 'Property',
+        unit_name: unit?.name ?? getTenancyUnitName(tenancy),
+        property_id: getTenancyPropertyId(tenancy) ?? unit?.property_id ?? '',
+        property_name: getTenancyPropertyName(tenancy) ?? prop?.name ?? 'Property',
         tenant_id: tenancy.tenant_id,
-        tenant_name: tenancy.tenant_name ?? tenant?.full_name ?? 'Tenant',
-        tenant_phone: tenancy.tenant_phone ?? tenant?.phone ?? '',
+        tenant_name: tenant?.full_name ?? getTenancyTenantName(tenancy),
+        tenant_phone: tenant?.phone ?? getTenancyTenantPhone(tenancy) ?? '',
         overdue_paise: overduePaise,
         outstanding_paise: outstandingPaise,
         overdue_charges_count: overdueCharges.length,
@@ -322,7 +329,7 @@ export const dashboardHandlers = [
 
       const unit = mockPortfolioStore.units.find((u) => u.id === tenancy.unit_id);
       const prop = mockPortfolioStore.properties.find(
-        (p) => p.id === (tenancy.property_id ?? unit?.property_id)
+        (p) => p.id === (getTenancyPropertyId(tenancy) ?? unit?.property_id)
       );
       const tenant = mockTenancyStore.tenants.find((t) => t.id === tenancy.tenant_id);
 
@@ -330,12 +337,12 @@ export const dashboardHandlers = [
         tenancy_id: tenancy.id,
         tenancy_status: tenancy.status,
         unit_id: tenancy.unit_id,
-        unit_name: tenancy.unit_name ?? unit?.name ?? 'Flat',
-        property_id: tenancy.property_id ?? unit?.property_id ?? '',
-        property_name: tenancy.property_name ?? prop?.name ?? 'Property',
+        unit_name: unit?.name ?? getTenancyUnitName(tenancy),
+        property_id: getTenancyPropertyId(tenancy) ?? unit?.property_id ?? '',
+        property_name: getTenancyPropertyName(tenancy) ?? prop?.name ?? 'Property',
         tenant_id: tenancy.tenant_id,
-        tenant_name: tenancy.tenant_name ?? tenant?.full_name ?? 'Tenant',
-        tenant_phone: tenancy.tenant_phone ?? tenant?.phone ?? '',
+        tenant_name: tenant?.full_name ?? getTenancyTenantName(tenancy),
+        tenant_phone: tenant?.phone ?? getTenancyTenantPhone(tenancy) ?? '',
         outstanding_paise: bal.outstanding,
         overdue_paise: bal.overdue_paise,
         credit_paise: bal.credit,
@@ -453,12 +460,13 @@ export const dashboardHandlers = [
           charge_id: c.id,
           tenancy_id: c.tenancy_id,
           unit_id: c.unit_id ?? tenancy?.unit_id ?? '',
-          unit_name: c.unit_name ?? tenancy?.unit_name ?? 'Flat',
-          property_id: c.property_id ?? tenancy?.property_id ?? '',
-          property_name: c.property_name ?? tenancy?.property_name ?? 'Property',
+          unit_name: c.unit_name ?? (tenancy ? getTenancyUnitName(tenancy) : 'Flat'),
+          property_id: c.property_id ?? (tenancy ? getTenancyPropertyId(tenancy) : null) ?? '',
+          property_name:
+            c.property_name ?? (tenancy ? getTenancyPropertyName(tenancy) : null) ?? 'Property',
           tenant_id: c.tenant_id ?? tenancy?.tenant_id ?? '',
-          tenant_name: c.tenant_name ?? tenancy?.tenant_name ?? 'Tenant',
-          tenant_phone: tenancy?.tenant_phone ?? tenant?.phone ?? '',
+          tenant_name: c.tenant_name ?? (tenancy ? getTenancyTenantName(tenancy) : 'Tenant'),
+          tenant_phone: (tenancy ? getTenancyTenantPhone(tenancy) : null) ?? tenant?.phone ?? '',
           type: c.type,
           label: c.label,
           amount_paise: c.amount_paise,
@@ -505,7 +513,7 @@ export const dashboardHandlers = [
           unit_id: u.id,
           unit_name: u.name,
           property_id: u.property_id,
-          property_name: u.property_name ?? prop?.name ?? 'Property',
+          property_name: prop?.name ?? 'Property',
           floor: u.floor ?? null,
           bhk: u.bhk ?? null,
           area_sqft: u.area_sqft ?? null,

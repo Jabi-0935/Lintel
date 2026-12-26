@@ -9,6 +9,11 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { useInfinitePropertiesQuery } from '@/features/properties/api';
 import { useTenanciesListQuery } from '@/features/tenancies/api';
+import {
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyUnitName,
+} from '@/features/tenancies/schemas';
 import { useInfiniteTenantsQuery } from '@/features/tenants/api';
 import { useInfiniteUnitsQuery } from '@/features/units/api';
 import { invalidateAfterDocumentChange } from './api';
@@ -75,6 +80,9 @@ export function UploadDocumentSheet({
 
   const entityOptions = useMemo(() => {
     if (!needsEntityPicker) return [];
+    const propertyNameMap = new Map(
+      (propertiesQuery.data?.pages.flatMap((p) => p.items) ?? []).map((p) => [p.id, p.name])
+    );
     switch (selectedRefKind) {
       case 'tenant':
         return (tenantsQuery.data?.pages.flatMap((p) => p.items) ?? []).map((t) => ({
@@ -85,14 +93,17 @@ export function UploadDocumentSheet({
       case 'tenancy':
         return (tenanciesQuery.data?.items ?? []).map((t) => ({
           value: t.id,
-          label: `${t.unit_name ?? 'Flat'} · ${t.tenant_name ?? 'Tenant'}`,
-          description: t.property_name ?? undefined,
+          label: `${getTenancyUnitName(t)} · ${getTenancyTenantName(t)}`,
+          description: getTenancyPropertyName(t) ?? undefined,
         }));
       case 'unit':
-        return (unitsQuery.data?.pages.flatMap((p) => p.items) ?? []).map((u) => ({
-          value: u.id,
-          label: u.property_name ? `${u.property_name} · ${u.name}` : u.name,
-        }));
+        return (unitsQuery.data?.pages.flatMap((p) => p.items) ?? []).map((u) => {
+          const propName = propertyNameMap.get(u.property_id);
+          return {
+            value: u.id,
+            label: propName ? `${propName} · ${u.name}` : u.name,
+          };
+        });
       case 'property':
         return (propertiesQuery.data?.pages.flatMap((p) => p.items) ?? []).map((p) => ({
           value: p.id,

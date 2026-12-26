@@ -72,7 +72,7 @@ export function UnitsListPage() {
   ];
 
   const renderSubtitle = (unit: UnitOut) => {
-    const propName = unit.property_name || propertyNameMap.get(unit.property_id);
+    const propName = propertyNameMap.get(unit.property_id);
     const parts: string[] = [];
     if (propName) parts.push(propName);
     if (unit.floor) parts.push(unit.floor);
@@ -94,7 +94,7 @@ export function UnitsListPage() {
           <Link
             to="/properties"
             aria-label="Back to properties"
-            className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
@@ -142,7 +142,7 @@ export function UnitsListPage() {
                 aria-pressed={active}
                 onClick={() => setOccupancyFilter(opt.value)}
                 className={cn(
-                  'min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors',
+                  'min-h-[44px] lg:min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors',
                   active
                     ? 'bg-primary text-primary-text'
                     : 'border border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text'
@@ -271,7 +271,7 @@ export function UnitsListPage() {
             if (!open) setEditingUnit(null);
           }}
           propertyId={editingUnit.property_id}
-          propertyName={editingUnit.property_name ?? propertyNameMap.get(editingUnit.property_id)}
+          propertyName={propertyNameMap.get(editingUnit.property_id)}
           unit={editingUnit}
         />
       )}

@@ -21,13 +21,7 @@ export type TenancyDepositOut = components['schemas']['DepositRead'];
 export type TenancyUnitSummary = components['schemas']['TenancyUnitSummary'];
 export type TenancyTenantSummary = components['schemas']['TenancyTenantSummary'];
 
-export type TenancyOut = components['schemas']['TenancyRead'] & {
-  property_id?: string | null;
-  property_name?: string | null;
-  unit_name?: string | null;
-  tenant_name?: string | null;
-  tenant_phone?: string | null;
-};
+export type TenancyOut = components['schemas']['TenancyRead'];
 
 export type TenancyPreviewRequest = components['schemas']['TenancyPreviewRequest'];
 export type TenancyPreviewPeriod = components['schemas']['PeriodRead'];
@@ -38,23 +32,23 @@ export type RentRevisionCreatePayload = components['schemas']['RentRevisionCreat
 export type EndTenancyPayload = components['schemas']['TenancyEndRequest'];
 
 export function getTenancyUnitName(tenancy: TenancyOut): string {
-  return tenancy.unit_summary?.name ?? tenancy.unit_name ?? 'Flat';
+  return tenancy.unit_summary?.name ?? 'Flat';
 }
 
 export function getTenancyPropertyName(tenancy: TenancyOut): string | null {
-  return tenancy.unit_summary?.property_name ?? tenancy.property_name ?? null;
+  return tenancy.unit_summary?.property_name ?? null;
 }
 
 export function getTenancyPropertyId(tenancy: TenancyOut): string | null {
-  return tenancy.unit_summary?.property_id ?? tenancy.property_id ?? null;
+  return tenancy.unit_summary?.property_id ?? null;
 }
 
 export function getTenancyTenantName(tenancy: TenancyOut): string {
-  return tenancy.tenant_summary?.full_name ?? tenancy.tenant_name ?? 'Tenant';
+  return tenancy.tenant_summary?.full_name ?? 'Tenant';
 }
 
 export function getTenancyTenantPhone(tenancy: TenancyOut): string | null {
-  return tenancy.tenant_summary?.phone ?? tenancy.tenant_phone ?? null;
+  return tenancy.tenant_summary?.phone ?? null;
 }
 
 export const rentRevisionFormSchema = z.object({

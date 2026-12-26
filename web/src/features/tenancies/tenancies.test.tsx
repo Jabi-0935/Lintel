@@ -84,7 +84,18 @@ describe('Tenancies feature', () => {
 
     const flat2A = screen.getByRole('button', { name: /flat 2a/i });
     expect(flat2A).not.toBeDisabled();
-    await user.click(flat2A);
+    // Property names resolved via propertyNameById lookup (no unit.property_name field in API)
+    expect(flat2A).toHaveTextContent('Sunrise Apartments');
+    expect(screen.getByRole('button', { name: /ground floor/i })).toHaveTextContent('Kaveri Villa');
+
+    // Filter flats by property name via propertyNameById
+    const filterInput = screen.getByRole('searchbox', { name: /filter flats/i });
+    await user.type(filterInput, 'Kaveri');
+    expect(screen.getByRole('button', { name: /ground floor/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /flat 2a/i })).not.toBeInTheDocument();
+    await user.clear(filterInput);
+
+    await user.click(screen.getByRole('button', { name: /flat 2a/i }));
     await user.click(screen.getByRole('button', { name: /next: choose tenant/i }));
 
     // Step 2: verify existing tenant with active tenancy can be picked, or pick Meera Joshi
@@ -114,6 +125,7 @@ describe('Tenancies feature', () => {
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /next: deposit & review/i }));
+    expect(screen.getAllByText(/sunrise apartments · flat 2a/i).length).toBeGreaterThanOrEqual(2);
     await user.type(screen.getByLabelText(/expected security deposit/i), '50000');
 
     const results = await axe.run(container, {
@@ -227,8 +239,16 @@ describe('Tenancies feature', () => {
     const user = userEvent.setup();
     const { unmount } = renderTenanciesApp('/units/unit_sunrise_1a');
 
-    expect(await screen.findByText('Aarav Mehta')).toBeInTheDocument();
-    expect(screen.getByText('Karthik Iyer')).toBeInTheDocument();
+    // Tenant profile link & Call button enriched from useUnitTenanciesQuery active tenancy
+    expect(await screen.findByRole('link', { name: /^aarav mehta$/i })).toHaveAttribute(
+      'href',
+      '/tenants/tenant_aarav'
+    );
+    expect(await screen.findByRole('link', { name: /call aarav mehta/i })).toHaveAttribute(
+      'href',
+      'tel:+919876543210'
+    );
+    expect(await screen.findByText('Karthik Iyer')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^view tenancy$/i })).toHaveAttribute(
       'href',
       '/tenancies/ten_1a_active'

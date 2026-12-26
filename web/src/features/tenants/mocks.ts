@@ -153,11 +153,6 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     owner_id: OWNER_ID,
     unit_id: 'unit_sunrise_1a',
     tenant_id: 'tenant_aarav',
-    property_id: 'prop_sunrise_01',
-    property_name: 'Sunrise Apartments',
-    unit_name: 'Flat 1A',
-    tenant_name: 'Aarav Mehta',
-    tenant_phone: '+91 98765 43210',
     unit_summary: {
       id: 'unit_sunrise_1a',
       property_id: 'prop_sunrise_01',
@@ -215,11 +210,6 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     owner_id: OWNER_ID,
     unit_id: 'unit_sunrise_1b',
     tenant_id: 'tenant_priya',
-    property_id: 'prop_sunrise_01',
-    property_name: 'Sunrise Apartments',
-    unit_name: 'Flat 1B',
-    tenant_name: 'Priya Nair',
-    tenant_phone: '+91 98111 22334',
     unit_summary: {
       id: 'unit_sunrise_1b',
       property_id: 'prop_sunrise_01',
@@ -266,11 +256,6 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     owner_id: OWNER_ID,
     unit_id: 'unit_kaveri_gf',
     tenant_id: 'tenant_rohan',
-    property_id: 'prop_kaveri_02',
-    property_name: 'Kaveri Villa',
-    unit_name: 'Ground Floor',
-    tenant_name: 'Rohan Kulkarni',
-    tenant_phone: '+91 99000 11223',
     unit_summary: {
       id: 'unit_kaveri_gf',
       property_id: 'prop_kaveri_02',
@@ -317,11 +302,6 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     owner_id: OWNER_ID,
     unit_id: 'unit_sunrise_2a',
     tenant_id: 'tenant_sneha',
-    property_id: 'prop_sunrise_01',
-    property_name: 'Sunrise Apartments',
-    unit_name: 'Flat 2A',
-    tenant_name: 'Sneha Deshmukh',
-    tenant_phone: '+91 97400 55190',
     unit_summary: {
       id: 'unit_sunrise_2a',
       property_id: 'prop_sunrise_01',
@@ -368,11 +348,6 @@ const INITIAL_TENANCIES: TenancyOut[] = [
     owner_id: OWNER_ID,
     unit_id: 'unit_sunrise_1a',
     tenant_id: 'tenant_karthik',
-    property_id: 'prop_sunrise_01',
-    property_name: 'Sunrise Apartments',
-    unit_name: 'Flat 1A',
-    tenant_name: 'Karthik Iyer',
-    tenant_phone: '+91 96200 44112',
     unit_summary: {
       id: 'unit_sunrise_1a',
       property_id: 'prop_sunrise_01',
@@ -537,19 +512,18 @@ export const tenantsHandlers = [
     tenant.updated_at = new Date().toISOString();
 
     for (const ten of mockTenancyStore.tenancies) {
-      if (ten.tenant_id === id) {
-        ten.tenant_name = tenant.full_name;
-        ten.tenant_phone = tenant.phone;
-        if (ten.tenant_summary) {
-          ten.tenant_summary.full_name = tenant.full_name;
-          ten.tenant_summary.phone = tenant.phone;
-        }
+      if (ten.tenant_id === id && ten.tenant_summary) {
+        ten.tenant_summary.full_name = tenant.full_name;
+        ten.tenant_summary.phone = tenant.phone;
       }
     }
     for (const unit of mockPortfolioStore.units) {
-      if (unit.current_tenancy?.tenant_id === id) {
+      const currentTenancyId = unit.current_tenancy?.tenancy_id;
+      const linked = currentTenancyId
+        ? mockTenancyStore.tenancies.find((ten) => ten.id === currentTenancyId)
+        : undefined;
+      if (linked?.tenant_id === id && unit.current_tenancy) {
         unit.current_tenancy.tenant_name = tenant.full_name;
-        unit.current_tenancy.tenant_phone = tenant.phone;
       }
     }
 
@@ -597,16 +571,23 @@ export const tenantsHandlers = [
     return HttpResponse.json({ ok: true });
   }),
 
-  http.get(`${BASE}/tenants/:id/tenancies`, ({ params }) => {
+  http.get(`${BASE}/tenants/:id/tenancies`, ({ params, request }) => {
     const id = String(params.id);
     const tenant = mockTenancyStore.tenants.find((t) => t.id === id);
     if (!tenant) {
       return mockErrorJson(404, 'not_found', 'Tenant not found.');
     }
+    const url = new URL(request.url);
     const list = mockTenancyStore.tenancies
       .filter((ten) => ten.tenant_id === id)
       .sort((a, b) => b.start_date.localeCompare(a.start_date));
-    return HttpResponse.json(list);
+    return HttpResponse.json(
+      paginateMockItems(
+        list,
+        url.searchParams.get('cursor'),
+        url.searchParams.get('limit') ?? '100'
+      )
+    );
   }),
 ];
 
@@ -712,11 +693,6 @@ export function buildMockTenancyFromPayload(
     owner_id: OWNER_ID,
     unit_id: body.unit_id,
     tenant_id: body.tenant_id,
-    property_id: propertyId,
-    property_name: propertyName,
-    unit_name: unitName,
-    tenant_name: tenantName,
-    tenant_phone: tenantPhone,
     unit_summary: {
       id: body.unit_id,
       property_id: propertyId,

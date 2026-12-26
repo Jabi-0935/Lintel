@@ -42,7 +42,9 @@ function filterAndSortUnits(params: {
       }
       if (q) {
         const tenantName = u.current_tenancy?.tenant_name?.toLowerCase() ?? '';
-        const propName = u.property_name?.toLowerCase() ?? '';
+        const propName =
+          mockPortfolioStore.properties.find((p) => p.id === u.property_id)?.name.toLowerCase() ??
+          '';
         return (
           u.name.toLowerCase().includes(q) ||
           (u.bhk?.toLowerCase().includes(q) ?? false) ||
@@ -117,7 +119,7 @@ export const unitsHandlers = [
       id: `unit_mock_${mockPortfolioStore.seq}`,
       owner_id: OWNER_ID,
       property_id: propertyId,
-      property_name: prop.name,
+      property_archived: Boolean(prop.archived_at),
       name: body.name.trim(),
       floor: body.floor ?? null,
       bhk: body.bhk ?? null,
@@ -167,7 +169,7 @@ export const unitsHandlers = [
         id: `unit_mock_${mockPortfolioStore.seq}`,
         owner_id: OWNER_ID,
         property_id: propertyId,
-        property_name: prop.name,
+        property_archived: Boolean(prop.archived_at),
         name: rawName.trim(),
         floor: body.floor ?? null,
         bhk: body.bhk ?? null,

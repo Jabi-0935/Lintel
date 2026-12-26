@@ -76,6 +76,8 @@ export function DocumentViewerSheet({
   const archiveMutation = useArchiveDocumentMutation();
 
   const signedUrl = downloadUrlQuery.data?.download_url;
+  const effectiveFileName = downloadUrlQuery.data?.file_name ?? doc?.file_name ?? '';
+  const effectiveContentType = downloadUrlQuery.data?.content_type ?? doc?.content_type ?? '';
 
   useEffect(() => {
     if (!open) {
@@ -182,7 +184,7 @@ export function DocumentViewerSheet({
       const archived = await archiveMutation.mutateAsync(doc.id);
       toast({
         title: 'Document archived',
-        description: `${doc.file_name} moved to archive.`,
+        description: `${effectiveFileName} moved to archive.`,
         tone: 'success',
       });
       setConfirmArchive(false);
@@ -200,18 +202,18 @@ export function DocumentViewerSheet({
     void downloadUrlQuery.refetch();
   };
 
-  const isImage = doc ? isImageContentType(doc.content_type) : false;
-  const isPdf = doc ? isPdfContentType(doc.content_type) : false;
+  const isImage = doc ? isImageContentType(effectiveContentType) : false;
+  const isPdf = doc ? isPdfContentType(effectiveContentType) : false;
   const isArchived = Boolean(doc?.archived_at);
   const subtitle = doc
-    ? `${DOC_REF_KIND_LABELS[doc.ref.kind]} · ${DOC_CATEGORY_LABELS[doc.category]} · ${getFileTypeLabel(doc.content_type)} · ${formatFileSize(doc.size_bytes)}`
+    ? `${DOC_REF_KIND_LABELS[doc.ref.kind]} · ${DOC_CATEGORY_LABELS[doc.category]} · ${getFileTypeLabel(effectiveContentType)} · ${formatFileSize(doc.size_bytes)}`
     : undefined;
 
   return (
     <ResponsiveSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={doc?.file_name ?? 'Document Viewer'}
+      title={effectiveFileName || 'Document Viewer'}
       description={subtitle}
       className="lg:max-w-[760px]"
       footer={
@@ -220,7 +222,7 @@ export function DocumentViewerSheet({
             {confirmArchive ? (
               <div className="flex flex-col gap-2 rounded-lg border border-danger/30 bg-status-overdue-bg px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs font-medium text-status-overdue-fg">
-                  Archive {doc.file_name}? Archived documents are hidden from active lists and
+                  Archive {effectiveFileName}? Archived documents are hidden from active lists and
                   purged after 30 days.
                 </p>
                 <div className="flex shrink-0 justify-end gap-2">
@@ -251,7 +253,7 @@ export function DocumentViewerSheet({
                     <>
                       <a
                         href={signedUrl}
-                        download={doc.file_name}
+                        download={effectiveFileName}
                         className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:bg-surface-muted transition-colors"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -406,7 +408,7 @@ export function DocumentViewerSheet({
               >
                 <img
                   src={previewSrc}
-                  alt={doc.file_name}
+                  alt={effectiveFileName}
                   draggable={false}
                   onError={handleImageFallbackError}
                   style={{
@@ -472,7 +474,7 @@ export function DocumentViewerSheet({
               <div className="overflow-hidden rounded-lg border border-border bg-surface-muted">
                 <iframe
                   src={previewSrc ?? signedUrl}
-                  title={doc.file_name}
+                  title={effectiveFileName}
                   className="h-[380px] sm:h-[440px] w-full bg-white"
                 />
               </div>
@@ -485,7 +487,7 @@ export function DocumentViewerSheet({
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-subtle py-12 text-center">
               <FileText className="h-10 w-10 text-text-muted" aria-hidden="true" />
-              <p className="text-sm font-medium text-text">{doc.file_name}</p>
+              <p className="text-sm font-medium text-text">{effectiveFileName}</p>
               <p className="text-xs text-text-muted">Preview unavailable for this file format.</p>
             </div>
           )}

@@ -546,7 +546,7 @@ export function DocumentUploader({
               type="button"
               onClick={handleCancelUpload}
               aria-label="Cancel upload"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -644,7 +644,7 @@ export function DocumentUploader({
                 aria-label="Clear uploaded file"
                 disabled={disabled}
                 onClick={handleReset}
-                className="flex h-9 w-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-danger"
+                className="flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-danger"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>

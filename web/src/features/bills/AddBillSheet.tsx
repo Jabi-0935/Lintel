@@ -46,6 +46,7 @@ import {
 
 export interface BillDocumentSlotContext {
   billId?: string;
+  propertyId?: string;
   documentId: string | null;
   onChangeDocumentId: (documentId: string | null) => void;
   disabled?: boolean;
@@ -828,6 +829,10 @@ export function AddBillSheet({
                 {renderBillDocumentSlot ? (
                   renderBillDocumentSlot({
                     billId: bill?.id,
+                    propertyId:
+                      (scope === 'unit' ? selectedUnit?.property_id : undefined) ||
+                      propertyId ||
+                      undefined,
                     documentId: billDocumentId,
                     onChangeDocumentId: (docId) =>
                       form.setValue('bill_document_id', docId, { shouldDirty: true }),

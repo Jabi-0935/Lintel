@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { formatDate } from '@/lib/format';
+import { getTenancyTenantName, getTenancyUnitName } from '@/features/tenancies/schemas';
 import { DepositSheet } from './DepositSheet';
 import {
   DEPOSIT_MODE_LABELS,
@@ -31,8 +32,8 @@ export function DepositCard({ tenancy }: DepositCardProps) {
   const isOnline = useOnlineStatus();
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  const unitLabel = tenancy.unit_name ?? tenancy.unit_summary?.name ?? 'Flat';
-  const tenantLabel = tenancy.tenant_name ?? tenancy.tenant_summary?.full_name ?? 'Tenant';
+  const unitLabel = getTenancyUnitName(tenancy);
+  const tenantLabel = getTenancyTenantName(tenancy);
   const depositStatus = getDepositStatus(tenancy);
   const chip = DEPOSIT_CHIP_MAP[depositStatus];
 

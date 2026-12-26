@@ -2,7 +2,14 @@ import { http, HttpResponse } from 'msw';
 import type { TenancyWithSettlement } from '@/features/deposits/schemas';
 import { mockLedgerStore } from '@/features/ledger/mockStore';
 import { mockErrorJson, mockPortfolioStore } from '@/features/properties/mocks';
-import { getTodayIstIso } from '@/features/tenancies/schemas';
+import {
+  getTenancyPropertyId,
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyTenantPhone,
+  getTenancyUnitName,
+  getTodayIstIso,
+} from '@/features/tenancies/schemas';
 import { mockTenancyStore } from '@/features/tenants/mocks';
 import { formatMoney } from '@/lib/format';
 import {
@@ -344,10 +351,10 @@ export const moveoutHandlers = [
         last_edited_at: null,
         cancelled_at: null,
         cancel_reason: null,
-        unit_name: tenancy.unit_name ?? null,
-        tenant_name: tenancy.tenant_name ?? null,
-        property_id: tenancy.property_id ?? null,
-        property_name: tenancy.property_name ?? null,
+        unit_name: getTenancyUnitName(tenancy),
+        tenant_name: getTenancyTenantName(tenancy),
+        property_id: getTenancyPropertyId(tenancy),
+        property_name: getTenancyPropertyName(tenancy),
         created_at: now,
         updated_at: now,
       });
@@ -383,12 +390,12 @@ export const moveoutHandlers = [
     const summary: SettlementSummaryRead = {
       tenancy_id: tenancy.id,
       unit_id: tenancy.unit_id,
-      unit_name: tenancy.unit_name ?? tenancy.unit_summary?.name ?? 'Flat',
-      property_id: tenancy.property_id ?? tenancy.unit_summary?.property_id ?? '',
-      property_name: tenancy.property_name ?? tenancy.unit_summary?.property_name ?? 'Property',
+      unit_name: getTenancyUnitName(tenancy),
+      property_id: getTenancyPropertyId(tenancy) ?? '',
+      property_name: getTenancyPropertyName(tenancy) ?? 'Property',
       tenant_id: tenancy.tenant_id,
-      tenant_name: tenancy.tenant_name ?? tenancy.tenant_summary?.full_name ?? 'Tenant',
-      tenant_phone: tenancy.tenant_phone ?? tenancy.tenant_summary?.phone ?? '',
+      tenant_name: getTenancyTenantName(tenancy),
+      tenant_phone: getTenancyTenantPhone(tenancy) ?? '',
       start_date: tenancy.start_date,
       end_date: body.end_date,
       status: tenancy.status,
@@ -454,12 +461,12 @@ export const moveoutHandlers = [
     const summary: SettlementSummaryRead = {
       tenancy_id: tenancy.id,
       unit_id: tenancy.unit_id,
-      unit_name: tenancy.unit_name ?? 'Flat',
-      property_id: tenancy.property_id ?? '',
-      property_name: tenancy.property_name ?? 'Property',
+      unit_name: getTenancyUnitName(tenancy),
+      property_id: getTenancyPropertyId(tenancy) ?? '',
+      property_name: getTenancyPropertyName(tenancy) ?? 'Property',
       tenant_id: tenancy.tenant_id,
-      tenant_name: tenancy.tenant_name ?? 'Tenant',
-      tenant_phone: tenancy.tenant_phone ?? '',
+      tenant_name: getTenancyTenantName(tenancy),
+      tenant_phone: getTenancyTenantPhone(tenancy) ?? '',
       start_date: tenancy.start_date,
       end_date: tenancy.end_date,
       status: tenancy.status,

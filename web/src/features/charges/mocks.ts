@@ -1,6 +1,12 @@
 import { http, HttpResponse } from 'msw';
 import { mockLedgerStore, resetLedgerMocks } from '@/features/ledger/mockStore';
 import { mockErrorJson, paginateMockItems } from '@/features/properties/mocks';
+import {
+  getTenancyPropertyId,
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyUnitName,
+} from '@/features/tenancies/schemas';
 import type { CancelPayload, ChargeCreatePayload, ChargeUpdatePayload } from './schemas';
 
 export { resetLedgerMocks as resetChargesMocks };
@@ -75,10 +81,10 @@ export const chargesHandlers = [
       last_edited_at: null,
       cancelled_at: null,
       cancel_reason: null,
-      unit_name: tenancy.unit_name ?? null,
-      tenant_name: tenancy.tenant_name ?? null,
-      property_id: tenancy.property_id ?? null,
-      property_name: tenancy.property_name ?? null,
+      unit_name: getTenancyUnitName(tenancy),
+      tenant_name: getTenancyTenantName(tenancy),
+      property_id: getTenancyPropertyId(tenancy),
+      property_name: getTenancyPropertyName(tenancy),
       created_at: now,
       updated_at: now,
     };

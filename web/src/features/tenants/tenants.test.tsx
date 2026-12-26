@@ -67,6 +67,8 @@ describe('Tenants feature', () => {
     renderTenantsApp('/tenants');
 
     expect(await screen.findByText('Aarav Mehta')).toBeInTheDocument();
+    // Active flat summary rendered from nested unit_summary (no non-schema top-level fields)
+    expect(await screen.findByText(/Flat 1A · Sunrise Apartments/i)).toBeInTheDocument();
     // Masked ID in list, never full raw ID
     expect(screen.getByText(/•••• 4821/)).toBeInTheDocument();
     expect(screen.queryByText(/7812 9904 4821/)).not.toBeInTheDocument();
@@ -111,6 +113,8 @@ describe('Tenants feature', () => {
 
     renderTenantsApp('/tenants');
     expect(await screen.findByText('Aarav Mehta')).toBeInTheDocument();
+    // Active flat summary rendered from nested unit_summary (no non-schema top-level fields)
+    expect(await screen.findByText(/Flat 1A · Sunrise Apartments/i)).toBeInTheDocument();
     const loadMoreBtn = await screen.findByRole('button', { name: /load more tenants/i });
     await user.click(loadMoreBtn);
     expect(await screen.findByText('Zara Tenant 18')).toBeInTheDocument();

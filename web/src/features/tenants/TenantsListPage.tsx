@@ -13,7 +13,11 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { useTenanciesListQuery } from '@/features/tenancies/api';
-import type { TenancyOut } from '@/features/tenancies/schemas';
+import {
+  getTenancyPropertyName,
+  getTenancyUnitName,
+  type TenancyOut,
+} from '@/features/tenancies/schemas';
 import { isApiError } from '@/lib/apiClient';
 import { cn, useIsDesktop } from '@/lib/utils';
 import { useInfiniteTenantsQuery } from './api';
@@ -67,7 +71,9 @@ export function TenantsListPage() {
     const active = activeTenanciesByTenant.get(tenant.id);
     if (active && active.length > 0) {
       const first = active[0]!;
-      const flatText = [first.unit_name, first.property_name].filter(Boolean).join(' · ');
+      const flatText = [getTenancyUnitName(first), getTenancyPropertyName(first)]
+        .filter(Boolean)
+        .join(' · ');
       if (active.length > 1) {
         return `${flatText || 'Active tenancy'} (+${active.length - 1} more)`;
       }

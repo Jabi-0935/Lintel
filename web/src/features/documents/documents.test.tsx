@@ -346,6 +346,7 @@ describe('Documents Uploader & Viewer UI (M7-FE)', () => {
     ).not.toBeNull();
 
     // PDF viewer renders iframe + Open in new tab
+    server.resetHandlers();
     const pdfDoc = mockDocumentsStore.documents.find((d) => d.id === 'doc_1a_agreement')!;
     renderStandalone(<DocumentViewerSheet open onOpenChange={() => undefined} document={pdfDoc} />);
     expect(await screen.findByTitle('Rental_Agreement_Flat1A_2025.pdf')).toBeInTheDocument();
@@ -505,5 +506,118 @@ describe('Documents Uploader & Viewer UI (M7-FE)', () => {
     );
     expect(await screen.findByText(/UPI_Receipt_99421\.png/i)).toBeInTheDocument();
     detailView.unmount();
+  });
+
+  it('prefers download-url content_type and file_name for PDF payment proofs and image bill copies, and uses selected propertyId in AddBillSheet uploads', async () => {
+    const user = userEvent.setup();
+
+    // 1. Synthetic placeholder says image/png, real download-url returns application/pdf -> PDF iframe renders
+    server.use(
+      http.get('*/api/v1/documents/doc_pdf_proof_real/download-url', () =>
+        HttpResponse.json({
+          download_url: 'https://mock-storage.local/download/doc_pdf_proof_real?ext=pdf',
+          expires_in: 300,
+          file_name: 'Bank_Receipt_Apr2026.pdf',
+          content_type: 'application/pdf',
+        })
+      ),
+      http.get(
+        'https://mock-storage.local/download/doc_pdf_proof_real',
+        () =>
+          new HttpResponse('%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF', {
+            status: 200,
+            headers: { 'Content-Type': 'application/pdf' },
+          })
+      )
+    );
+
+    const placeholderProofDoc = {
+      id: 'doc_pdf_proof_real',
+      ref: { kind: 'payment' as const, id: 'pay_1a_feb_upi' },
+      category: 'payment_proof' as const,
+      file_name: 'Payment proof',
+      content_type: 'image/png',
+      size_bytes: 0,
+      uploaded_by: MOCK_OWNER.id,
+      note: null,
+      created_at: '2026-04-01T10:00:00Z',
+      updated_at: '2026-04-01T10:00:00Z',
+      archived_at: null,
+    };
+
+    const pdfProofView = renderStandalone(
+      <DocumentViewerSheet open onOpenChange={() => undefined} document={placeholderProofDoc} />
+    );
+    expect(await screen.findByTitle('Bank_Receipt_Apr2026.pdf')).toBeInTheDocument();
+    pdfProofView.unmount();
+
+    // 2. Synthetic placeholder says application/pdf, real download-url returns image/jpeg -> <img> zoom/pan renders
+    server.use(
+      http.get('*/api/v1/documents/doc_img_bill_real/download-url', () =>
+        HttpResponse.json({
+          download_url: 'https://mock-storage.local/download/doc_img_bill_real?ext=jpg',
+          expires_in: 300,
+          file_name: 'BESCOM_Bill_Photo.jpg',
+          content_type: 'image/jpeg',
+        })
+      ),
+      http.get(
+        'https://mock-storage.local/download/doc_img_bill_real',
+        () =>
+          new HttpResponse(new Uint8Array([137, 80, 78, 71]), {
+            status: 200,
+            headers: { 'Content-Type': 'image/jpeg' },
+          })
+      )
+    );
+
+    const placeholderBillDoc = {
+      id: 'doc_img_bill_real',
+      ref: { kind: 'bill' as const, id: 'bill_sunrise_water' },
+      category: 'bill' as const,
+      file_name: 'Attached bill copy',
+      content_type: 'application/pdf',
+      size_bytes: 0,
+      uploaded_by: MOCK_OWNER.id,
+      note: null,
+      created_at: '2026-04-01T10:00:00Z',
+      updated_at: '2026-04-01T10:00:00Z',
+      archived_at: null,
+    };
+
+    const imgBillView = renderStandalone(
+      <DocumentViewerSheet open onOpenChange={() => undefined} document={placeholderBillDoc} />
+    );
+    expect(await screen.findByRole('img', { name: 'BESCOM_Bill_Photo.jpg' })).toBeInTheDocument();
+    imgBillView.unmount();
+
+    // 3. Multi-property AddBillSheet bill copy upload uses selected property (prop_kaveri_02), not properties[0]
+    let capturedUploadRef: { kind: string; id: string } | null = null;
+    server.use(
+      http.post('*/api/v1/documents/upload-url', async ({ request }) => {
+        const body = (await request.clone().json()) as { ref: { kind: string; id: string } };
+        capturedUploadRef = body.ref;
+        return undefined;
+      })
+    );
+
+    const billsView = renderDocsApp('/bills');
+    await user.click(await screen.findByRole('button', { name: /add bill/i }));
+    const billDialog = await screen.findByRole('dialog');
+
+    const propSelect = within(billDialog).getByRole('button', { name: /^property$/i });
+    await user.click(propSelect);
+    await user.click(await screen.findByRole('option', { name: /kaveri villa/i }));
+
+    const pdfInput = within(billDialog).getByLabelText(/pick pdf document/i);
+    const kaveriPdf = new File(['%PDF-1.4 kaveri'], 'kaveri_bill.pdf', {
+      type: 'application/pdf',
+    });
+    fireEvent.change(pdfInput, { target: { files: [kaveriPdf] } });
+
+    await waitFor(() => {
+      expect(capturedUploadRef).toEqual({ kind: 'property', id: 'prop_kaveri_02' });
+    });
+    billsView.unmount();
   });
 });

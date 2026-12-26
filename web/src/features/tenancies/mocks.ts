@@ -113,11 +113,12 @@ export const tenanciesHandlers = [
       );
     }
 
+    const prop = mockPortfolioStore.properties.find((p) => p.id === unit.property_id);
     const created = buildMockTenancyFromPayload(
       body,
       unit.name,
       unit.property_id,
-      unit.property_name ?? null,
+      prop?.name ?? null,
       tenant.full_name,
       tenant.phone,
       todayIso
@@ -129,12 +130,8 @@ export const tenanciesHandlers = [
       unit.occupancy = 'occupied';
       unit.current_tenancy = {
         tenancy_id: created.id,
-        tenant_id: tenant.id,
         tenant_name: tenant.full_name,
-        tenant_phone: tenant.phone,
         agreed_rent_paise: created.current_rent_paise,
-        billing_day: created.billing_day,
-        start_date: created.start_date,
       };
       unit.updated_at = created.updated_at;
     }
@@ -282,15 +279,22 @@ export const tenanciesHandlers = [
     return HttpResponse.json(tenancy);
   }),
 
-  http.get(`${BASE}/units/:id/tenancies`, ({ params }) => {
+  http.get(`${BASE}/units/:id/tenancies`, ({ params, request }) => {
     const unitId = String(params.id);
     const unit = mockPortfolioStore.units.find((u) => u.id === unitId);
     if (!unit) {
       return mockErrorJson(404, 'not_found', 'Flat not found.');
     }
+    const url = new URL(request.url);
     const list = mockTenancyStore.tenancies
       .filter((t) => t.unit_id === unitId)
       .sort((a, b) => b.start_date.localeCompare(a.start_date));
-    return HttpResponse.json(list);
+    return HttpResponse.json(
+      paginateMockItems(
+        list,
+        url.searchParams.get('cursor'),
+        url.searchParams.get('limit') ?? '100'
+      )
+    );
   }),
 ];

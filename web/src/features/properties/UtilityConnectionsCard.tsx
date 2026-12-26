@@ -76,7 +76,7 @@ export function UtilityConnectionsCard({
             variant="ghost"
             size="sm"
             onClick={onEdit}
-            className="h-8 min-h-[36px] px-2.5 text-primary"
+            className="min-h-[44px] lg:min-h-[32px] h-auto py-1.5 px-2.5 text-primary"
           >
             {connections.length > 0 ? 'Edit' : 'Add meter'}
           </Button>

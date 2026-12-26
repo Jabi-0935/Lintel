@@ -106,7 +106,7 @@ const INITIAL_UNITS: UnitOut[] = [
     id: 'unit_sunrise_1a',
     owner_id: OWNER_ID,
     property_id: 'prop_sunrise_01',
-    property_name: 'Sunrise Apartments',
+    property_archived: false,
     name: 'Flat 1A',
     floor: '1st Floor',
     bhk: '2BHK',
@@ -116,12 +116,8 @@ const INITIAL_UNITS: UnitOut[] = [
     occupancy: 'occupied',
     current_tenancy: {
       tenancy_id: 'ten_1a_active',
-      tenant_id: 'tenant_aarav',
       tenant_name: 'Aarav Mehta',
-      tenant_phone: '+91 98765 43210',
       agreed_rent_paise: 1800000,
-      billing_day: 3,
-      start_date: '2025-10-03',
     },
     notes: 'Corner east-facing flat.',
     utility_connections: [
@@ -146,7 +142,7 @@ const INITIAL_UNITS: UnitOut[] = [
     id: 'unit_sunrise_1b',
     owner_id: OWNER_ID,
     property_id: 'prop_sunrise_01',
-    property_name: 'Sunrise Apartments',
+    property_archived: false,
     name: 'Flat 1B',
     floor: '1st Floor',
     bhk: '2BHK',
@@ -156,12 +152,8 @@ const INITIAL_UNITS: UnitOut[] = [
     occupancy: 'occupied',
     current_tenancy: {
       tenancy_id: 'ten_1b_active',
-      tenant_id: 'tenant_priya',
       tenant_name: 'Priya Nair',
-      tenant_phone: '+91 98111 22334',
       agreed_rent_paise: 1850000,
-      billing_day: 1,
-      start_date: '2025-06-01',
     },
     notes: null,
     utility_connections: [
@@ -180,7 +172,7 @@ const INITIAL_UNITS: UnitOut[] = [
     id: 'unit_sunrise_2a',
     owner_id: OWNER_ID,
     property_id: 'prop_sunrise_01',
-    property_name: 'Sunrise Apartments',
+    property_archived: false,
     name: 'Flat 2A',
     floor: '2nd Floor',
     bhk: '2BHK',
@@ -206,7 +198,7 @@ const INITIAL_UNITS: UnitOut[] = [
     id: 'unit_sunrise_2b',
     owner_id: OWNER_ID,
     property_id: 'prop_sunrise_01',
-    property_name: 'Sunrise Apartments',
+    property_archived: false,
     name: 'Flat 2B',
     floor: '2nd Floor',
     bhk: '1BHK',
@@ -225,7 +217,7 @@ const INITIAL_UNITS: UnitOut[] = [
     id: 'unit_kaveri_gf',
     owner_id: OWNER_ID,
     property_id: 'prop_kaveri_02',
-    property_name: 'Kaveri Villa',
+    property_archived: false,
     name: 'Ground Floor',
     floor: 'Ground',
     bhk: '3BHK',
@@ -235,12 +227,8 @@ const INITIAL_UNITS: UnitOut[] = [
     occupancy: 'occupied',
     current_tenancy: {
       tenancy_id: 'ten_kav_gf',
-      tenant_id: 'tenant_rohan',
       tenant_name: 'Rohan Kulkarni',
-      tenant_phone: '+91 99000 11223',
       agreed_rent_paise: 3200000,
-      billing_day: 5,
-      start_date: '2025-04-05',
     },
     notes: 'Includes covered car parking.',
     utility_connections: [
@@ -259,7 +247,7 @@ const INITIAL_UNITS: UnitOut[] = [
     id: 'unit_mg_studio',
     owner_id: OWNER_ID,
     property_id: 'prop_mg_studio_03',
-    property_name: 'MG Road Studio',
+    property_archived: false,
     name: 'Studio 1',
     floor: '1st Floor',
     bhk: 'Studio',
@@ -299,7 +287,7 @@ export const mockPortfolioStore: MockPortfolioStore = {
   units: INITIAL_UNITS.map((u) => ({
     ...u,
     current_tenancy: u.current_tenancy ? { ...u.current_tenancy } : null,
-    utility_connections: u.utility_connections.map((c) => ({ ...c })),
+    utility_connections: (u.utility_connections ?? []).map((c) => ({ ...c })),
   })),
   unitsWithHistory: new Set(INITIAL_UNITS_WITH_HISTORY),
   seq: 100,
@@ -313,7 +301,7 @@ export function resetPropertiesMocks(): void {
   mockPortfolioStore.units = INITIAL_UNITS.map((u) => ({
     ...u,
     current_tenancy: u.current_tenancy ? { ...u.current_tenancy } : null,
-    utility_connections: u.utility_connections.map((c) => ({ ...c })),
+    utility_connections: (u.utility_connections ?? []).map((c) => ({ ...c })),
   }));
   mockPortfolioStore.unitsWithHistory = new Set(INITIAL_UNITS_WITH_HISTORY);
   mockPortfolioStore.seq = 100;
@@ -459,12 +447,6 @@ export const propertiesHandlers = [
       prop.utility_connections = body.utility_connections;
     }
     prop.updated_at = new Date().toISOString();
-
-    for (const unit of mockPortfolioStore.units) {
-      if (unit.property_id === prop.id) {
-        unit.property_name = prop.name;
-      }
-    }
 
     return HttpResponse.json(enrichProperty(prop));
   }),

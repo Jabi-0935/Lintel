@@ -9,7 +9,11 @@ import { DatePicker } from '@/components/ui/DatePicker';
 import { Input } from '@/components/ui/Input';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Select } from '@/components/ui/Select';
-import { getTodayIstIso } from '@/features/tenancies/schemas';
+import {
+  getTenancyTenantName,
+  getTenancyUnitName,
+  getTodayIstIso,
+} from '@/features/tenancies/schemas';
 import { formatMoney } from '@/lib/format';
 import { mapDepositApiError, useSetDepositMutation } from './api';
 import {
@@ -84,8 +88,8 @@ export function DepositSheet({ open, onOpenChange, tenancy }: DepositSheetProps)
     });
   }, [open, tenancy.id, existing, reset]);
 
-  const unitLabel = tenancy.unit_name ?? tenancy.unit_summary?.name ?? 'Flat';
-  const tenantLabel = tenancy.tenant_name ?? tenancy.tenant_summary?.full_name ?? 'Tenant';
+  const unitLabel = getTenancyUnitName(tenancy);
+  const tenantLabel = getTenancyTenantName(tenancy);
 
   const onSubmit = async (values: DepositFormValues) => {
     setServerError(null);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { components } from '@/api';
 import {
   UTILITY_TYPES,
   utilityConnectionRowSchema,
@@ -6,37 +7,11 @@ import {
 } from '@/features/properties/schemas';
 
 export const OCCUPANCY_STATUSES = ['vacant', 'occupied', 'maintenance'] as const;
-export type OccupancyStatus = (typeof OCCUPANCY_STATUSES)[number];
+export type OccupancyStatus = components['schemas']['OccupancyStatus'];
 
-export interface CurrentTenancySummary {
-  tenancy_id: string;
-  tenant_id?: string;
-  tenant_name: string;
-  tenant_phone?: string | null;
-  agreed_rent_paise: number;
-  billing_day?: number;
-  start_date?: string;
-}
+export type CurrentTenancySummary = components['schemas']['CurrentTenancySummary'];
 
-export interface UnitOut {
-  id: string;
-  owner_id: string;
-  property_id: string;
-  property_name?: string | null;
-  name: string;
-  floor?: string | null;
-  bhk?: string | null;
-  area_sqft?: number | null;
-  listed_rent_paise: number;
-  under_maintenance: boolean;
-  occupancy: OccupancyStatus;
-  current_tenancy?: CurrentTenancySummary | null;
-  notes?: string | null;
-  utility_connections: UtilityConnection[];
-  archived_at?: string | null;
-  created_at: string;
-  updated_at: string;
-}
+export type UnitOut = components['schemas']['UnitRead'];
 
 export interface UnitCreatePayload {
   name: string;

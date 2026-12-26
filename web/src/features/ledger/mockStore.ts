@@ -1,6 +1,13 @@
 import { mockPortfolioStore } from '@/features/properties/mocks';
 import { mockTenancyStore } from '@/features/tenants/mocks';
-import { getTodayIstIso, type TenancyOut } from '@/features/tenancies/schemas';
+import {
+  getTenancyPropertyId,
+  getTenancyPropertyName,
+  getTenancyTenantName,
+  getTenancyUnitName,
+  getTodayIstIso,
+  type TenancyOut,
+} from '@/features/tenancies/schemas';
 import type {
   ChargeAllocationOut,
   ChargeOut,
@@ -759,6 +766,9 @@ class MockLedgerStore {
   ): { payment?: PaymentOut; error?: { status: number; code: string; message: string } } {
     const now = new Date().toISOString();
     const unit = mockPortfolioStore.units.find((u) => u.id === tenancy.unit_id);
+    const prop = unit
+      ? mockPortfolioStore.properties.find((p) => p.id === unit.property_id)
+      : undefined;
 
     if (payload.allocations && payload.allocations.length > 0) {
       const sumAlloc = payload.allocations.reduce((s, a) => s + a.amount_paise, 0);
@@ -819,10 +829,10 @@ class MockLedgerStore {
       last_edited_at: null,
       cancelled_at: null,
       cancel_reason: null,
-      unit_name: tenancy.unit_name ?? unit?.name ?? null,
-      tenant_name: tenancy.tenant_name ?? null,
-      property_id: tenancy.property_id ?? unit?.property_id ?? null,
-      property_name: tenancy.property_name ?? unit?.property_name ?? null,
+      unit_name: unit?.name ?? getTenancyUnitName(tenancy),
+      tenant_name: getTenancyTenantName(tenancy),
+      property_id: getTenancyPropertyId(tenancy) ?? unit?.property_id ?? null,
+      property_name: getTenancyPropertyName(tenancy) ?? prop?.name ?? null,
       created_at: now,
       updated_at: now,
     };

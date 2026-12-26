@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ArrowRight, Phone, UserPlus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MoneyText } from '@/components/MoneyText';
@@ -9,20 +10,35 @@ import { formatTelHref } from '@/features/tenants/schemas';
 import { UnitDetailPage } from '@/features/units/UnitDetailPage';
 import type { UnitOut } from '@/features/units/schemas';
 import { formatDate } from '@/lib/format';
+import { useUnitTenanciesQuery } from './api';
 import { FlatHistoryTimeline } from './FlatHistoryTimeline';
+import { getTenancyTenantName, getTenancyTenantPhone } from './schemas';
 
 function CurrentTenantCard({ unit }: { unit: UnitOut }) {
   const navigate = useNavigate();
   const isOnline = useOnlineStatus();
-  const tenancy = unit.current_tenancy;
+  const summary = unit.current_tenancy;
+  const unitTenanciesQuery = useUnitTenanciesQuery(summary ? unit.id : undefined);
 
-  if (tenancy) {
+  const activeTenancy = useMemo(() => {
+    if (!summary) return undefined;
+    const list = unitTenanciesQuery.data ?? [];
+    return list.find((t) => t.id === summary.tenancy_id) ?? list.find((t) => t.status === 'active');
+  }, [summary, unitTenanciesQuery.data]);
+
+  if (summary) {
+    const tenantId = activeTenancy?.tenant_id;
+    const tenantName = activeTenancy ? getTenancyTenantName(activeTenancy) : summary.tenant_name;
+    const tenantPhone = activeTenancy ? getTenancyTenantPhone(activeTenancy) : null;
+    const startDate = activeTenancy?.start_date;
+    const billingDay = activeTenancy?.billing_day;
+
     return (
       <Card className="space-y-3" data-slot="current-tenant">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-text">Current Tenant</h2>
           <Link
-            to={`/tenancies/${tenancy.tenancy_id}`}
+            to={`/tenancies/${summary.tenancy_id}`}
             className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
             View tenancy
@@ -32,35 +48,33 @@ function CurrentTenantCard({ unit }: { unit: UnitOut }) {
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <Avatar name={tenancy.tenant_name} size="md" />
+            <Avatar name={tenantName} size="md" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                {tenancy.tenant_id ? (
+                {tenantId ? (
                   <Link
-                    to={`/tenants/${tenancy.tenant_id}`}
+                    to={`/tenants/${tenantId}`}
                     className="text-sm font-semibold text-text hover:text-primary hover:underline truncate"
                   >
-                    {tenancy.tenant_name}
+                    {tenantName}
                   </Link>
                 ) : (
-                  <span className="text-sm font-semibold text-text truncate">
-                    {tenancy.tenant_name}
-                  </span>
+                  <span className="text-sm font-semibold text-text truncate">{tenantName}</span>
                 )}
               </div>
               <p className="mt-0.5 text-xs text-text-muted">
-                {tenancy.start_date ? `Since ${formatDate(tenancy.start_date)} · ` : ''}
-                Agreed <MoneyText paise={tenancy.agreed_rent_paise} size="sm" className="text-xs" />
-                {tenancy.billing_day ? ` · Billing day ${tenancy.billing_day}` : ''}
+                {startDate ? `Since ${formatDate(startDate)} · ` : ''}
+                Agreed <MoneyText paise={summary.agreed_rent_paise} size="sm" className="text-xs" />
+                {billingDay ? ` · Billing day ${billingDay}` : ''}
               </p>
             </div>
           </div>
 
-          {tenancy.tenant_phone && (
+          {tenantPhone && (
             <a
-              href={formatTelHref(tenancy.tenant_phone)}
-              aria-label={`Call ${tenancy.tenant_name}`}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-primary hover:bg-primary-soft transition-colors shrink-0"
+              href={formatTelHref(tenantPhone)}
+              aria-label={`Call ${tenantName}`}
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-lg border border-border bg-surface text-primary hover:bg-primary-soft transition-colors shrink-0"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
             </a>
