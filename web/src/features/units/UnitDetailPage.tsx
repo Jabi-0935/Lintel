@@ -361,7 +361,7 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
               property_id: unit.property_id,
             });
             toast({ title: 'Flat deleted', description: unit.name, tone: 'success' });
-            navigate(`/properties/${unit.property_id}`, { replace: true });
+            void navigate(`/properties/${unit.property_id}`, { replace: true });
           } catch (err) {
             const mapped = mapUnitApiError(err);
             const wrapped = new Error(mapped.message) as Error & { code?: string };

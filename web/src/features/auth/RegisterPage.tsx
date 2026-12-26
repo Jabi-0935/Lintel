@@ -101,7 +101,7 @@ export function RegisterPage() {
         phone: values.phone ? values.phone : null,
         password: values.password,
       });
-      navigate('/', { replace: true });
+      void navigate('/', { replace: true });
     } catch (err) {
       if (isApiError(err)) {
         if (err.code === 'email_taken') {

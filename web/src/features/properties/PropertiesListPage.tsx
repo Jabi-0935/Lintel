@@ -201,7 +201,7 @@ export function PropertiesListPage() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      navigate(`/properties/${property.id}`);
+                      void navigate(`/properties/${property.id}`);
                     }
                   }}
                   className={cn(

@@ -217,7 +217,7 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
     try {
       await deleteMutation.mutateAsync(tenant.id);
       toast({ title: 'Tenant deleted', description: tenant.full_name, tone: 'success' });
-      navigate('/tenants', { replace: true });
+      void navigate('/tenants', { replace: true });
     } catch (err) {
       const mapped = mapTenantApiError(err);
       if (mapped.code === 'entity_in_use') {

@@ -38,19 +38,14 @@ export const addChargeFormSchema = z.object({
     .min(1, 'Enter a charge label')
     .max(200, 'Label must be 200 characters or fewer'),
   amount_paise: z
-    .number({ invalid_type_error: 'Enter charge amount' })
+    .number({ error: 'Enter charge amount' })
     .int('Amount must be in whole paise')
     .positive('Amount must be greater than ₹0'),
   due_date: z
     .string()
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid due date'),
-  notes: z
-    .string()
-    .trim()
-    .max(2000, 'Notes must be 2000 characters or fewer')
-    .optional()
-    .default(''),
+  notes: z.string().trim().max(2000, 'Notes must be 2000 characters or fewer'),
 });
 
 export type AddChargeFormValues = z.infer<typeof addChargeFormSchema>;
@@ -62,19 +57,14 @@ export const editChargeFormSchema = z.object({
     .min(1, 'Enter a charge label')
     .max(200, 'Label must be 200 characters or fewer'),
   amount_paise: z
-    .number({ invalid_type_error: 'Enter charge amount' })
+    .number({ error: 'Enter charge amount' })
     .int('Amount must be in whole paise')
     .positive('Amount must be greater than ₹0'),
   due_date: z
     .string()
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid due date'),
-  notes: z
-    .string()
-    .trim()
-    .max(2000, 'Notes must be 2000 characters or fewer')
-    .optional()
-    .default(''),
+  notes: z.string().trim().max(2000, 'Notes must be 2000 characters or fewer'),
 });
 
 export type EditChargeFormValues = z.infer<typeof editChargeFormSchema>;

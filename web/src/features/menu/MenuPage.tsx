@@ -105,7 +105,7 @@ export function MenuPage() {
 
   const handleSignOut = async () => {
     await logout();
-    navigate('/login', { replace: true });
+    void navigate('/login', { replace: true });
   };
 
   const handleExportData = async () => {

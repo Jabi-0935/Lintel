@@ -36,7 +36,7 @@ export const PAYMENT_MODE_FULL_LABELS: Record<PaymentMode, string> = {
 export const recordPaymentFormSchema = z.object({
   tenancy_id: z.string().trim().min(1, 'Select a tenancy'),
   amount_paise: z
-    .number({ invalid_type_error: 'Enter payment amount' })
+    .number({ error: 'Enter payment amount' })
     .int('Amount must be in whole paise')
     .positive('Amount must be greater than ₹0'),
   paid_on: z
@@ -44,25 +44,15 @@ export const recordPaymentFormSchema = z.object({
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid payment date'),
   mode: z.enum(['cash', 'upi', 'bank_transfer', 'cheque', 'other']),
-  reference: z
-    .string()
-    .trim()
-    .max(120, 'Reference must be 120 characters or fewer')
-    .optional()
-    .default(''),
-  notes: z
-    .string()
-    .trim()
-    .max(2000, 'Notes must be 2000 characters or fewer')
-    .optional()
-    .default(''),
+  reference: z.string().trim().max(120, 'Reference must be 120 characters or fewer'),
+  notes: z.string().trim().max(2000, 'Notes must be 2000 characters or fewer'),
 });
 
 export type RecordPaymentFormValues = z.infer<typeof recordPaymentFormSchema>;
 
 export const editPaymentFormSchema = z.object({
   amount_paise: z
-    .number({ invalid_type_error: 'Enter payment amount' })
+    .number({ error: 'Enter payment amount' })
     .int('Amount must be in whole paise')
     .positive('Amount must be greater than ₹0'),
   paid_on: z
@@ -70,18 +60,8 @@ export const editPaymentFormSchema = z.object({
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid payment date'),
   mode: z.enum(['cash', 'upi', 'bank_transfer', 'cheque', 'other']),
-  reference: z
-    .string()
-    .trim()
-    .max(120, 'Reference must be 120 characters or fewer')
-    .optional()
-    .default(''),
-  notes: z
-    .string()
-    .trim()
-    .max(2000, 'Notes must be 2000 characters or fewer')
-    .optional()
-    .default(''),
+  reference: z.string().trim().max(120, 'Reference must be 120 characters or fewer'),
+  notes: z.string().trim().max(2000, 'Notes must be 2000 characters or fewer'),
 });
 
 export type EditPaymentFormValues = z.infer<typeof editPaymentFormSchema>;

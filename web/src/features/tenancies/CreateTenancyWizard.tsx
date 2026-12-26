@@ -297,7 +297,7 @@ export function CreateTenancyWizard() {
         description: `${selectedTenant.full_name} · ${selectedUnit.name}`,
         tone: 'success',
       });
-      navigate(`/tenancies/${created.id}`, { replace: true });
+      void navigate(`/tenancies/${created.id}`, { replace: true });
     } catch (err) {
       setSubmitError(mapTenancyApiError(err).message);
     }

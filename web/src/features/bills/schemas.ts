@@ -157,7 +157,7 @@ export const billFormSchema = z
   .object({
     scope: z.enum(BILL_SCOPES),
     property_id: z.string().trim().min(1, 'Select a property'),
-    unit_id: z.string().trim().optional().default(''),
+    unit_id: z.string().trim(),
     type: z.enum(BILL_UTILITY_TYPES),
     period_start: z
       .string()
@@ -168,41 +168,27 @@ export const billFormSchema = z
       .trim()
       .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid end date'),
     amount_paise: z
-      .number({ invalid_type_error: 'Enter bill amount' })
+      .number({ error: 'Enter bill amount' })
       .int('Amount must be in whole paise')
       .positive('Amount must be greater than ₹0'),
     units_consumed: z
       .string()
       .trim()
-      .optional()
-      .default('')
       .refine((v) => v === '' || (!Number.isNaN(Number(v)) && Number(v) >= 0), {
         message: 'Enter a valid non-negative number',
       }),
-    bill_number: z
-      .string()
-      .trim()
-      .max(100, 'Bill number must be 100 characters or fewer')
-      .optional()
-      .default(''),
+    bill_number: z.string().trim().max(100, 'Bill number must be 100 characters or fewer'),
     bill_due_date: z
       .string()
       .trim()
-      .optional()
-      .default('')
       .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), {
         message: 'Choose a valid due date',
       }),
-    bill_document_id: z.string().nullable().optional().default(null),
-    charge_tenant: z.boolean().default(true),
-    split_mode: z.enum(SPLIT_MODES).default('equal'),
-    manual_shares: z.array(billManualShareSchema).default([]),
-    notes: z
-      .string()
-      .trim()
-      .max(2000, 'Notes must be 2000 characters or fewer')
-      .optional()
-      .default(''),
+    bill_document_id: z.string().nullable(),
+    charge_tenant: z.boolean(),
+    split_mode: z.enum(SPLIT_MODES),
+    manual_shares: z.array(billManualShareSchema),
+    notes: z.string().trim().max(2000, 'Notes must be 2000 characters or fewer'),
   })
   .superRefine((data, ctx) => {
     if (data.scope === 'unit' && !data.unit_id) {
@@ -234,12 +220,7 @@ export const billFormSchema = z
 export type BillFormValues = z.infer<typeof billFormSchema>;
 
 export const billCancelSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .max(500, 'Reason must be 500 characters or fewer')
-    .optional()
-    .default(''),
+  reason: z.string().trim().max(500, 'Reason must be 500 characters or fewer'),
 });
 
 export type BillCancelValues = z.infer<typeof billCancelSchema>;

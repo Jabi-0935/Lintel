@@ -63,16 +63,11 @@ export const rentRevisionFormSchema = z.object({
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid effective date'),
   amount_paise: z
-    .number({ invalid_type_error: 'Enter new monthly rent' })
+    .number({ error: 'Enter new monthly rent' })
     .int('Rent must be in whole paise')
     .positive('Monthly rent must be greater than ₹0'),
-  reason: z
-    .string()
-    .trim()
-    .max(240, 'Reason must be 240 characters or fewer')
-    .optional()
-    .default(''),
-  force: z.boolean().default(false),
+  reason: z.string().trim().max(240, 'Reason must be 240 characters or fewer'),
+  force: z.boolean(),
 });
 
 export type RentRevisionFormValues = z.infer<typeof rentRevisionFormSchema>;

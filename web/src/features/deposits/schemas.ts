@@ -55,18 +55,13 @@ export function getDepositStatus(tenancy: TenancyWithSettlement): DepositStatusK
 export const depositFormSchema = z
   .object({
     amount_paise: z
-      .number({ invalid_type_error: 'Enter deposit amount' })
+      .number({ error: 'Enter deposit amount' })
       .int('Amount must be in whole paise')
       .nonnegative('Deposit amount cannot be negative'),
     mark_received: z.boolean(),
-    received_on: z.string().trim().optional().default(''),
+    received_on: z.string().trim(),
     mode: z.enum(['cash', 'upi', 'bank_transfer', 'cheque', 'other']).nullable().optional(),
-    notes: z
-      .string()
-      .trim()
-      .max(2000, 'Notes must be 2000 characters or fewer')
-      .optional()
-      .default(''),
+    notes: z.string().trim().max(2000, 'Notes must be 2000 characters or fewer'),
   })
   .superRefine((val, ctx) => {
     if (val.mark_received) {

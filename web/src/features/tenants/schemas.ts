@@ -87,64 +87,22 @@ export const tenantFormSchema = z
       .trim()
       .min(7, 'Enter a valid phone number')
       .max(32, 'Phone number must be 32 characters or fewer'),
-    alt_phone: z
-      .string()
-      .trim()
-      .max(32, 'Alternate phone must be 32 characters or fewer')
-      .optional()
-      .default(''),
+    alt_phone: z.string().trim().max(32, 'Alternate phone must be 32 characters or fewer'),
     email: z
       .string()
       .trim()
       .refine(
         (v) => v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
         'Enter a valid email address'
-      )
-      .optional()
-      .default(''),
-    occupation: z
-      .string()
-      .trim()
-      .max(120, 'Occupation must be 120 characters or fewer')
-      .optional()
-      .default(''),
-    permanent_address: z
-      .string()
-      .trim()
-      .max(500, 'Address must be 500 characters or fewer')
-      .optional()
-      .default(''),
-    id_proof_type: z.enum(['', ...ID_PROOF_TYPES]).default(''),
-    id_number: z
-      .string()
-      .trim()
-      .max(64, 'ID number must be 64 characters or fewer')
-      .optional()
-      .default(''),
-    emergency_name: z
-      .string()
-      .trim()
-      .max(120, 'Contact name must be 120 characters or fewer')
-      .optional()
-      .default(''),
-    emergency_phone: z
-      .string()
-      .trim()
-      .max(32, 'Contact phone must be 32 characters or fewer')
-      .optional()
-      .default(''),
-    emergency_relation: z
-      .string()
-      .trim()
-      .max(64, 'Relation must be 64 characters or fewer')
-      .optional()
-      .default(''),
-    notes: z
-      .string()
-      .trim()
-      .max(2000, 'Notes must be 2000 characters or fewer')
-      .optional()
-      .default(''),
+      ),
+    occupation: z.string().trim().max(120, 'Occupation must be 120 characters or fewer'),
+    permanent_address: z.string().trim().max(500, 'Address must be 500 characters or fewer'),
+    id_proof_type: z.enum(['', ...ID_PROOF_TYPES]),
+    id_number: z.string().trim().max(64, 'ID number must be 64 characters or fewer'),
+    emergency_name: z.string().trim().max(120, 'Contact name must be 120 characters or fewer'),
+    emergency_phone: z.string().trim().max(32, 'Contact phone must be 32 characters or fewer'),
+    emergency_relation: z.string().trim().max(64, 'Relation must be 64 characters or fewer'),
+    notes: z.string().trim().max(2000, 'Notes must be 2000 characters or fewer'),
   })
   .superRefine((values, ctx) => {
     const hasAnyEmergency =

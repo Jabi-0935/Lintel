@@ -39,7 +39,7 @@ export function LoginPage() {
     setFormError(null);
     try {
       await login({ email: values.email, password: values.password });
-      navigate(fromPath, { replace: true });
+      void navigate(fromPath, { replace: true });
     } catch (err) {
       if (isApiError(err)) {
         if (err.code === 'rate_limited') {

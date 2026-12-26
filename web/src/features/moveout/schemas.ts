@@ -71,7 +71,7 @@ export const deductionInputSchema = z.object({
     .min(1, 'Enter a reason for this deduction')
     .max(200, 'Reason must be 200 characters or fewer'),
   amount_paise: z
-    .number({ invalid_type_error: 'Enter deduction amount' })
+    .number({ error: 'Enter deduction amount' })
     .int('Amount must be in whole paise')
     .nonnegative('Deduction cannot be negative'),
 });

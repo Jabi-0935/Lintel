@@ -73,25 +73,10 @@ export type PropertyUpdatePayload = Partial<PropertyCreatePayload>;
 
 export const utilityConnectionRowSchema = z.object({
   type: z.enum(UTILITY_TYPES),
-  provider: z
-    .string()
-    .trim()
-    .max(80, 'Provider must be 80 characters or fewer')
-    .optional()
-    .default(''),
-  consumer_number: z
-    .string()
-    .trim()
-    .max(60, 'Consumer number must be 60 characters or fewer')
-    .optional()
-    .default(''),
-  meter_number: z
-    .string()
-    .trim()
-    .max(60, 'Meter number must be 60 characters or fewer')
-    .optional()
-    .default(''),
-  notes: z.string().trim().max(200, 'Notes must be 200 characters or fewer').optional().default(''),
+  provider: z.string().trim().max(80, 'Provider must be 80 characters or fewer'),
+  consumer_number: z.string().trim().max(60, 'Consumer number must be 60 characters or fewer'),
+  meter_number: z.string().trim().max(60, 'Meter number must be 60 characters or fewer'),
+  notes: z.string().trim().max(200, 'Notes must be 200 characters or fewer'),
 });
 
 export type UtilityConnectionFormRow = z.infer<typeof utilityConnectionRowSchema>;
@@ -114,7 +99,7 @@ export const propertyFormSchema = z.object({
     .string()
     .trim()
     .regex(/^[1-9][0-9]{5}$/, 'Enter a valid 6-digit pincode'),
-  notes: z.string().trim().max(500, 'Notes must be 500 characters or fewer').optional().default(''),
+  notes: z.string().trim().max(500, 'Notes must be 500 characters or fewer'),
   utility_connections: z
     .array(utilityConnectionRowSchema)
     .max(3)

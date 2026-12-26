@@ -517,7 +517,7 @@ export function PropertyDetailPage() {
           try {
             await deletePropertyMutation.mutateAsync(property.id);
             toast({ title: 'Property deleted', description: property.name, tone: 'success' });
-            navigate('/properties', { replace: true });
+            void navigate('/properties', { replace: true });
           } catch (err) {
             const mapped = mapPropertyApiError(err);
             const wrapped = new Error(mapped.message) as Error & { code?: string };

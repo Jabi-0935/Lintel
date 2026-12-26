@@ -263,7 +263,7 @@ export function MoveOutWizardPage() {
         description: `${tenancy.unit_name ?? tenancy.unit_summary?.name ?? 'Flat'} is now vacant.`,
         tone: 'success',
       });
-      navigate(`/tenancies/${id}/settlement`, { replace: true });
+      void navigate(`/tenancies/${id}/settlement`, { replace: true });
     } catch (err) {
       setSubmitError(mapMoveoutApiError(err).message);
     }

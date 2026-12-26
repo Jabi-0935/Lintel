@@ -71,28 +71,21 @@ export const unitFormSchema = z.object({
     .trim()
     .min(1, 'Enter a flat name or number (e.g. 2A)')
     .max(50, 'Flat name must be 50 characters or fewer'),
-  floor: z.string().trim().max(30, 'Floor must be 30 characters or fewer').optional().default(''),
-  bhk: z
-    .string()
-    .trim()
-    .max(30, 'Configuration must be 30 characters or fewer')
-    .optional()
-    .default(''),
+  floor: z.string().trim().max(30, 'Floor must be 30 characters or fewer'),
+  bhk: z.string().trim().max(30, 'Configuration must be 30 characters or fewer'),
   area_sqft: z
     .string()
     .trim()
     .refine(
       (val) => val === '' || (/^\d+$/.test(val) && Number.parseInt(val, 10) > 0),
       'Enter a positive whole number in sq.ft'
-    )
-    .optional()
-    .default(''),
+    ),
   listed_rent_paise: z
-    .number({ invalid_type_error: 'Enter monthly listed rent' })
+    .number({ error: 'Enter monthly listed rent' })
     .int('Rent must be in whole paise')
     .positive('Listed rent must be greater than ₹0'),
-  under_maintenance: z.boolean().default(false),
-  notes: z.string().trim().max(500, 'Notes must be 500 characters or fewer').optional().default(''),
+  under_maintenance: z.boolean(),
+  notes: z.string().trim().max(500, 'Notes must be 500 characters or fewer'),
   utility_connections: z
     .array(utilityConnectionRowSchema)
     .max(UTILITY_TYPES.length)
@@ -128,27 +121,20 @@ export const bulkUnitsFormSchema = z.object({
     .min(1, 'Enter at least one flat name (e.g. 3A, 3B, 3C)')
     .refine((raw) => parseBulkUnitNames(raw).length > 0, 'Enter at least one valid flat name')
     .refine((raw) => parseBulkUnitNames(raw).length <= 50, 'Add up to 50 flats at once'),
-  floor: z.string().trim().max(30, 'Floor must be 30 characters or fewer').optional().default(''),
-  bhk: z
-    .string()
-    .trim()
-    .max(30, 'Configuration must be 30 characters or fewer')
-    .optional()
-    .default(''),
+  floor: z.string().trim().max(30, 'Floor must be 30 characters or fewer'),
+  bhk: z.string().trim().max(30, 'Configuration must be 30 characters or fewer'),
   area_sqft: z
     .string()
     .trim()
     .refine(
       (val) => val === '' || (/^\d+$/.test(val) && Number.parseInt(val, 10) > 0),
       'Enter a positive whole number in sq.ft'
-    )
-    .optional()
-    .default(''),
+    ),
   listed_rent_paise: z
-    .number({ invalid_type_error: 'Enter monthly listed rent' })
+    .number({ error: 'Enter monthly listed rent' })
     .int('Rent must be in whole paise')
     .positive('Listed rent must be greater than ₹0'),
-  under_maintenance: z.boolean().default(false),
+  under_maintenance: z.boolean(),
 });
 
 export type BulkUnitsFormValues = z.infer<typeof bulkUnitsFormSchema>;
