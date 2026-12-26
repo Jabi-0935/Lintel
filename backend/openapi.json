@@ -1731,6 +1731,118 @@
         "title": "DailyJobRunResponse",
         "type": "object"
       },
+      "DashboardOccupancyRead": {
+        "additionalProperties": false,
+        "properties": {
+          "maintenance": {
+            "minimum": 0.0,
+            "title": "Maintenance",
+            "type": "integer"
+          },
+          "occupied": {
+            "minimum": 0.0,
+            "title": "Occupied",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          },
+          "vacant": {
+            "minimum": 0.0,
+            "title": "Vacant",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "occupied",
+          "vacant",
+          "maintenance"
+        ],
+        "title": "DashboardOccupancyRead",
+        "type": "object"
+      },
+      "DashboardSummaryRead": {
+        "additionalProperties": false,
+        "properties": {
+          "collected_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Collected Paise",
+            "type": "integer"
+          },
+          "credit_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Credit Paise",
+            "type": "integer"
+          },
+          "deposits_held_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Deposits Held Paise",
+            "type": "integer"
+          },
+          "expected_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Expected Paise",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "occupancy": {
+            "$ref": "#/components/schemas/DashboardOccupancyRead"
+          },
+          "overdue_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Overdue Paise",
+            "type": "integer"
+          },
+          "owner_absorbed_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Owner Absorbed Paise",
+            "type": "integer"
+          },
+          "pending_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Pending Paise",
+            "type": "integer"
+          },
+          "property_id": {
+            "anyOf": [
+              {
+                "description": "24-character Mongo ObjectId hex string",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Id"
+          }
+        },
+        "required": [
+          "month",
+          "expected_paise",
+          "collected_paise",
+          "pending_paise",
+          "overdue_paise",
+          "credit_paise",
+          "occupancy",
+          "deposits_held_paise",
+          "owner_absorbed_paise"
+        ],
+        "title": "DashboardSummaryRead",
+        "type": "object"
+      },
       "DepositRead": {
         "additionalProperties": false,
         "properties": {
@@ -2430,6 +2542,143 @@
           }
         },
         "title": "OkResponse",
+        "type": "object"
+      },
+      "OverduePage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OverdueTenancyItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "OverduePage",
+        "type": "object"
+      },
+      "OverdueSort": {
+        "enum": [
+          "overdue_desc",
+          "oldest_asc"
+        ],
+        "title": "OverdueSort",
+        "type": "string"
+      },
+      "OverdueTenancyItem": {
+        "additionalProperties": false,
+        "properties": {
+          "days_overdue": {
+            "minimum": 1.0,
+            "title": "Days Overdue",
+            "type": "integer"
+          },
+          "last_payment_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Payment Date"
+          },
+          "oldest_overdue_date": {
+            "format": "date",
+            "title": "Oldest Overdue Date",
+            "type": "string"
+          },
+          "outstanding_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Outstanding Paise",
+            "type": "integer"
+          },
+          "overdue_charges_count": {
+            "minimum": 1.0,
+            "title": "Overdue Charges Count",
+            "type": "integer"
+          },
+          "overdue_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Overdue Paise",
+            "type": "integer"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_name": {
+            "title": "Property Name",
+            "type": "string"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "tenancy_status": {
+            "$ref": "#/components/schemas/TenancyStatus"
+          },
+          "tenant_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_name": {
+            "title": "Tenant Name",
+            "type": "string"
+          },
+          "tenant_phone": {
+            "title": "Tenant Phone",
+            "type": "string"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenancy_id",
+          "tenancy_status",
+          "unit_id",
+          "unit_name",
+          "property_id",
+          "property_name",
+          "tenant_id",
+          "tenant_name",
+          "tenant_phone",
+          "overdue_paise",
+          "outstanding_paise",
+          "overdue_charges_count",
+          "oldest_overdue_date",
+          "days_overdue"
+        ],
+        "title": "OverdueTenancyItem",
         "type": "object"
       },
       "PaymentAllocationInput": {
@@ -3260,6 +3509,125 @@
           }
         },
         "title": "PropertyUpdate",
+        "type": "object"
+      },
+      "RecentPaymentItem": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Allocated Paise",
+            "type": "integer"
+          },
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PaymentMode"
+          },
+          "paid_on": {
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_name": {
+            "title": "Property Name",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_name": {
+            "title": "Tenant Name",
+            "type": "string"
+          },
+          "unallocated_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Unallocated Paise",
+            "type": "integer"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenancy_id",
+          "unit_id",
+          "unit_name",
+          "property_id",
+          "property_name",
+          "tenant_id",
+          "tenant_name",
+          "amount_paise",
+          "paid_on",
+          "mode",
+          "allocated_paise",
+          "unallocated_paise",
+          "created_at"
+        ],
+        "title": "RecentPaymentItem",
+        "type": "object"
+      },
+      "RecentPaymentsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecentPaymentItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RecentPaymentsResponse",
         "type": "object"
       },
       "RefreshRequest": {
@@ -5683,6 +6051,137 @@
         "title": "UnitUpdate",
         "type": "object"
       },
+      "UpcomingDueItem": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Allocated Paise",
+            "type": "integer"
+          },
+          "amount_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "charge_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Charge Id",
+            "type": "string"
+          },
+          "days_until_due": {
+            "minimum": 0.0,
+            "title": "Days Until Due",
+            "type": "integer"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "outstanding_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Outstanding Paise",
+            "type": "integer"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_name": {
+            "title": "Property Name",
+            "type": "string"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_name": {
+            "title": "Tenant Name",
+            "type": "string"
+          },
+          "tenant_phone": {
+            "title": "Tenant Phone",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ChargeType"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "charge_id",
+          "tenancy_id",
+          "unit_id",
+          "unit_name",
+          "property_id",
+          "property_name",
+          "tenant_id",
+          "tenant_name",
+          "tenant_phone",
+          "type",
+          "label",
+          "amount_paise",
+          "allocated_paise",
+          "outstanding_paise",
+          "due_date",
+          "days_until_due"
+        ],
+        "title": "UpcomingDueItem",
+        "type": "object"
+      },
+      "UpcomingDuesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UpcomingDueItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total_outstanding_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Total Outstanding Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "total_outstanding_paise",
+          "items"
+        ],
+        "title": "UpcomingDuesResponse",
+        "type": "object"
+      },
       "UploadUrlRequest": {
         "additionalProperties": false,
         "description": "Request a short-lived presigned PUT URL for private document upload.",
@@ -5944,6 +6443,118 @@
         "title": "UtilityType",
         "type": "string"
       },
+      "VacantUnitItem": {
+        "additionalProperties": false,
+        "properties": {
+          "area_sqft": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqft"
+          },
+          "bhk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bhk"
+          },
+          "days_vacant": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Vacant"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "listed_rent_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Listed Rent Paise",
+            "type": "integer"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_name": {
+            "title": "Property Name",
+            "type": "string"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          },
+          "vacant_since": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vacant Since"
+          }
+        },
+        "required": [
+          "unit_id",
+          "unit_name",
+          "property_id",
+          "property_name",
+          "listed_rent_paise"
+        ],
+        "title": "VacantUnitItem",
+        "type": "object"
+      },
+      "VacantUnitsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VacantUnitItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VacantUnitsResponse",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -6007,6 +6618,159 @@
         ],
         "title": "VersionResponse",
         "type": "object"
+      },
+      "WhoOwesItem": {
+        "additionalProperties": false,
+        "properties": {
+          "credit_paise": {
+            "default": 0,
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Credit Paise",
+            "type": "integer"
+          },
+          "days_overdue": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Days Overdue",
+            "type": "integer"
+          },
+          "last_payment_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Payment Date"
+          },
+          "oldest_overdue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Overdue Date"
+          },
+          "oldest_unpaid_due_date": {
+            "format": "date",
+            "title": "Oldest Unpaid Due Date",
+            "type": "string"
+          },
+          "outstanding_paise": {
+            "description": "Strictly positive monetary amount in integer paise",
+            "gt": 0,
+            "title": "Outstanding Paise",
+            "type": "integer"
+          },
+          "overdue_paise": {
+            "description": "Non-negative monetary amount in integer paise",
+            "ge": 0,
+            "title": "Overdue Paise",
+            "type": "integer"
+          },
+          "property_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_name": {
+            "title": "Property Name",
+            "type": "string"
+          },
+          "tenancy_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenancy Id",
+            "type": "string"
+          },
+          "tenancy_status": {
+            "$ref": "#/components/schemas/TenancyStatus"
+          },
+          "tenant_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_name": {
+            "title": "Tenant Name",
+            "type": "string"
+          },
+          "tenant_phone": {
+            "title": "Tenant Phone",
+            "type": "string"
+          },
+          "unit_id": {
+            "description": "24-character Mongo ObjectId hex string",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenancy_id",
+          "tenancy_status",
+          "unit_id",
+          "unit_name",
+          "property_id",
+          "property_name",
+          "tenant_id",
+          "tenant_name",
+          "tenant_phone",
+          "outstanding_paise",
+          "overdue_paise",
+          "oldest_unpaid_due_date"
+        ],
+        "title": "WhoOwesItem",
+        "type": "object"
+      },
+      "WhoOwesPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WhoOwesItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "WhoOwesPage",
+        "type": "object"
+      },
+      "WhoOwesSort": {
+        "enum": [
+          "outstanding_desc",
+          "outstanding_asc",
+          "overdue_desc",
+          "due_date_asc",
+          "tenant_asc"
+        ],
+        "title": "WhoOwesSort",
+        "type": "string"
       }
     },
     "securitySchemes": {
@@ -7554,6 +8318,566 @@
         "summary": "Cancel a charge and reallocate freed payments",
         "tags": [
           "billing"
+        ]
+      }
+    },
+    "/api/v1/dashboard/overdue": {
+      "get": {
+        "operationId": "dashboard_overdue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/OverdueSort",
+              "default": "overdue_desc"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverduePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Property not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List overdue tenancies with days overdue and contact labels",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/recent-payments": {
+      "get": {
+        "operationId": "dashboard_recent_payments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentPaymentsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Property not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List newest confirmed payments with unit/property/tenant labels",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/summary": {
+      "get": {
+        "operationId": "dashboard_summary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "description": "Month in YYYY-MM (default current Asia/Kolkata month)",
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Month in YYYY-MM (default current Asia/Kolkata month)",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummaryRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Property not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get owner dashboard summary metrics and occupancy breakdown",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/upcoming-dues": {
+      "get": {
+        "operationId": "dashboard_upcoming_dues",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpcomingDuesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Property not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List open charges due within the next N days (default 7)",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/vacant-units": {
+      "get": {
+        "operationId": "dashboard_vacant_units",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacantUnitsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Property not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List vacant non-archived units with listed rent and vacant-since date",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/who-owes": {
+      "get": {
+        "operationId": "dashboard_who_owes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "property_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/WhoOwesSort",
+              "default": "outstanding_desc"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhoOwesPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Property not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List tenancies with outstanding balance > 0",
+        "tags": [
+          "dashboard"
         ]
       }
     },

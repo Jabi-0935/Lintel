@@ -45,6 +45,7 @@ from app.modules.billing.service import (
 from app.modules.bills.models import Bill
 from app.modules.bills.router import router as bills_router
 from app.modules.bills.service import bill_owned_exists
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.deposits.router import router as deposits_router
 from app.modules.deposits.service import settlement_required_for_end
 from app.modules.documents.models import DocumentRecord
@@ -109,6 +110,7 @@ API_V1_ROUTERS: list[APIRouter] = [
     billing_router,
     bills_router,
     deposits_router,
+    dashboard_router,
 ]
 
 
