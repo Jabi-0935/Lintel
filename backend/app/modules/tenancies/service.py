@@ -5,15 +5,15 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable, Sequence
-from datetime import date, timedelta
-from typing import Any
+from datetime import date, datetime, timedelta
+from typing import Any, Protocol
 
 from beanie import PydanticObjectId
 from motor.motor_asyncio import AsyncIOMotorClientSession
 from pymongo.errors import DuplicateKeyError
 
 from app.core import clock
-from app.core.db import transaction
+from app.core.db import get_current_session, transaction
 from app.core.errors import DomainError, ErrorCode
 from app.core.pagination import DEFAULT_PAGE_LIMIT, PageResult, paginate
 from app.domain.periods import first_period, next_period, period_for
@@ -363,6 +363,8 @@ def to_tenancy_read(
 async def _build_summaries(
     owner_id: PydanticObjectId,
     tenancies: Sequence[Tenancy],
+    *,
+    session: AsyncIOMotorClientSession | None = None,
 ) -> tuple[
     dict[PydanticObjectId, TenancyUnitSummary],
     dict[PydanticObjectId, TenancyTenantSummary],
@@ -370,33 +372,43 @@ async def _build_summaries(
     if not tenancies:
         return {}, {}
 
+    active_session = session or get_current_session()
     unit_ids = list(dict.fromkeys(t.unit_id for t in tenancies))
     tenant_ids = list(dict.fromkeys(t.tenant_id for t in tenancies))
 
     async def _safe_get_unit(uid: PydanticObjectId) -> Any:
         try:
             return await units_service.get_unit_or_404(
-                owner_id, uid, include_archived=True
+                owner_id, uid, include_archived=True, session=active_session
             )
         except DomainError:
             return None
-
-    tenants_task = tenants_service.get_tenants_by_ids(owner_id, tenant_ids)
-    units_list_task = asyncio.gather(*(_safe_get_unit(uid) for uid in unit_ids))
-    tenants_map, unit_docs = await asyncio.gather(tenants_task, units_list_task)
-
-    valid_units = [u for u in unit_docs if u is not None and u.id is not None]
-    prop_ids = list(dict.fromkeys(u.property_id for u in valid_units))
 
     async def _safe_get_prop(pid: PydanticObjectId) -> Any:
         try:
             return await properties_service.get_property_or_404(
-                owner_id, pid, include_archived=True
+                owner_id, pid, include_archived=True, session=active_session
             )
         except DomainError:
             return None
 
-    prop_docs = await asyncio.gather(*(_safe_get_prop(pid) for pid in prop_ids))
+    if active_session is not None:
+        # Motor ClientSession must never be shared across concurrent tasks.
+        tenants_map = await tenants_service.get_tenants_by_ids(
+            owner_id, tenant_ids, session=active_session
+        )
+        unit_docs = [await _safe_get_unit(uid) for uid in unit_ids]
+        valid_units = [u for u in unit_docs if u is not None and u.id is not None]
+        prop_ids = list(dict.fromkeys(u.property_id for u in valid_units))
+        prop_docs = [await _safe_get_prop(pid) for pid in prop_ids]
+    else:
+        tenants_task = tenants_service.get_tenants_by_ids(owner_id, tenant_ids)
+        units_list_task = asyncio.gather(*(_safe_get_unit(uid) for uid in unit_ids))
+        tenants_map, unit_docs = await asyncio.gather(tenants_task, units_list_task)
+        valid_units = [u for u in unit_docs if u is not None and u.id is not None]
+        prop_ids = list(dict.fromkeys(u.property_id for u in valid_units))
+        prop_docs = await asyncio.gather(*(_safe_get_prop(pid) for pid in prop_ids))
+
     prop_map = {p.id: p for p in prop_docs if p is not None and p.id is not None}
 
     unit_summaries: dict[PydanticObjectId, TenancyUnitSummary] = {}
@@ -424,8 +436,12 @@ async def _build_summaries(
 async def _enrich_tenancies(
     owner_id: PydanticObjectId,
     tenancies: Sequence[Tenancy],
+    *,
+    session: AsyncIOMotorClientSession | None = None,
 ) -> list[TenancyRead]:
-    unit_summaries, tenant_summaries = await _build_summaries(owner_id, tenancies)
+    unit_summaries, tenant_summaries = await _build_summaries(
+        owner_id, tenancies, session=session
+    )
     return [
         to_tenancy_read(
             t,
@@ -434,6 +450,29 @@ async def _enrich_tenancies(
         )
         for t in tenancies
     ]
+
+
+class TenancyRecordLike(Protocol):
+    """Structural protocol for Tenancy records consumed by sibling modules."""
+
+    id: PydanticObjectId | None
+    owner_id: PydanticObjectId
+    unit_id: PydanticObjectId
+    tenant_id: PydanticObjectId
+    status: TenancyStatus
+    start_date: date
+    end_date: date | None
+    agreement_end_date: date | None
+    billing_day: int
+    grace_days: int
+    first_period_mode: Any
+    rent_revisions: list[RentRevision]
+    deposit: EmbeddedDeposit | None
+    settlement: EmbeddedSettlement | None
+    notes: str | None
+    is_edited: bool
+    last_edited_at: datetime | None
+    archived_at: datetime | None
 
 
 # ---------------------------------------------------------------------------
@@ -1069,9 +1108,12 @@ async def get_tenancy_detail(
     *,
     owner_id: PydanticObjectId,
     tenancy_id: str | PydanticObjectId,
+    session: AsyncIOMotorClientSession | None = None,
 ) -> TenancyRead:
-    tenancy = await get_tenancy_or_404(owner_id, tenancy_id, include_archived=True)
-    enriched = await _enrich_tenancies(owner_id, [tenancy])
+    tenancy = await get_tenancy_or_404(
+        owner_id, tenancy_id, include_archived=True, session=session
+    )
+    enriched = await _enrich_tenancies(owner_id, [tenancy], session=session)
     return enriched[0]
 
 

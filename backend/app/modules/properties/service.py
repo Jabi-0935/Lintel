@@ -366,11 +366,20 @@ async def archive_property(
             locked = await get_property_or_404(
                 owner_id, prop.id, include_archived=True, session=session
             )
+            assert locked.id is not None
             if locked.archived_at is None:
+                if await units_service.has_active_tenancy_for_property(
+                    owner_id, locked.id, session=session
+                ):
+                    raise DomainError(
+                        409,
+                        ErrorCode.UNIT_HAS_ACTIVE_TENANCY,
+                        "Cannot archive property while any unit has an active tenancy.",
+                        details={"property_id": str(locked.id)},
+                    )
                 before = _property_snapshot(locked)
                 locked.archived_at = now_utc()
                 await locked.replace(session=session)
-                assert locked.id is not None
                 await audit_service.record(
                     owner_id=owner_id,
                     actor_id=actor_id,

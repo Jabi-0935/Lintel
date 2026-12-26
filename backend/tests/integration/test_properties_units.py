@@ -610,6 +610,71 @@ async def test_units_crud_bulk_filters_occupancy_hooks_and_guards(
 
 
 @pytest.mark.asyncio
+async def test_archive_rechecks_active_tenancy_inside_transaction(
+    app_client: AsyncClient,
+) -> None:
+    headers = await _auth_headers(app_client, "toctou@example.com", "TOCTOU Owner")
+    prop_res = await app_client.post(
+        "/api/v1/properties",
+        json=_sample_property_payload("TOCTOU Building"),
+        headers=headers,
+    )
+    assert prop_res.status_code == 201
+    prop_id = prop_res.json()["id"]
+
+    unit_res = await app_client.post(
+        f"/api/v1/properties/{prop_id}/units",
+        json={"name": "T1", "listed_rent_paise": 1500000},
+        headers=headers,
+    )
+    assert unit_res.status_code == 201
+    unit_id = unit_res.json()["id"]
+
+    # Simulate a race: first pre-check returns False, in-transaction re-check returns True
+    unit_calls = 0
+
+    async def _racy_checker(
+        _owner_id: PydanticObjectId,
+        _unit_ids: Sequence[PydanticObjectId],
+    ) -> bool:
+        nonlocal unit_calls
+        unit_calls += 1
+        return unit_calls >= 2
+
+    units_service.register_active_tenancy_checker(_racy_checker)
+    res_unit = await app_client.post(
+        f"/api/v1/units/{unit_id}/archive", headers=headers
+    )
+    assert res_unit.status_code == 409
+    assert res_unit.json()["error"]["code"] == "unit_has_active_tenancy"
+    assert unit_calls == 2
+
+    unit_detail = await app_client.get(f"/api/v1/units/{unit_id}", headers=headers)
+    assert unit_detail.json()["archived_at"] is None
+
+    prop_calls = 0
+
+    async def _racy_prop_checker(
+        _owner_id: PydanticObjectId,
+        _unit_ids: Sequence[PydanticObjectId],
+    ) -> bool:
+        nonlocal prop_calls
+        prop_calls += 1
+        return prop_calls >= 2
+
+    units_service.register_active_tenancy_checker(_racy_prop_checker)
+    res_prop = await app_client.post(
+        f"/api/v1/properties/{prop_id}/archive", headers=headers
+    )
+    assert res_prop.status_code == 409
+    assert res_prop.json()["error"]["code"] == "unit_has_active_tenancy"
+    assert prop_calls == 2
+
+    prop_detail = await app_client.get(f"/api/v1/properties/{prop_id}", headers=headers)
+    assert prop_detail.json()["archived_at"] is None
+
+
+@pytest.mark.asyncio
 async def test_cross_owner_isolation_returns_404(app_client: AsyncClient) -> None:
     headers_a = await _auth_headers(app_client, "ownera@example.com", "Owner A")
     headers_b = await _auth_headers(app_client, "ownerb@example.com", "Owner B")

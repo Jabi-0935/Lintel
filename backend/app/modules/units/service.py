@@ -296,12 +296,15 @@ async def has_any_units_for_property(
 async def has_active_tenancy_for_property(
     owner_id: PydanticObjectId,
     property_id: PydanticObjectId,
+    *,
+    session: AsyncIOMotorClientSession | None = None,
 ) -> bool:
     """Return True if any non-archived unit in the property has an active tenancy."""
     units = await Unit.find_owned(
         owner_id,
         Unit.property_id == property_id,
         include_archived=False,
+        session=session,
     ).to_list()
     unit_ids = [u.id for u in units if u.id is not None]
     if not unit_ids:
@@ -725,11 +728,18 @@ async def archive_unit(
             locked = await get_unit_or_404(
                 owner_id, unit.id, include_archived=True, session=session
             )
+            assert locked.id is not None
             if locked.archived_at is None:
+                if await _active_tenancy_checker(owner_id, [locked.id]):
+                    raise DomainError(
+                        409,
+                        ErrorCode.UNIT_HAS_ACTIVE_TENANCY,
+                        "Cannot archive unit with an active tenancy.",
+                        details={"unit_id": str(locked.id)},
+                    )
                 before = _unit_snapshot(locked)
                 locked.archived_at = now_utc()
                 await locked.replace(session=session)
-                assert locked.id is not None
                 await audit_service.record(
                     owner_id=owner_id,
                     actor_id=actor_id,

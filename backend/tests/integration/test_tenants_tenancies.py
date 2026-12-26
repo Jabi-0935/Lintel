@@ -9,6 +9,7 @@ from datetime import date
 from typing import Any
 
 import pytest
+from app.core.db import transaction
 from app.core.storage import (
     InMemoryStorageBackend,
     reset_storage_backend,
@@ -1038,3 +1039,98 @@ async def test_deposit_end_guard_m6_helpers_documents_ref_and_cross_owner_404(
     assert (
         await async_client.get(f"/api/v1/tenancies/{tid}", headers=auth_headers)
     ).json()["status"] == "ended"
+
+
+@pytest.mark.asyncio
+async def test_status_job_catchup_back_to_back_and_detail_inside_transaction(
+    async_client: AsyncClient,
+    auth_headers: dict[str, str],
+    owner: Any,
+    freeze_date: Callable[[date | str], AbstractContextManager[None]],
+) -> None:
+    """Regression: active->ended must run before upcoming->active on catch-up,
+    and get_tenancy_detail inside an active transaction must not share a session
+    across concurrent asyncio.gather tasks.
+    """
+    freeze_date(date(2026, 3, 1))
+
+    prop = await create_property(
+        owner.id, name="Turnover Heights", client=async_client, headers=auth_headers
+    )
+    unit = await create_unit(
+        owner.id, prop["id"], name="C1", client=async_client, headers=auth_headers
+    )
+    t_out = await create_tenant(
+        owner.id, full_name="Outgoing Tenant", client=async_client, headers=auth_headers
+    )
+    t_in = await create_tenant(
+        owner.id, full_name="Incoming Tenant", client=async_client, headers=auth_headers
+    )
+
+    out_res = await async_client.post(
+        "/api/v1/tenancies",
+        json={
+            "unit_id": unit["id"],
+            "tenant_id": t_out["id"],
+            "start_date": "2026-02-01",
+            "agreed_rent_paise": 1_800_000,
+            "billing_day": 1,
+            "first_period_mode": "full",
+        },
+        headers=auth_headers,
+    )
+    assert out_res.status_code == 201
+    out_id = out_res.json()["id"]
+
+    # Schedule move-out on 2026-03-15 and an upcoming tenancy starting 2026-03-16
+    assert (
+        await async_client.post(
+            f"/api/v1/tenancies/{out_id}/end",
+            json={"end_date": "2026-03-15", "last_period_mode": "prorated"},
+            headers=auth_headers,
+        )
+    ).status_code == 200
+
+    in_res = await async_client.post(
+        "/api/v1/tenancies",
+        json={
+            "unit_id": unit["id"],
+            "tenant_id": t_in["id"],
+            "start_date": "2026-03-16",
+            "agreed_rent_paise": 2_000_000,
+            "billing_day": 16,
+            "first_period_mode": "full",
+        },
+        headers=auth_headers,
+    )
+    assert in_res.status_code == 201
+    in_id = in_res.json()["id"]
+    assert in_res.json()["status"] == "upcoming"
+
+    # Single catch-up run on 2026-03-20 when BOTH end_date and start_date are <= today
+    with freeze_date(date(2026, 3, 20)):
+        summary = await status_job.run_status_transitions()
+        assert summary.ended_count == 1
+        assert summary.ended_ids == [out_id]
+        assert summary.activated_count == 1
+        assert summary.activated_ids == [in_id]
+
+        u_read = await async_client.get(
+            f"/api/v1/units/{unit['id']}", headers=auth_headers
+        )
+        assert u_read.status_code == 200
+        assert u_read.json()["occupancy"] == "occupied"
+        assert u_read.json()["current_tenancy"]["tenancy_id"] == in_id
+        assert u_read.json()["current_tenancy"]["tenant_name"] == "Incoming Tenant"
+
+    # Calling get_tenancy_detail inside an active transaction must work cleanly
+    async with transaction():
+        detail = await tenancies_service.get_tenancy_detail(
+            owner_id=owner.id,
+            tenancy_id=in_id,
+        )
+        assert detail.id == in_id
+        assert detail.unit_summary is not None
+        assert detail.unit_summary.property_name == "Turnover Heights"
+        assert detail.tenant_summary is not None
+        assert detail.tenant_summary.full_name == "Incoming Tenant"
