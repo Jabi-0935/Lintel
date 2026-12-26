@@ -36,8 +36,24 @@ const PropertyDetailPage = lazy(() =>
 const UnitsListPage = lazy(() =>
   import('@/features/units/UnitsListPage').then((m) => ({ default: m.UnitsListPage }))
 );
-const UnitDetailPage = lazy(() =>
-  import('@/features/units/UnitDetailPage').then((m) => ({ default: m.UnitDetailPage }))
+const UnitDetailWithTenanciesPage = lazy(() =>
+  import('@/features/tenancies/UnitDetailWithTenanciesPage').then((m) => ({
+    default: m.UnitDetailWithTenanciesPage,
+  }))
+);
+const TenantsListPage = lazy(() =>
+  import('@/features/tenants/TenantsListPage').then((m) => ({ default: m.TenantsListPage }))
+);
+const TenantDetailPage = lazy(() =>
+  import('@/features/tenants/TenantDetailPage').then((m) => ({ default: m.TenantDetailPage }))
+);
+const CreateTenancyWizard = lazy(() =>
+  import('@/features/tenancies/CreateTenancyWizard').then((m) => ({
+    default: m.CreateTenancyWizard,
+  }))
+);
+const TenancyDetailPage = lazy(() =>
+  import('@/features/tenancies/TenancyDetailPage').then((m) => ({ default: m.TenancyDetailPage }))
 );
 
 function LazyScreen({ children }: { children: React.ReactNode }) {
@@ -143,18 +159,40 @@ const router = createBrowserRouter([
             path: '/units/:id',
             element: (
               <LazyScreen>
-                <UnitDetailPage />
+                <UnitDetailWithTenanciesPage />
               </LazyScreen>
             ),
           },
           {
             path: '/tenants',
             element: (
-              <RoutePlaceholder
-                title="Tenants"
-                subtitle="Phase 3"
-                description="Offline tenant records and KYC documents will appear here."
-              />
+              <LazyScreen>
+                <TenantsListPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/tenants/:id',
+            element: (
+              <LazyScreen>
+                <TenantDetailPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/tenancies/new',
+            element: (
+              <LazyScreen>
+                <CreateTenancyWizard />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/tenancies/:id',
+            element: (
+              <LazyScreen>
+                <TenancyDetailPage />
+              </LazyScreen>
             ),
           },
           {

@@ -1,0 +1,184 @@
+import { useEffect, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import { ResponsiveSheet } from '@/components/ResponsiveSheet';
+import { useToast } from '@/components/Toast';
+import { Button } from '@/components/ui/Button';
+import { DatePicker } from '@/components/ui/DatePicker';
+import { cn } from '@/lib/utils';
+import { mapTenancyApiError, useEndTenancyMutation } from './api';
+import {
+  endTenancyFormSchema,
+  getTodayIstIso,
+  type EndTenancyFormValues,
+  type LastPeriodMode,
+  type TenancyOut,
+} from './schemas';
+
+export interface EndTenancySheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  tenancy: TenancyOut;
+}
+
+const LAST_PERIOD_OPTIONS: {
+  value: LastPeriodMode;
+  title: string;
+  description: string;
+}[] = [
+  {
+    value: 'prorated',
+    title: 'Prorated up to move-out date',
+    description: 'Adjust the final billing period rent proportionally for days occupied.',
+  },
+  {
+    value: 'full',
+    title: 'Full period rent',
+    description: 'Keep the full monthly rent charge for the final billing period.',
+  },
+  {
+    value: 'none',
+    title: 'Waive / None (cancel)',
+    description: 'Waive or cancel rent for the final billing period.',
+  },
+];
+
+export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheetProps) {
+  const { toast } = useToast();
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const endMutation = useEndTenancyMutation(tenancy.id);
+
+  const form = useForm<EndTenancyFormValues>({
+    resolver: zodResolver(endTenancyFormSchema),
+    defaultValues: {
+      end_date: getTodayIstIso(),
+      last_period_mode: 'prorated',
+    },
+  });
+
+  useEffect(() => {
+    if (open) {
+      form.reset({
+        end_date: getTodayIstIso(),
+        last_period_mode: 'prorated',
+      });
+      setFormError(null);
+    }
+  }, [open, form]);
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    setFormError(null);
+    try {
+      await endMutation.mutateAsync({
+        end_date: values.end_date,
+        last_period_mode: values.last_period_mode,
+      });
+      toast({
+        title: 'Tenancy ended',
+        description: `${tenancy.unit_name ?? 'Flat'} is now vacant`,
+        tone: 'success',
+      });
+      onOpenChange(false);
+    } catch (err) {
+      setFormError(mapTenancyApiError(err).message);
+    }
+  });
+
+  return (
+    <ResponsiveSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="End Tenancy"
+      description={`${tenancy.unit_name ?? 'Flat'} · ${tenancy.tenant_name ?? 'Tenant'}`}
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => onOpenChange(false)}
+            disabled={endMutation.isPending}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="end-tenancy-form"
+            variant="destructive"
+            loading={endMutation.isPending}
+          >
+            Confirm Move-out
+          </Button>
+        </div>
+      }
+    >
+      <form
+        id="end-tenancy-form"
+        onSubmit={(e) => void onSubmit(e)}
+        noValidate
+        className="space-y-4"
+      >
+        {formError && (
+          <div
+            role="alert"
+            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+          >
+            {formError}
+          </div>
+        )}
+
+        <DatePicker
+          label="Move-out / end date"
+          error={form.formState.errors.end_date?.message}
+          helperText={`Must be on or after ${tenancy.start_date}.`}
+          {...form.register('end_date')}
+        />
+
+        <Controller
+          control={form.control}
+          name="last_period_mode"
+          render={({ field }) => (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium text-text">Last rent period treatment</legend>
+              <div className="space-y-2">
+                {LAST_PERIOD_OPTIONS.map((opt) => {
+                  const selected = field.value === opt.value;
+                  return (
+                    <label
+                      key={opt.value}
+                      className={cn(
+                        'flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors',
+                        selected
+                          ? 'border-primary bg-primary-soft/40 ring-1 ring-primary'
+                          : 'border-border bg-surface hover:border-brand-300'
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name={field.name}
+                        value={opt.value}
+                        checked={selected}
+                        onChange={() => field.onChange(opt.value)}
+                        className="mt-1 h-4 w-4 accent-primary"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-text">{opt.title}</p>
+                        <p className="mt-0.5 text-xs text-text-muted leading-relaxed">
+                          {opt.description}
+                        </p>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+        />
+
+        <p className="rounded-md bg-surface-muted px-3 py-2 text-xs text-text-muted leading-relaxed">
+          Ending this tenancy marks the flat vacant while preserving history. Full security deposit
+          deductions & final settlement arrive in Phase 6.
+        </p>
+      </form>
+    </ResponsiveSheet>
+  );
+}
