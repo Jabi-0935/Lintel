@@ -23,6 +23,22 @@ const HomeStubPage = lazy(() =>
 const MenuPage = lazy(() =>
   import('@/features/menu/MenuPage').then((m) => ({ default: m.MenuPage }))
 );
+const PropertiesListPage = lazy(() =>
+  import('@/features/properties/PropertiesListPage').then((m) => ({
+    default: m.PropertiesListPage,
+  }))
+);
+const PropertyDetailPage = lazy(() =>
+  import('@/features/properties/PropertyDetailPage').then((m) => ({
+    default: m.PropertyDetailPage,
+  }))
+);
+const UnitsListPage = lazy(() =>
+  import('@/features/units/UnitsListPage').then((m) => ({ default: m.UnitsListPage }))
+);
+const UnitDetailPage = lazy(() =>
+  import('@/features/units/UnitDetailPage').then((m) => ({ default: m.UnitDetailPage }))
+);
 
 function LazyScreen({ children }: { children: React.ReactNode }) {
   return (
@@ -102,11 +118,33 @@ const router = createBrowserRouter([
           {
             path: '/properties',
             element: (
-              <RoutePlaceholder
-                title="Properties & Flats"
-                subtitle="Phase 2"
-                description="Add properties, flats, and utility meters here once Phase 2 ships."
-              />
+              <LazyScreen>
+                <PropertiesListPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/properties/:id',
+            element: (
+              <LazyScreen>
+                <PropertyDetailPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/units',
+            element: (
+              <LazyScreen>
+                <UnitsListPage />
+              </LazyScreen>
+            ),
+          },
+          {
+            path: '/units/:id',
+            element: (
+              <LazyScreen>
+                <UnitDetailPage />
+              </LazyScreen>
             ),
           },
           {
