@@ -6,26 +6,33 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from beanie import Document
+from beanie import Document, PydanticObjectId
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.db import close_db, init_db, register_document_models
-from app.core.errors import register_exception_handlers
+from app.core.errors import DomainError, register_exception_handlers
+from app.core.health import register_storage_health_check
 from app.core.health import router as health_router
 from app.core.idempotency import IdempotencyRecord
 from app.core.logging import configure_logging
 from app.core.observability import init_observability
 from app.core.security import RequestContextMiddleware, SecurityHeadersMiddleware
+from app.core.storage import storage_health_check
 from app.modules.audit.models import AuditLog
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.models import PasswordResetToken, RefreshToken
 from app.modules.auth.router import router as auth_router
+from app.modules.documents.models import DocumentRecord
+from app.modules.documents.router import router as documents_router
+from app.modules.documents.service import register_ref_checker
 from app.modules.properties.models import Property
 from app.modules.properties.router import router as properties_router
+from app.modules.properties.service import get_property_or_404
 from app.modules.units.models import Unit
 from app.modules.units.router import router as units_router
+from app.modules.units.service import get_unit_or_404
 from app.modules.users.models import User
 from app.modules.users.router import router as users_router
 
@@ -38,6 +45,7 @@ DOCUMENT_MODELS: list[type[Document]] = [
     AuditLog,
     Property,
     Unit,
+    DocumentRecord,
 ]
 
 # === Append-only API v1 Routers Registry ===
@@ -48,18 +56,39 @@ API_V1_ROUTERS: list[APIRouter] = [
     audit_router,
     properties_router,
     units_router,
+    documents_router,
 ]
+
+
+async def _check_property_owned(
+    owner_id: PydanticObjectId, ref_id: PydanticObjectId
+) -> bool:
+    try:
+        await get_property_or_404(owner_id, ref_id)
+        return True
+    except DomainError:
+        return False
+
+
+async def _check_unit_owned(
+    owner_id: PydanticObjectId, ref_id: PydanticObjectId
+) -> bool:
+    try:
+        await get_unit_or_404(owner_id, ref_id)
+        return True
+    except DomainError:
+        return False
 
 
 def _register_cross_module_hooks() -> None:
     """Wire provider callbacks between isolated modules at startup (append-only)."""
-    # Example (Wave 2/3): units.service occupancy hook -> tenancies.service
-    pass
+    register_ref_checker("property", _check_property_owned)
+    register_ref_checker("unit", _check_unit_owned)
 
 
 async def _on_startup() -> None:
     """Run startup tasks (e.g. scheduler start & catch-up jobs; append-only)."""
-    pass
+    register_storage_health_check(storage_health_check)
 
 
 async def _on_shutdown() -> None:
