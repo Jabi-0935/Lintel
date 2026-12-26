@@ -561,9 +561,35 @@ async def test_rent_revisions_patch_billing_day_lock_and_occupancy_integration(
         )
     ).status_code == 409
 
-    # Before charges exist, billing_day CAN be changed
+    # Create a second unit + upcoming tenancy (no charges generated yet) -> billing_day editable!
+    unit_upcoming = await create_unit(
+        owner.id,
+        prop["id"],
+        name="3B",
+        listed_rent_paise=2_000_000,
+        client=async_client,
+        headers=auth_headers,
+    )
+    upcoming_tenancy = await async_client.post(
+        "/api/v1/tenancies",
+        json={
+            "unit_id": unit_upcoming["id"],
+            "tenant_id": tenant["id"],
+            "start_date": "2026-03-01",
+            "agreed_rent_paise": 2_000_000,
+            "billing_day": 1,
+            "grace_days": 3,
+            "first_period_mode": "full",
+        },
+        headers=auth_headers,
+    )
+    assert upcoming_tenancy.status_code == 201
+    assert upcoming_tenancy.json()["status"] == "upcoming"
+    upcoming_tid = upcoming_tenancy.json()["id"]
+
+    # Before charges exist on upcoming tenancy, billing_day CAN be changed
     patch_bday = await async_client.patch(
-        f"/api/v1/tenancies/{tid}",
+        f"/api/v1/tenancies/{upcoming_tid}",
         json={"billing_day": 5, "grace_days": 4, "notes": "Updated terms"},
         headers=auth_headers,
     )
@@ -572,134 +598,112 @@ async def test_rent_revisions_patch_billing_day_lock_and_occupancy_integration(
     assert patch_bday.json()["grace_days"] == 4
     assert patch_bday.json()["is_edited"] is True
 
-    # Wire simulated M4-BE charge checkers: charges exist through 2026-02-28
-    async def _has_charges(
-        _oid: PydanticObjectId,
-        _tid: PydanticObjectId,
-        _session: AsyncIOMotorClientSession | None = None,
-    ) -> bool:
-        return True
+    # On active tenancy (Jan + Feb rent charges generated on creation through 2026-02-28):
+    # changing billing_day -> 409 billing_day_locked
+    locked_res = await async_client.patch(
+        f"/api/v1/tenancies/{tid}",
+        json={"billing_day": 10},
+        headers=auth_headers,
+    )
+    assert locked_res.status_code == 409
+    assert locked_res.json()["error"]["code"] == "billing_day_locked"
 
-    async def _latest_period_end(
-        _oid: PydanticObjectId,
-        _tid: PydanticObjectId,
-        _session: AsyncIOMotorClientSession | None = None,
-    ) -> date | None:
-        return date(2026, 2, 28)
+    # Other fields still editable
+    ok_patch = await async_client.patch(
+        f"/api/v1/tenancies/{tid}",
+        json={"grace_days": 6, "agreement_end_date": "2026-12-31"},
+        headers=auth_headers,
+    )
+    assert ok_patch.status_code == 200
+    assert ok_patch.json()["grace_days"] == 6
+    assert ok_patch.json()["agreement_end_date"] == "2026-12-31"
 
-    tenancies_service.register_has_generated_charges_checker(_has_charges)
-    tenancies_service.register_latest_rent_period_end_checker(_latest_period_end)
-    try:
-        # Changing billing_day now -> 409 billing_day_locked
-        locked_res = await async_client.patch(
-            f"/api/v1/tenancies/{tid}",
-            json={"billing_day": 10},
-            headers=auth_headers,
+    # Rent revision validations
+    before_start = await async_client.post(
+        f"/api/v1/tenancies/{tid}/rent-revisions",
+        json={"effective_from": "2025-12-15", "amount_paise": 2_600_000},
+        headers=auth_headers,
+    )
+    assert before_start.status_code == 422
+    assert before_start.json()["error"]["code"] == "rent_revision_invalid"
+
+    not_increasing = await async_client.post(
+        f"/api/v1/tenancies/{tid}/rent-revisions",
+        json={"effective_from": "2026-01-01", "amount_paise": 2_600_000},
+        headers=auth_headers,
+    )
+    assert not_increasing.status_code == 422
+    assert not_increasing.json()["error"]["code"] == "rent_revision_invalid"
+
+    # Falls within generated period (<= 2026-02-28) without force -> 409
+    needs_force = await async_client.post(
+        f"/api/v1/tenancies/{tid}/rent-revisions",
+        json={"effective_from": "2026-02-15", "amount_paise": 2_700_000},
+        headers=auth_headers,
+    )
+    assert needs_force.status_code == 409
+    assert needs_force.json()["error"]["code"] == "rent_revision_invalid"
+
+    # With force=true -> allowed
+    with_force = await async_client.post(
+        f"/api/v1/tenancies/{tid}/rent-revisions",
+        json={
+            "effective_from": "2026-02-01",
+            "amount_paise": 2_700_000,
+            "reason": "Mid-term hike",
+            "force": True,
+        },
+        headers=auth_headers,
+    )
+    assert with_force.status_code == 200
+    assert with_force.json()["current_rent_paise"] == 2_700_000
+
+    # Add future revision (2026-04-01 -> 3_000_000)
+    future_rev = await async_client.post(
+        f"/api/v1/tenancies/{tid}/rent-revisions",
+        json={
+            "effective_from": "2026-04-01",
+            "amount_paise": 3_000_000,
+            "reason": "Annual increment",
+        },
+        headers=auth_headers,
+    )
+    assert future_rev.status_code == 200
+    assert future_rev.json()["current_rent_paise"] == 2_700_000
+    assert future_rev.json()["next_revision"]["effective_from"] == "2026-04-01"
+    assert future_rev.json()["next_revision"]["amount_paise"] == 3_000_000
+
+    # Deleting index 0 or past index 1 fails; deleting future index 2 succeeds
+    assert (
+        await async_client.delete(
+            f"/api/v1/tenancies/{tid}/rent-revisions/0", headers=auth_headers
         )
-        assert locked_res.status_code == 409
-        assert locked_res.json()["error"]["code"] == "billing_day_locked"
-
-        # Other fields still editable
-        ok_patch = await async_client.patch(
-            f"/api/v1/tenancies/{tid}",
-            json={"grace_days": 6, "agreement_end_date": "2026-12-31"},
-            headers=auth_headers,
+    ).status_code == 422
+    assert (
+        await async_client.delete(
+            f"/api/v1/tenancies/{tid}/rent-revisions/1", headers=auth_headers
         )
-        assert ok_patch.status_code == 200
-        assert ok_patch.json()["grace_days"] == 6
-        assert ok_patch.json()["agreement_end_date"] == "2026-12-31"
+    ).status_code == 422
+    del_future = await async_client.delete(
+        f"/api/v1/tenancies/{tid}/rent-revisions/2", headers=auth_headers
+    )
+    assert del_future.status_code == 200
+    assert del_future.json()["next_revision"] is None
 
-        # Rent revision validations
-        before_start = await async_client.post(
-            f"/api/v1/tenancies/{tid}/rent-revisions",
-            json={"effective_from": "2025-12-15", "amount_paise": 2_600_000},
-            headers=auth_headers,
+    # Re-add future revision and time-travel to 2026-04-05 -> unit & tenancy reflect 3_000_000!
+    await async_client.post(
+        f"/api/v1/tenancies/{tid}/rent-revisions",
+        json={"effective_from": "2026-04-01", "amount_paise": 3_000_000},
+        headers=auth_headers,
+    )
+    with freeze_date(date(2026, 4, 5)):
+        t_apr = await async_client.get(f"/api/v1/tenancies/{tid}", headers=auth_headers)
+        assert t_apr.json()["current_rent_paise"] == 3_000_000
+        assert t_apr.json()["next_revision"] is None
+        u_apr = await async_client.get(
+            f"/api/v1/units/{unit['id']}", headers=auth_headers
         )
-        assert before_start.status_code == 422
-        assert before_start.json()["error"]["code"] == "rent_revision_invalid"
-
-        not_increasing = await async_client.post(
-            f"/api/v1/tenancies/{tid}/rent-revisions",
-            json={"effective_from": "2026-01-01", "amount_paise": 2_600_000},
-            headers=auth_headers,
-        )
-        assert not_increasing.status_code == 422
-        assert not_increasing.json()["error"]["code"] == "rent_revision_invalid"
-
-        # Falls within generated period (<= 2026-02-28) without force -> 409
-        needs_force = await async_client.post(
-            f"/api/v1/tenancies/{tid}/rent-revisions",
-            json={"effective_from": "2026-02-15", "amount_paise": 2_700_000},
-            headers=auth_headers,
-        )
-        assert needs_force.status_code == 409
-        assert needs_force.json()["error"]["code"] == "rent_revision_invalid"
-
-        # With force=true -> allowed
-        with_force = await async_client.post(
-            f"/api/v1/tenancies/{tid}/rent-revisions",
-            json={
-                "effective_from": "2026-02-01",
-                "amount_paise": 2_700_000,
-                "reason": "Mid-term hike",
-                "force": True,
-            },
-            headers=auth_headers,
-        )
-        assert with_force.status_code == 200
-        assert with_force.json()["current_rent_paise"] == 2_700_000
-
-        # Add future revision (2026-04-01 -> 3_000_000)
-        future_rev = await async_client.post(
-            f"/api/v1/tenancies/{tid}/rent-revisions",
-            json={
-                "effective_from": "2026-04-01",
-                "amount_paise": 3_000_000,
-                "reason": "Annual increment",
-            },
-            headers=auth_headers,
-        )
-        assert future_rev.status_code == 200
-        assert future_rev.json()["current_rent_paise"] == 2_700_000
-        assert future_rev.json()["next_revision"]["effective_from"] == "2026-04-01"
-        assert future_rev.json()["next_revision"]["amount_paise"] == 3_000_000
-
-        # Deleting index 0 or past index 1 fails; deleting future index 2 succeeds
-        assert (
-            await async_client.delete(
-                f"/api/v1/tenancies/{tid}/rent-revisions/0", headers=auth_headers
-            )
-        ).status_code == 422
-        assert (
-            await async_client.delete(
-                f"/api/v1/tenancies/{tid}/rent-revisions/1", headers=auth_headers
-            )
-        ).status_code == 422
-        del_future = await async_client.delete(
-            f"/api/v1/tenancies/{tid}/rent-revisions/2", headers=auth_headers
-        )
-        assert del_future.status_code == 200
-        assert del_future.json()["next_revision"] is None
-
-        # Re-add future revision and time-travel to 2026-04-05 -> unit & tenancy reflect 3_000_000!
-        await async_client.post(
-            f"/api/v1/tenancies/{tid}/rent-revisions",
-            json={"effective_from": "2026-04-01", "amount_paise": 3_000_000},
-            headers=auth_headers,
-        )
-        with freeze_date(date(2026, 4, 5)):
-            t_apr = await async_client.get(
-                f"/api/v1/tenancies/{tid}", headers=auth_headers
-            )
-            assert t_apr.json()["current_rent_paise"] == 3_000_000
-            assert t_apr.json()["next_revision"] is None
-            u_apr = await async_client.get(
-                f"/api/v1/units/{unit['id']}", headers=auth_headers
-            )
-            assert u_apr.json()["current_tenancy"]["agreed_rent_paise"] == 3_000_000
-    finally:
-        tenancies_service.register_has_generated_charges_checker(None)
-        tenancies_service.register_latest_rent_period_end_checker(None)
+        assert u_apr.json()["current_tenancy"]["agreed_rent_paise"] == 3_000_000
 
 
 @pytest.mark.asyncio
