@@ -20,6 +20,7 @@ from app.core.logging import configure_logging
 from app.core.observability import init_observability
 from app.core.security import RequestContextMiddleware, SecurityHeadersMiddleware
 from app.core.storage import storage_health_check
+from app.jobs.scheduler import run_daily_jobs, start_scheduler, stop_scheduler
 from app.modules.audit.models import AuditLog
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.models import PasswordResetToken, RefreshToken
@@ -30,6 +31,22 @@ from app.modules.documents.service import register_ref_checker
 from app.modules.properties.models import Property
 from app.modules.properties.router import router as properties_router
 from app.modules.properties.service import get_property_or_404
+from app.modules.tenancies.models import Tenancy
+from app.modules.tenancies.router import router as tenancies_router
+from app.modules.tenancies.service import (
+    active_tenancy_map,
+    has_active_tenancy_for_units,
+    has_any_tenancy_for_tenant,
+    has_any_tenancy_for_unit,
+    tenancy_owned_exists,
+)
+from app.modules.tenants.models import Tenant
+from app.modules.tenants.router import router as tenants_router
+from app.modules.tenants.service import (
+    register_tenant_in_use_checker,
+    tenant_owned_exists,
+)
+from app.modules.units import service as units_service
 from app.modules.units.models import Unit
 from app.modules.units.router import router as units_router
 from app.modules.units.service import get_unit_or_404
@@ -46,6 +63,8 @@ DOCUMENT_MODELS: list[type[Document]] = [
     Property,
     Unit,
     DocumentRecord,
+    Tenant,
+    Tenancy,
 ]
 
 # === Append-only API v1 Routers Registry ===
@@ -57,6 +76,8 @@ API_V1_ROUTERS: list[APIRouter] = [
     properties_router,
     units_router,
     documents_router,
+    tenants_router,
+    tenancies_router,
 ]
 
 
@@ -80,20 +101,40 @@ async def _check_unit_owned(
         return False
 
 
+async def _check_tenant_owned(
+    owner_id: PydanticObjectId, ref_id: PydanticObjectId
+) -> bool:
+    return await tenant_owned_exists(owner_id, ref_id)
+
+
+async def _check_tenancy_owned(
+    owner_id: PydanticObjectId, ref_id: PydanticObjectId
+) -> bool:
+    return await tenancy_owned_exists(owner_id, ref_id)
+
+
 def _register_cross_module_hooks() -> None:
     """Wire provider callbacks between isolated modules at startup (append-only)."""
     register_ref_checker("property", _check_property_owned)
     register_ref_checker("unit", _check_unit_owned)
+    register_ref_checker("tenant", _check_tenant_owned)
+    register_ref_checker("tenancy", _check_tenancy_owned)
+    units_service.register_occupancy_provider(active_tenancy_map)
+    units_service.register_unit_in_use_checker(has_any_tenancy_for_unit)
+    units_service.register_active_tenancy_checker(has_active_tenancy_for_units)
+    register_tenant_in_use_checker(has_any_tenancy_for_tenant)
 
 
 async def _on_startup() -> None:
     """Run startup tasks (e.g. scheduler start & catch-up jobs; append-only)."""
     register_storage_health_check(storage_health_check)
+    start_scheduler()
+    await run_daily_jobs()
 
 
 async def _on_shutdown() -> None:
     """Run shutdown tasks (e.g. scheduler stop; append-only)."""
-    pass
+    stop_scheduler()
 
 
 @asynccontextmanager

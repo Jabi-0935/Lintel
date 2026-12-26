@@ -1,0 +1,2 @@
+# pyright: strict
+"""Tenancies module."""
