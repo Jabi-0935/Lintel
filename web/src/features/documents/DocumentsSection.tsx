@@ -75,20 +75,23 @@ export function DocumentsSection({
 
   return (
     <>
-      <Card className={cn('space-y-3.5', className)} data-slot={`${refKind}-documents`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+      <Card className={cn('space-y-gutter-md', className)} data-slot={`${refKind}-documents`}>
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div className="flex items-center gap-gutter-sm min-w-0">
             <FileText className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-text truncate">
-              {title} ({allDocs.length})
+            <h2 className="font-headline text-title-md text-on-surface truncate">
+              {title}{' '}
+              <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                ({allDocs.length})
+              </span>
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-gutter-sm">
             {showVaultLink && (
               <Link
                 to={vaultUrl}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary hover:bg-primary-soft transition-colors"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded px-2 font-label text-label-sm font-semibold text-primary hover:bg-surface-container-low transition-colors duration-state-change"
               >
                 Vault
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -109,7 +112,7 @@ export function DocumentsSection({
 
         {showCategoryFilter && availableCategories.length > 1 && (
           <div
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-gutter-xs"
             role="group"
             aria-label="Filter documents by category"
           >
@@ -118,10 +121,10 @@ export function DocumentsSection({
               aria-pressed={categoryFilter === 'all'}
               onClick={() => setCategoryFilter('all')}
               className={cn(
-                'min-h-[32px] rounded-full border px-2.5 text-xs font-semibold transition-colors',
+                'min-h-[32px] rounded border px-2.5 font-label text-label-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 categoryFilter === 'all'
-                  ? 'border-primary bg-primary-soft text-primary-soft-text'
-                  : 'border-border bg-surface text-text-muted hover:text-text'
+                  ? 'border-primary bg-primary text-on-primary'
+                  : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
               )}
             >
               All
@@ -135,10 +138,10 @@ export function DocumentsSection({
                   aria-pressed={active}
                   onClick={() => setCategoryFilter(cat)}
                   className={cn(
-                    'min-h-[32px] rounded-full border px-2.5 text-xs font-semibold transition-colors',
+                    'min-h-[32px] rounded border px-2.5 font-label text-label-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     active
-                      ? 'border-primary bg-primary-soft text-primary-soft-text'
-                      : 'border-border bg-surface text-text-muted hover:text-text'
+                      ? 'border-primary bg-primary text-on-primary'
+                      : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                   )}
                 >
                   {DOC_CATEGORY_LABELS[cat]}
@@ -150,8 +153,8 @@ export function DocumentsSection({
 
         {docsQuery.isPending ? (
           <div className="space-y-2">
-            <Skeleton className="h-16 w-full rounded-lg" />
-            <Skeleton className="h-16 w-full rounded-lg" />
+            <Skeleton className="h-16 w-full rounded" />
+            <Skeleton className="h-16 w-full rounded" />
           </div>
         ) : docsQuery.isError ? (
           <ErrorState
@@ -179,40 +182,46 @@ export function DocumentsSection({
             }
           />
         ) : (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <ul className="divide-y divide-outline-variant border-y border-outline-variant">
             {visibleDocs.map((doc) => {
               const isImg = isImageContentType(doc.content_type);
               return (
-                <button
-                  key={doc.id}
-                  type="button"
-                  onClick={() => setViewerDoc(doc)}
-                  className="flex items-start gap-3 rounded-lg border border-border bg-surface-subtle/60 p-3 text-left transition-colors hover:border-primary/40 hover:bg-surface-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                    {isImg ? (
-                      <ImageIcon className="h-5 w-5" aria-hidden="true" />
-                    ) : (
-                      <FileText className="h-5 w-5" aria-hidden="true" />
-                    )}
-                  </span>
+                <li key={doc.id}>
+                  <button
+                    type="button"
+                    onClick={() => setViewerDoc(doc)}
+                    className="flex w-full items-center justify-between gap-gutter-md py-3 px-2 text-left transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container-low text-primary">
+                        {isImg ? (
+                          <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <FileText className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </span>
 
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-sm font-semibold text-text truncate">{doc.file_name}</p>
-                    <p className="text-xs text-text-muted truncate">
-                      {getFileTypeLabel(doc.content_type)} · {formatFileSize(doc.size_bytes)} ·{' '}
-                      {formatDate(doc.created_at, { style: 'short' })}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-title text-body-md font-semibold text-on-surface truncate">
+                          {doc.file_name}
+                        </p>
+                        <p className="mt-0.5 font-mono text-mono-sm tabular-nums text-on-surface-variant truncate">
+                          {getFileTypeLabel(doc.content_type)} · {formatFileSize(doc.size_bytes)} ·{' '}
+                          {formatDate(doc.created_at, { style: 'short' })}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0">
                       <Badge tone={getCategoryBadgeTone(doc.category)}>
                         {DOC_CATEGORY_LABELS[doc.category]}
                       </Badge>
                     </div>
-                  </div>
-                </button>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </Card>
 

@@ -33,11 +33,11 @@ const TYPE_FILTERS: { value: UtilityType | 'all'; label: string }[] = [
 function FilterTypeIcon({ value }: { value: UtilityType | 'all' }) {
   switch (value) {
     case 'electricity':
-      return <Zap className="h-3.5 w-3.5 text-warning" aria-hidden="true" />;
+      return <Zap className="h-3.5 w-3.5 text-due" aria-hidden="true" />;
     case 'water':
-      return <Droplets className="h-3.5 w-3.5 text-info" aria-hidden="true" />;
+      return <Droplets className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />;
     case 'municipal':
-      return <Landmark className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />;
+      return <Landmark className="h-3.5 w-3.5 text-on-surface-variant" aria-hidden="true" />;
     default:
       return null;
   }
@@ -112,11 +112,11 @@ export function BillsListPage({ renderBillDocumentSlot }: BillsListPageProps = {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 pb-24 lg:px-7 lg:py-6 lg:pb-8">
+      <div className="mx-auto max-w-[1160px] space-y-gutter-lg px-gutter-md py-gutter-lg pb-24 lg:px-page-margin lg:py-gutter-xl lg:pb-gutter-xl">
         {/* Filter Bar */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-gutter-md sm:flex-row sm:items-center sm:justify-between">
           <div
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-gutter-xs"
             role="group"
             aria-label="Filter by utility type"
           >
@@ -129,10 +129,10 @@ export function BillsListPage({ renderBillDocumentSlot }: BillsListPageProps = {
                   aria-pressed={active}
                   onClick={() => setTypeFilter(opt.value)}
                   className={cn(
-                    'inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
+                    'inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-1.5 rounded border px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change ease-state-change',
                     active
-                      ? 'border-primary bg-primary-soft text-primary-soft-text'
-                      : 'border-border bg-surface text-text-muted hover:text-text'
+                      ? 'border-primary bg-primary text-on-primary'
+                      : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                   )}
                 >
                   <FilterTypeIcon value={opt.value} />
@@ -201,13 +201,13 @@ export function BillsListPage({ renderBillDocumentSlot }: BillsListPageProps = {
             }
           />
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-gutter-lg">
             {monthGroups.map((group) => (
-              <section key={group.key} aria-label={group.label} className="space-y-2">
-                <h2 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+              <section key={group.key} aria-label={group.label} className="space-y-gutter-sm">
+                <h2 className="px-1 font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                   {group.label}
                 </h2>
-                <Card padding="none" className="overflow-hidden divide-y divide-border">
+                <Card padding="none" className="overflow-hidden divide-y divide-outline-variant">
                   {group.items.map((bill) => (
                     <BillSummaryCard
                       key={bill.id}
@@ -245,7 +245,7 @@ export function BillsListPage({ renderBillDocumentSlot }: BillsListPageProps = {
         disabled={!isOnline}
         onClick={() => setAddBillOpen(true)}
         className={cn(
-          'fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-sticky flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-lg transition-transform active:scale-95 lg:hidden',
+          'fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-sticky flex h-14 w-14 items-center justify-center rounded-md bg-primary text-on-primary shadow-md transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 lg:hidden',
           !isOnline && 'opacity-50 cursor-not-allowed'
         )}
       >

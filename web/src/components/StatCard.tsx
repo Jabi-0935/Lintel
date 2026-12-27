@@ -35,7 +35,7 @@ export function StatCard({
 
     const startVal = prevRef.current;
     const diff = moneyPaise - startVal;
-    const duration = 360;
+    const duration = 240;
     const startTime = performance.now();
     let raf = 0;
 
@@ -59,25 +59,28 @@ export function StatCard({
 
   return (
     <div
-      className={cn('rounded-lg border border-border bg-surface p-4 sm:p-5 shadow-sm', className)}
+      className={cn(
+        'rounded border border-outline-variant bg-surface-container-lowest p-4 sm:p-5',
+        className
+      )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-          {label}
-        </span>
+        <span className="font-label text-label-sm text-on-surface-variant">{label}</span>
         {badge}
       </div>
       <div
         className={cn(
-          'mt-2 text-2xl sm:text-3xl font-bold tabular-nums tracking-tight',
-          tone === 'danger' && 'text-danger',
-          tone === 'success' && 'text-success',
-          tone === 'default' && 'text-text'
+          'mt-2 font-mono text-2xl sm:text-[26px] leading-tight font-semibold tabular-nums tracking-tight',
+          tone === 'danger' && 'text-overdue',
+          tone === 'success' && 'text-paid',
+          tone === 'default' && 'text-on-surface'
         )}
       >
         {metricText}
       </div>
-      {sublabel && <p className="mt-1 text-xs text-text-muted">{sublabel}</p>}
+      {sublabel && (
+        <p className="mt-1 font-body text-label-sm text-on-surface-variant">{sublabel}</p>
+      )}
     </div>
   );
 }

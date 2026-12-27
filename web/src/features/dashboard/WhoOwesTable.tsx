@@ -4,7 +4,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { MoneyText } from '@/components/MoneyText';
 import { StatusChip } from '@/components/StatusChip';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -51,17 +50,21 @@ export function WhoOwesTable({
   onAddLateFee,
 }: WhoOwesTableProps) {
   return (
-    <Card padding="none" className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
-        <div>
-          <h2 className="text-base font-semibold text-text">Who Owes &amp; Needs Attention</h2>
-          <p className="text-xs text-text-muted">
-            Tenancies with open balances · 1-click payment, fee, or ledger
+    <section aria-labelledby="who-owes-heading" className="flex flex-col gap-gutter-md">
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div className="flex flex-col gap-gutter-xs">
+          <h2 id="who-owes-heading" className="font-headline text-headline-md text-on-surface">
+            Needs attention
+          </h2>
+          <p className="font-body text-body-md text-on-surface-variant">
+            {items.length}
+            {hasNextPage ? '+' : ''} {items.length === 1 ? 'tenancy' : 'tenancies'} with open
+            balances awaiting settlement
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <ArrowUpDown className="h-3.5 w-3.5 text-text-muted shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-gutter-sm">
+          <ArrowUpDown className="h-3.5 w-3.5 text-on-surface-variant shrink-0" aria-hidden="true" />
           <div className="w-44">
             <Select
               aria-label="Sort who owes"
@@ -75,33 +78,33 @@ export function WhoOwesTable({
       </div>
 
       {items.length === 0 ? (
-        <div className="p-6">
+        <div className="rounded border border-outline-variant bg-surface-container-lowest p-gutter-lg">
           <EmptyState
             title="Nobody owes anything right now"
             description="All active tenancies have zero outstanding dues."
-            className="border-0 shadow-none py-6"
+            className="border-0 py-gutter-lg"
           />
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto border-y border-outline-variant">
           <table className="w-full text-left border-collapse" data-testid="who-owes-table">
             <thead>
-              <tr className="border-b border-border bg-surface-subtle text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                <th scope="col" className="px-5 py-2.5">
-                  Flat &amp; Tenant
+              <tr className="border-b border-outline-variant bg-surface-container-low font-label text-label-sm text-on-surface-variant">
+                <th scope="col" className="py-2.5 pr-3 pl-2 font-medium">
+                  Flat &amp; tenant
                 </th>
-                <th scope="col" className="px-3 py-2.5">
+                <th scope="col" className="px-3 py-2.5 font-medium">
                   Status
                 </th>
-                <th scope="col" className="px-3 py-2.5 text-right">
+                <th scope="col" className="px-3 py-2.5 text-right font-medium">
                   Outstanding
                 </th>
-                <th scope="col" className="px-5 py-2.5 text-right">
-                  Quick Actions
+                <th scope="col" className="py-2.5 pl-3 pr-2 text-right font-medium">
+                  Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-outline-variant">
               {items.map((item) => {
                 const isOverdue = item.overdue_paise > 0;
                 const isPartialOverdue = isOverdue && item.outstanding_paise > item.overdue_paise;
@@ -113,44 +116,51 @@ export function WhoOwesTable({
                     data-testid={`who-owes-row-${item.tenancy_id}`}
                     onClick={() => onSelectRow?.(item)}
                     className={cn(
-                      'transition-colors hover:bg-surface-subtle/80',
-                      isSelected && 'bg-primary-soft/40',
+                      'transition-colors duration-state-change ease-state-change hover:bg-surface-container-low',
+                      isSelected && 'bg-surface-container',
                       onSelectRow && 'cursor-pointer'
                     )}
                   >
-                    <td className="px-5 py-3.5 align-middle">
-                      <div className="min-w-0">
+                    <td className="py-gutter-md pr-3 pl-2 align-middle">
+                      <div className="min-w-0 flex flex-col gap-0.5">
                         <Link
                           to={`/tenancies/${item.tenancy_id}/ledger`}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-sm font-semibold text-text hover:text-primary hover:underline"
+                          className="font-title text-title-md text-on-surface hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                         >
                           {item.unit_name} · {item.tenant_name}
                         </Link>
-                        <p className="mt-0.5 text-xs text-text-muted">
+                        <p className="font-body text-body-md text-on-surface-variant">
                           {item.property_name} ·{' '}
-                          {isOverdue
-                            ? `${item.days_overdue}d overdue`
-                            : `Due ${formatDate(item.oldest_unpaid_due_date, { style: 'short' })}`}
+                          <span className="font-mono text-mono-sm tabular-nums">
+                            {isOverdue
+                              ? `${item.days_overdue}d overdue`
+                              : `Due ${formatDate(item.oldest_unpaid_due_date, { style: 'short' })}`}
+                          </span>
                         </p>
                       </div>
                     </td>
 
-                    <td className="px-3 py-3.5 align-middle">
+                    <td className="px-3 py-gutter-md align-middle">
                       {isOverdue ? (
                         <StatusChip
                           status={isPartialOverdue ? 'partial' : 'overdue'}
-                          label={isPartialOverdue ? 'Overdue +' : 'Overdue'}
+                          showDot={false}
+                          label={isPartialOverdue ? 'Overdue +' : `Overdue ${item.days_overdue}d`}
                         />
                       ) : (
-                        <StatusChip status="due" label="Upcoming" />
+                        <StatusChip status="due" showDot={false} label="Due soon" />
                       )}
                     </td>
 
-                    <td className="px-3 py-3.5 text-right align-middle">
-                      <MoneyText paise={item.outstanding_paise} size="sm" className="font-bold" />
+                    <td className="px-3 py-gutter-md text-right align-middle">
+                      <MoneyText
+                        paise={item.outstanding_paise}
+                        size="md"
+                        className="font-mono text-title-lg text-on-surface font-semibold"
+                      />
                       {isOverdue && item.overdue_paise < item.outstanding_paise && (
-                        <p className="text-[11px] text-danger tabular-nums">
+                        <p className="mt-0.5 font-mono text-[11px] text-overdue tabular-nums">
                           <MoneyText
                             paise={item.overdue_paise}
                             size="sm"
@@ -163,13 +173,14 @@ export function WhoOwesTable({
                     </td>
 
                     <td
-                      className="px-5 py-3.5 text-right align-middle"
+                      className="py-gutter-md pl-3 pr-2 text-right align-middle"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="inline-flex items-center justify-end gap-1.5">
+                      <div className="inline-flex items-center justify-end gap-gutter-xs">
                         <Button
                           type="button"
                           size="sm"
+                          variant="secondary"
                           disabled={disabled}
                           onClick={() => onRecordPayment(item)}
                           aria-label={`Pay ${item.unit_name} ${item.tenant_name}`}
@@ -178,7 +189,7 @@ export function WhoOwesTable({
                         </Button>
                         <Button
                           type="button"
-                          variant="secondary"
+                          variant="ghost"
                           size="sm"
                           disabled={disabled}
                           onClick={() => onAddLateFee(item)}
@@ -191,7 +202,7 @@ export function WhoOwesTable({
                           <a
                             href={buildTelHref(item.tenant_phone)}
                             aria-label={`Call ${item.tenant_name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text transition-colors"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                           >
                             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                           </a>
@@ -199,7 +210,7 @@ export function WhoOwesTable({
                         <Link
                           to={`/tenancies/${item.tenancy_id}/ledger`}
                           aria-label={`Open ledger for ${item.unit_name}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text transition-colors"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                           <ChevronRight className="h-4 w-4" aria-hidden="true" />
                         </Link>
@@ -214,7 +225,7 @@ export function WhoOwesTable({
       )}
 
       {hasNextPage && onFetchNextPage && (
-        <div className="border-t border-border bg-surface-subtle px-5 py-2.5 text-center">
+        <div className="flex justify-center pt-gutter-xs">
           <Button
             type="button"
             variant="ghost"
@@ -226,6 +237,6 @@ export function WhoOwesTable({
           </Button>
         </div>
       )}
-    </Card>
+    </section>
   );
 }

@@ -54,16 +54,18 @@ export function Select({
               setOpen(false);
             }}
             className={cn(
-              'flex min-h-[44px] w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition-colors',
+              'flex min-h-[44px] w-full items-center justify-between gap-3 rounded px-3 py-2 text-left transition-colors duration-state-change ease-state-change',
               isSelected
-                ? 'bg-primary-soft text-primary-soft-text font-semibold'
-                : 'text-text hover:bg-surface-muted'
+                ? 'bg-surface-container text-primary font-semibold'
+                : 'text-on-surface hover:bg-surface-container-low'
             )}
           >
             <div className="min-w-0">
-              <div className="text-sm truncate">{opt.label}</div>
+              <div className="font-body text-body-md truncate">{opt.label}</div>
               {opt.description && (
-                <div className="text-xs text-text-muted truncate">{opt.description}</div>
+                <div className="font-body text-label-sm text-on-surface-variant truncate">
+                  {opt.description}
+                </div>
               )}
             </div>
             {isSelected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
@@ -82,31 +84,31 @@ export function Select({
       aria-haspopup="listbox"
       onClick={() => setOpen(true)}
       className={cn(
-        'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-md border bg-surface px-3 py-2 text-left text-base sm:text-sm transition-colors',
+        'flex min-h-[44px] w-full items-center justify-between gap-2 rounded border bg-surface-container-lowest px-3 py-2 text-left font-body text-base sm:text-body-md transition-colors duration-state-change ease-state-change',
         error
-          ? 'border-danger focus-visible:ring-2 focus-visible:ring-danger/30'
-          : 'border-border-strong/80 hover:border-border-strong focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring/25',
-        disabled && 'opacity-50 bg-surface-muted cursor-not-allowed',
+          ? 'border-error focus-visible:ring-2 focus-visible:ring-error/25'
+          : 'border-outline-variant hover:border-outline focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20',
+        disabled && 'opacity-55 bg-surface-container-low cursor-not-allowed',
         className
       )}
     >
-      <span className={cn('truncate', !selected && 'text-text-subtle')}>
+      <span className={cn('truncate', !selected && 'text-outline')}>
         {selected ? selected.label : placeholder}
       </span>
-      <ChevronDown className="h-4 w-4 text-text-muted shrink-0" aria-hidden="true" />
+      <ChevronDown className="h-4 w-4 text-on-surface-variant shrink-0" aria-hidden="true" />
     </button>
   );
 
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={selectId} className="text-sm font-medium text-text">
+        <label htmlFor={selectId} className="font-label text-sm font-medium text-on-surface">
           {label}
         </label>
       )}
       {trigger}
       {error && (
-        <p role="alert" className="text-xs font-medium text-danger">
+        <p role="alert" className="font-label text-label-sm text-error">
           {error}
         </p>
       )}
@@ -114,12 +116,12 @@ export function Select({
       {isDesktop ? (
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-modal bg-neutral-950/50" />
+            <DialogPrimitive.Overlay className="fixed inset-0 z-modal bg-on-surface/35 dark:bg-black/60" />
             <DialogPrimitive.Content
               aria-describedby={undefined}
-              className="fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-surface p-4 shadow-lg focus:outline-none"
+              className="fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-md border border-outline-variant bg-surface-container-lowest p-4 shadow-lg focus:outline-none"
             >
-              <DialogPrimitive.Title className="mb-3 text-sm font-semibold text-text">
+              <DialogPrimitive.Title className="mb-3 font-title text-title-md text-on-surface">
                 {label ?? placeholder}
               </DialogPrimitive.Title>
               <div className="max-h-[60dvh] overflow-y-auto">{optionList}</div>
@@ -129,13 +131,13 @@ export function Select({
       ) : (
         <Drawer.Root open={open} onOpenChange={setOpen}>
           <Drawer.Portal>
-            <Drawer.Overlay className="fixed inset-0 z-sheet bg-neutral-950/45" />
+            <Drawer.Overlay className="fixed inset-0 z-sheet bg-on-surface/35 dark:bg-black/60" />
             <Drawer.Content
               aria-describedby={undefined}
-              className="fixed inset-x-0 bottom-0 z-sheet rounded-t-xl border-t border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg focus:outline-none"
+              className="fixed inset-x-0 bottom-0 z-sheet rounded-t-lg border-t border-outline-variant bg-surface-container-lowest p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg focus:outline-none"
             >
-              <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-border-strong/50" />
-              <Drawer.Title className="mb-3 text-base font-semibold text-text">
+              <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-outline-variant" />
+              <Drawer.Title className="mb-3 font-title text-title-md text-on-surface">
                 {label ?? placeholder}
               </Drawer.Title>
               <div className="max-h-[60dvh] overflow-y-auto">{optionList}</div>

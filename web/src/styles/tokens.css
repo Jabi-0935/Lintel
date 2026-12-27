@@ -1,111 +1,150 @@
-/* Auto-generated from design/tokens.json via `pnpm tokens`. Do not edit manually. */
+/* Lintel — Malabar Verdigris & Limestone Design System Tokens
+ * Source of truth: design/stitch/redesign/DESIGN.md
+ * Includes backward-compatible --color-semantic-* & --status-* aliases.
+ */
 
 :root {
   color-scheme: light;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
-  --color-neutral-50: #f8fafc;
-  --color-neutral-100: #f1f5f9;
-  --color-neutral-200: #e2e8f0;
-  --color-neutral-300: #cbd5e1;
-  --color-neutral-400: #94a3b8;
-  --color-neutral-500: #64748b;
-  --color-neutral-600: #475569;
-  --color-neutral-700: #334155;
-  --color-neutral-800: #1e293b;
-  --color-neutral-900: #0f172a;
-  --color-neutral-950: #090d16;
-  --color-success-50: #ecfdf5;
-  --color-success-100: #d1fae5;
-  --color-success-200: #a7f3d0;
-  --color-success-300: #6ee7b7;
-  --color-success-400: #34d399;
-  --color-success-500: #10b981;
-  --color-success-600: #059669;
-  --color-success-700: #047857;
-  --color-success-800: #065f46;
-  --color-success-900: #064e3b;
-  --color-success-950: #022c22;
-  --color-warning-50: #fffbeb;
-  --color-warning-100: #fef3c7;
-  --color-warning-200: #fde68a;
-  --color-warning-300: #fcd34d;
-  --color-warning-400: #fbbf24;
-  --color-warning-500: #f59e0b;
-  --color-warning-600: #d97706;
-  --color-warning-700: #b45309;
-  --color-warning-800: #92400e;
-  --color-warning-900: #78350f;
-  --color-warning-950: #451a03;
-  --color-danger-50: #fff1f2;
-  --color-danger-100: #ffe4e6;
-  --color-danger-200: #fecdd3;
-  --color-danger-300: #fda4af;
-  --color-danger-400: #fb7185;
-  --color-danger-500: #f43f5e;
-  --color-danger-600: #e11d48;
-  --color-danger-700: #be123c;
-  --color-danger-800: #9f1239;
-  --color-danger-900: #881337;
-  --color-danger-950: #4c0519;
-  --color-info-50: #f0f9ff;
-  --color-info-100: #e0f2fe;
-  --color-info-200: #bae6fd;
-  --color-info-300: #7dd3fc;
-  --color-info-400: #38bdf8;
-  --color-info-500: #0ea5e9;
-  --color-info-600: #0284c7;
-  --color-info-700: #0369a1;
-  --color-info-800: #075985;
-  --color-info-900: #0c4a6e;
-  --color-info-950: #082f49;
-  --color-semantic-bg: #f8fafc;
-  --color-semantic-surface: #ffffff;
-  --color-semantic-surface-elevated: #ffffff;
-  --color-semantic-surface-muted: #f1f5f9;
-  --color-semantic-border: #e2e8f0;
-  --color-semantic-border-strong: #64748b;
-  --color-semantic-text: #0f172a;
-  --color-semantic-text-muted: #475569;
-  --color-semantic-text-subtle: #526075;
-  --color-semantic-primary: #4f46e5;
-  --color-semantic-primary-hover: #4338ca;
-  --color-semantic-primary-text: #ffffff;
-  --color-semantic-primary-soft-bg: #eef2ff;
-  --color-semantic-primary-soft-text: #3730a3;
-  --color-semantic-link: #4338ca;
-  --color-semantic-success: #047857;
-  --color-semantic-warning: #b45309;
-  --color-semantic-danger: #be123c;
-  --color-semantic-danger-bg: #be123c;
-  --color-semantic-danger-text: #ffffff;
-  --color-semantic-info: #0369a1;
-  --color-semantic-focus-ring: #4f46e5;
-  --status-paid-bg: #ecfdf5;
-  --status-paid-fg: #065f46;
-  --status-partial-bg: #f0f9ff;
-  --status-partial-fg: #075985;
-  --status-due-bg: #fffbeb;
-  --status-due-fg: #92400e;
-  --status-overdue-bg: #fff1f2;
-  --status-overdue-fg: #9f1239;
-  --status-vacant-bg: #f1f5f9;
-  --status-vacant-fg: #334155;
-  --status-occupied-bg: #eef2ff;
-  --status-occupied-fg: #3730a3;
-  --status-maintenance-bg: #fffbeb;
-  --status-maintenance-fg: #92400e;
-  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ── Brand Anchors ─────────────────────────────────────────────────────── */
+  --color-verdigris-brand: #135d54;
+  --color-teak-brand: #8b5a2b;
+  --color-mineral-teal: #2b5b6c;
+
+  /* ── Malabar Verdigris & Limestone (Light Mode) ────────────────────────── */
+  --color-primary: #00443d;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #135d54;
+  --color-on-primary-container: #91d3c8;
+
+  --color-secondary: #835425;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ffbf87;
+  --color-on-secondary-container: #7a4b1e;
+
+  --color-tertiary: #094252;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #29596a;
+  --color-on-tertiary-container: #9fcee2;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad5;
+  --color-on-error-container: #930009;
+
+  --color-background: #f8faf7;
+  --color-on-background: #191c1b;
+  --color-surface: #f8faf7;
+  --color-surface-dim: #d8dbd8;
+  --color-surface-bright: #f8faf7;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f2f4f1;
+  --color-surface-container: #eceeec;
+  --color-surface-container-high: #e7e9e6;
+  --color-surface-container-highest: #e1e3e0;
+  --color-on-surface: #191c1b;
+  --color-surface-variant: #dbe5e1;
+  --color-on-surface-variant: #3f4946;
+  --color-outline: #6f7977;
+  --color-outline-variant: #bfc9c5;
+
+  --color-inverse-surface: #2e3130;
+  --color-inverse-on-surface: #eff1ef;
+  --color-inverse-primary: #90d3c7;
+
+  /* ── Semantic Status Tokens (Light Mode) ───────────────────────────────── */
+  --color-paid: #006b56;
+  --color-on-paid: #ffffff;
+  --color-paid-container: #7ef8d5;
+  --color-on-paid-container: #002018;
+
+  --color-partial: #00687b;
+  --color-on-partial: #ffffff;
+  --color-partial-container: #adecff;
+  --color-on-partial-container: #001f26;
+
+  --color-due: #805600;
+  --color-on-due: #ffffff;
+  --color-due-container: #ffddaf;
+  --color-on-due-container: #281800;
+
+  --color-overdue: #b22b11;
+  --color-on-overdue: #ffffff;
+  --color-overdue-container: #ffdad3;
+  --color-on-overdue-container: #3e0500;
+
+  --color-vacant: #805600;
+  --color-on-vacant: #ffffff;
+  --color-vacant-container: #ffddb0;
+  --color-on-vacant-container: #281800;
+
+  --color-occupied: #006b60;
+  --color-on-occupied: #ffffff;
+  --color-occupied-container: #74f8e5;
+  --color-on-occupied-container: #00201c;
+
+  --color-maintenance: #805600;
+  --color-on-maintenance: #ffffff;
+  --color-maintenance-container: #ffddaf;
+  --color-on-maintenance-container: #281800;
+
+  /* ── Backward-Compatible Brand Scale (mapped to Verdigris Pine) ────────── */
+  --color-brand-50: #eff7f5;
+  --color-brand-100: #dbe5e1;
+  --color-brand-200: #b8d8d2;
+  --color-brand-300: #90d3c7;
+  --color-brand-400: #4ca99b;
+  --color-brand-500: #1d7a6e;
+  --color-brand-600: #135d54;
+  --color-brand-700: #00443d;
+  --color-brand-800: #003731;
+  --color-brand-900: #002924;
+  --color-brand-950: #001a17;
+
+  /* ── Backward-Compatible Semantic Aliases (Light Mode) ─────────────────── */
+  --color-semantic-bg: var(--color-background);
+  --color-semantic-surface: var(--color-surface-container-lowest);
+  --color-semantic-surface-elevated: var(--color-surface-container-lowest);
+  --color-semantic-surface-muted: var(--color-surface-container-low);
+  --color-semantic-border: var(--color-outline-variant);
+  --color-semantic-border-strong: var(--color-outline);
+  --color-semantic-text: var(--color-on-surface);
+  --color-semantic-text-muted: var(--color-on-surface-variant);
+  --color-semantic-text-subtle: var(--color-outline);
+  --color-semantic-primary: var(--color-primary);
+  --color-semantic-primary-hover: var(--color-primary-container);
+  --color-semantic-primary-text: var(--color-on-primary);
+  --color-semantic-primary-soft-bg: var(--color-surface-variant);
+  --color-semantic-primary-soft-text: var(--color-primary);
+  --color-semantic-link: var(--color-primary);
+  --color-semantic-success: var(--color-paid);
+  --color-semantic-warning: var(--color-due);
+  --color-semantic-danger: var(--color-error);
+  --color-semantic-danger-bg: var(--color-error);
+  --color-semantic-danger-text: var(--color-on-error);
+  --color-semantic-info: var(--color-partial);
+  --color-semantic-focus-ring: var(--color-primary);
+
+  --status-paid-bg: var(--color-paid-container);
+  --status-paid-fg: var(--color-on-paid-container);
+  --status-partial-bg: var(--color-partial-container);
+  --status-partial-fg: var(--color-on-partial-container);
+  --status-due-bg: var(--color-due-container);
+  --status-due-fg: var(--color-on-due-container);
+  --status-overdue-bg: var(--color-overdue-container);
+  --status-overdue-fg: var(--color-on-overdue-container);
+  --status-vacant-bg: var(--color-vacant-container);
+  --status-vacant-fg: var(--color-on-vacant-container);
+  --status-occupied-bg: var(--color-occupied-container);
+  --status-occupied-fg: var(--color-on-occupied-container);
+  --status-maintenance-bg: var(--color-maintenance-container);
+  --status-maintenance-fg: var(--color-on-maintenance-container);
+
+  /* ── Typography ────────────────────────────────────────────────────────── */
+  --font-family-display: 'Syne', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-sans: 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -121,31 +160,45 @@
   --line-height-tight: 1.2;
   --line-height-snug: 1.35;
   --line-height-normal: 1.5;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+
+  /* ── Shapes (Architectural 4px default) ────────────────────────────────── */
+  --radius-sm: 2px;
+  --radius-default: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
   --radius-full: 9999px;
-  --space-0: 0px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 16px 32px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
-  --motion-duration-fast: 150ms;
-  --motion-duration-normal: 220ms;
+
+  /* ── Spacing ───────────────────────────────────────────────────────────── */
+  --space-gutter-xs: 4px;
+  --space-gutter-sm: 8px;
+  --space-gutter-md: 16px;
+  --space-gutter-lg: 24px;
+  --space-gutter-xl: 32px;
+  --space-section: 40px;
+  --space-page-margin: 32px;
+
+  /* ── Elevation (Flat Paper Layering; soft mineral shadow only for overlays) */
+  --shadow-sm: none;
+  --shadow-md: 0 4px 12px -2px rgba(25, 28, 27, 0.08), 0 1px 3px 0 rgba(25, 28, 27, 0.05);
+  --shadow-lg: 0 14px 28px -6px rgba(25, 28, 27, 0.14), 0 4px 10px -2px rgba(25, 28, 27, 0.06);
+
+  /* ── Motion (Crisp 120ms architectural transitions) ──────────────────────── */
+  --motion-duration-state-change: 120ms;
+  --motion-duration-surface-enter: 240ms;
+  --motion-duration-surface-exit: 160ms;
+  --motion-duration-fast: 120ms;
+  --motion-duration-normal: 240ms;
   --motion-duration-slow: 360ms;
-  --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --motion-easing-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --motion-easing-state-change: ease-out;
+  --motion-easing-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --motion-easing-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+  --motion-easing-standard: ease-out;
+  --motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-easing-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /* ── Z-Index Layers ────────────────────────────────────────────────────── */
   --z-base: 0;
   --z-sticky: 20;
   --z-nav: 30;
@@ -157,40 +210,109 @@
 .dark,
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-semantic-bg: #090d16;
-  --color-semantic-surface: #0f172a;
-  --color-semantic-surface-elevated: #1e293b;
-  --color-semantic-surface-muted: #162033;
-  --color-semantic-border: #273549;
-  --color-semantic-border-strong: #64748b;
-  --color-semantic-text: #f8fafc;
-  --color-semantic-text-muted: #94a3b8;
-  --color-semantic-text-subtle: #8899b0;
-  --color-semantic-primary: #5b54f0;
-  --color-semantic-primary-hover: #4f46e5;
-  --color-semantic-primary-text: #ffffff;
-  --color-semantic-primary-soft-bg: #1e1b4b;
-  --color-semantic-primary-soft-text: #c7d2fe;
-  --color-semantic-link: #a5b4fc;
-  --color-semantic-success: #34d399;
-  --color-semantic-warning: #fbbf24;
-  --color-semantic-danger: #fb7185;
-  --color-semantic-danger-bg: #e11d48;
-  --color-semantic-danger-text: #ffffff;
-  --color-semantic-info: #38bdf8;
-  --color-semantic-focus-ring: #818cf8;
-  --status-paid-bg: #064e3b;
-  --status-paid-fg: #a7f3d0;
-  --status-partial-bg: #0c4a6e;
-  --status-partial-fg: #bae6fd;
-  --status-due-bg: #78350f;
-  --status-due-fg: #fde68a;
-  --status-overdue-bg: #881337;
-  --status-overdue-fg: #fecdd3;
-  --status-vacant-bg: #1e293b;
-  --status-vacant-fg: #cbd5e1;
-  --status-occupied-bg: #312e81;
-  --status-occupied-fg: #c7d2fe;
-  --status-maintenance-bg: #451a03;
-  --status-maintenance-fg: #fcd34d;
+
+  /* ── Malabar Verdigris & Limestone (Dark Mode) ─────────────────────────── */
+  --color-primary: #90d3c7;
+  --color-on-primary: #003731;
+  --color-primary-container: #135d54;
+  --color-on-primary-container: #91d3c8;
+
+  --color-secondary: #f9ba82;
+  --color-on-secondary: #4c2700;
+  --color-secondary-container: #683d0f;
+  --color-on-secondary-container: #e6a872;
+
+  --color-tertiary: #9ecee1;
+  --color-on-tertiary: #003544;
+  --color-tertiary-container: #29596a;
+  --color-on-tertiary-container: #9fcee2;
+
+  --color-error: #ffb4ab;
+  --color-on-error: #690004;
+  --color-error-container: #930009;
+  --color-on-error-container: #ffdad5;
+
+  --color-background: #111413;
+  --color-on-background: #e1e3e0;
+  --color-surface: #111413;
+  --color-surface-dim: #111413;
+  --color-surface-bright: #373a38;
+  --color-surface-container-lowest: #0c0f0e;
+  --color-surface-container-low: #191c1b;
+  --color-surface-container: #1d201f;
+  --color-surface-container-high: #272b29;
+  --color-surface-container-highest: #323534;
+  --color-on-surface: #e1e3e0;
+  --color-surface-variant: #3f4946;
+  --color-on-surface-variant: #bfc9c5;
+  --color-outline: #899390;
+  --color-outline-variant: #3f4946;
+
+  --color-inverse-surface: #e1e3e0;
+  --color-inverse-on-surface: #2e3130;
+  --color-inverse-primary: #23695f;
+
+  /* ── Semantic Status Tokens (Dark Mode) ────────────────────────────────── */
+  --color-paid: #5fdbb9;
+  --color-on-paid: #00382c;
+  --color-paid-container: #005140;
+  --color-on-paid-container: #7ef8d5;
+
+  --color-partial: #56d6f5;
+  --color-on-partial: #003641;
+  --color-partial-container: #004e5d;
+  --color-on-partial-container: #adecff;
+
+  --color-due: #fdba4b;
+  --color-on-due: #442c00;
+  --color-due-container: #614000;
+  --color-on-due-container: #ffddaf;
+
+  --color-overdue: #ffb4a4;
+  --color-on-overdue: #640c00;
+  --color-overdue-container: #8d1500;
+  --color-on-overdue-container: #ffdad3;
+
+  --color-vacant: #feba4b;
+  --color-on-vacant: #442c00;
+  --color-vacant-container: #614000;
+  --color-on-vacant-container: #ffddb0;
+
+  --color-occupied: #54dbc9;
+  --color-on-occupied: #003731;
+  --color-occupied-container: #005048;
+  --color-on-occupied-container: #74f8e5;
+
+  --color-maintenance: #fdba4a;
+  --color-on-maintenance: #442c00;
+  --color-maintenance-container: #614000;
+  --color-on-maintenance-container: #ffddaf;
+
+  /* ── Backward-Compatible Semantic Aliases (Dark Mode) ──────────────────── */
+  --color-semantic-bg: var(--color-background);
+  --color-semantic-surface: var(--color-surface-container-low);
+  --color-semantic-surface-elevated: var(--color-surface-container);
+  --color-semantic-surface-muted: var(--color-surface-container);
+  --color-semantic-border: var(--color-outline-variant);
+  --color-semantic-border-strong: var(--color-outline);
+  --color-semantic-text: var(--color-on-surface);
+  --color-semantic-text-muted: var(--color-on-surface-variant);
+  --color-semantic-text-subtle: var(--color-outline);
+  --color-semantic-primary: var(--color-primary);
+  --color-semantic-primary-hover: #74c4b6;
+  --color-semantic-primary-text: var(--color-on-primary);
+  --color-semantic-primary-soft-bg: var(--color-primary-container);
+  --color-semantic-primary-soft-text: var(--color-on-primary-container);
+  --color-semantic-link: var(--color-primary);
+  --color-semantic-success: var(--color-paid);
+  --color-semantic-warning: var(--color-due);
+  --color-semantic-danger: var(--color-error);
+  --color-semantic-danger-bg: var(--color-error-container);
+  --color-semantic-danger-text: var(--color-on-error-container);
+  --color-semantic-info: var(--color-partial);
+  --color-semantic-focus-ring: var(--color-primary);
+
+  --shadow-sm: none;
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.36), 0 1px 3px 0 rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 16px 32px -6px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.3);
 }

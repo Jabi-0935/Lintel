@@ -118,14 +118,17 @@ export function BulkUnitsSheet({
         {submitError && (
           <div
             role="alert"
-            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+            className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
           >
             {submitError}
           </div>
         )}
 
         <div className="space-y-1.5">
-          <label htmlFor="bulk-flat-names" className="text-sm font-medium text-text">
+          <label
+            htmlFor="bulk-flat-names"
+            className="font-label text-label-lg font-medium text-on-surface"
+          >
             Flat names / numbers
           </label>
           <textarea
@@ -133,15 +136,15 @@ export function BulkUnitsSheet({
             rows={3}
             placeholder="e.g. 3A, 3B, 3C, 3D (comma or line separated)"
             aria-invalid={Boolean(form.formState.errors.namesRaw) || undefined}
-            className="w-full rounded-md border border-border-strong/60 bg-surface px-3 py-2 text-base sm:text-sm text-text placeholder:text-text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus-ring/25"
+            className="w-full rounded border border-outline-variant bg-surface-container-lowest px-3 py-2 font-mono text-base sm:text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
             {...form.register('namesRaw')}
           />
           {form.formState.errors.namesRaw ? (
-            <p role="alert" className="text-xs font-medium text-danger">
+            <p role="alert" className="font-body text-label-sm font-medium text-error">
               {form.formState.errors.namesRaw.message}
             </p>
           ) : (
-            <p className="text-xs text-text-muted">
+            <p className="font-body text-label-sm text-on-surface-variant">
               Separate flat names with commas or new lines. All flats share the rent and specs
               below.
             </p>
@@ -153,13 +156,15 @@ export function BulkUnitsSheet({
               {parsedNames.slice(0, 8).map((name) => (
                 <span
                   key={name}
-                  className="rounded-md border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-text"
+                  className="rounded border border-outline-variant bg-surface-container-low px-2 py-0.5 font-mono text-mono-sm text-on-surface"
                 >
                   {name}
                 </span>
               ))}
               {parsedNames.length > 8 && (
-                <span className="text-xs text-text-muted">+{parsedNames.length - 8} more</span>
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  +{parsedNames.length - 8} more
+                </span>
               )}
             </div>
           )}

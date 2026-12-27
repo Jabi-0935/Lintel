@@ -23,15 +23,15 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        'flex flex-col items-center justify-center rounded-lg border border-border bg-surface px-6 py-8 text-center shadow-sm',
+        'flex flex-col items-center justify-center rounded border border-outline-variant bg-surface-container-lowest px-6 py-8 text-center',
         className
       )}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-status-overdue-bg text-status-overdue-fg">
+      <div className="flex h-12 w-12 items-center justify-center rounded bg-overdue-container text-overdue-on-container">
         <AlertCircle className="h-6 w-6" aria-hidden="true" />
       </div>
-      <h2 className="mt-3 text-base font-semibold text-text">{title}</h2>
-      <p className="mt-1 max-w-sm text-sm text-text-muted">
+      <h2 className="mt-3 font-headline text-title-lg text-on-surface">{title}</h2>
+      <p className="mt-1 max-w-sm font-body text-body-md text-on-surface-variant">
         {message}
         {requestId ? ` (Request ID: ${requestId})` : ''}
       </p>

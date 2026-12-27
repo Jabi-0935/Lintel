@@ -15,7 +15,7 @@ export function StickyActionBar({
   return (
     <div
       className={cn(
-        'fixed inset-x-0 z-sticky border-t border-border bg-surface/95 backdrop-blur-md px-4 py-3 lg:static lg:border-t-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none',
+        'fixed inset-x-0 z-sticky border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur-sm px-4 py-3 lg:static lg:border-t-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none',
         withTabBarOffset
           ? 'bottom-[calc(64px+env(safe-area-inset-bottom))] lg:bottom-auto'
           : 'bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]',

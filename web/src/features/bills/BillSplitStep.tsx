@@ -83,17 +83,19 @@ export function BillSplitStep({
   return (
     <div className="space-y-4">
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-text">
+        <p className="font-title text-title-md text-on-surface">
           Split <MoneyText paise={amountPaise} size="sm" /> across {propertyName || 'property'}
         </p>
-        <p className="text-xs text-text-muted">{SPLIT_MODE_DESCRIPTIONS[splitMode]}</p>
+        <p className="font-body text-label-sm text-on-surface-variant">
+          {SPLIT_MODE_DESCRIPTIONS[splitMode]}
+        </p>
       </div>
 
       {/* 3-way split mode segmented selector */}
       <div
         role="radiogroup"
         aria-label="Split mode"
-        className="grid grid-cols-3 gap-2 rounded-lg bg-surface-muted p-1"
+        className="grid grid-cols-3 gap-1.5 rounded border border-outline-variant bg-surface-container-low p-1"
       >
         {SPLIT_MODES.map((mode) => {
           const active = splitMode === mode;
@@ -105,10 +107,10 @@ export function BillSplitStep({
               aria-checked={active}
               onClick={() => onChangeSplitMode(mode)}
               className={cn(
-                'min-h-[40px] rounded-md px-2.5 py-2 text-xs font-semibold transition-all',
+                'min-h-[40px] rounded px-2.5 py-2 font-label text-label-sm transition-colors duration-state-change ease-state-change',
                 active
-                  ? 'bg-surface text-primary shadow-sm ring-1 ring-primary/30'
-                  : 'text-text-muted hover:text-text'
+                  ? 'bg-primary text-on-primary'
+                  : 'text-on-surface-variant hover:text-on-surface'
               )}
             >
               {SPLIT_MODE_LABELS[mode]}
@@ -122,10 +124,10 @@ export function BillSplitStep({
         <div
           role={manualOverPaise > 0 ? 'alert' : 'status'}
           className={cn(
-            'flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-xs',
+            'flex items-center justify-between gap-3 rounded border px-3.5 py-2.5 font-body text-label-sm',
             manualOverPaise > 0
-              ? 'border-danger/40 bg-status-overdue-bg text-status-overdue-fg'
-              : 'border-border bg-surface-subtle text-text'
+              ? 'border-overdue/40 bg-overdue-container text-overdue-on-container'
+              : 'border-outline-variant bg-surface-container-low text-on-surface'
           )}
         >
           <span className="font-medium">
@@ -135,11 +137,11 @@ export function BillSplitStep({
                 ? 'Full bill assigned to flats'
                 : 'Remaining (owner absorbed)'}
           </span>
-          <span className="font-semibold tabular-nums">
+          <span className="font-mono text-mono-sm font-semibold tabular-nums">
             {manualOverPaise > 0 ? (
               formatMoney(totalManualAssignedPaise)
             ) : manualRemainingPaise === 0 ? (
-              <span className="inline-flex items-center gap-1 text-status-paid-fg">
+              <span className="inline-flex items-center gap-1 text-paid">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {formatMoney(0)}
               </span>
@@ -156,7 +158,7 @@ export function BillSplitStep({
           {(preview.warnings ?? []).map((warning) => (
             <div
               key={warning}
-              className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-status-due-bg/60 px-3.5 py-2.5 text-xs text-status-due-fg"
+              className="flex items-start gap-2.5 rounded border border-due/30 bg-due-container px-3.5 py-2.5 font-body text-label-sm text-due-on-container"
             >
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{warning}</span>
@@ -173,28 +175,31 @@ export function BillSplitStep({
           onRetry={onRetryPreview}
         />
       ) : isPreviewLoading && !preview ? (
-        <div className="rounded-lg border border-border bg-surface">
+        <div className="rounded border border-outline-variant bg-surface-container-lowest">
           <ListRowSkeleton />
           <ListRowSkeleton />
         </div>
       ) : splitMode === 'owner_pays' ? (
-        <div className="rounded-lg border border-border bg-surface-subtle p-4 space-y-2">
+        <div className="rounded border border-outline-variant bg-surface-container-low p-gutter-md space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-medium text-text">Owner absorbs full bill</span>
+            <span className="font-title text-title-md text-on-surface">
+              Owner absorbs full bill
+            </span>
             <MoneyText paise={preview?.owner_absorbed_paise ?? amountPaise} size="md" />
           </div>
-          <p className="text-xs text-text-muted">
+          <p className="font-body text-label-sm text-on-surface-variant">
             No utility charges will be created on any tenant&apos;s ledger.
           </p>
         </div>
       ) : splitMode === 'manual' ? (
         <div className="space-y-2.5">
           {eligibleUnits.length === 0 ? (
-            <div className="flex items-start gap-2.5 rounded-lg border border-border bg-surface-subtle p-3.5 text-xs text-text-muted">
+            <div className="flex items-start gap-2.5 rounded border border-outline-variant bg-surface-container-low p-3.5 font-body text-label-sm text-on-surface-variant">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 No occupied flats found for this billing period. Saving will record the full{' '}
-                {formatMoney(amountPaise)} as owner absorbed.
+                <span className="font-mono tabular-nums">{formatMoney(amountPaise)}</span> as owner
+                absorbed.
               </span>
             </div>
           ) : (
@@ -204,13 +209,13 @@ export function BillSplitStep({
                 return (
                   <div
                     key={unitShare.unit_id}
-                    className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2 rounded border border-outline-variant bg-surface-container-lowest p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-text truncate">
+                      <p className="font-title text-title-md text-on-surface truncate">
                         {unitShare.unit_name}
                       </p>
-                      <p className="text-xs text-text-muted truncate">
+                      <p className="font-body text-label-sm text-on-surface-variant truncate">
                         {unitShare.tenant_name || 'Active tenant'}
                       </p>
                     </div>
@@ -232,13 +237,15 @@ export function BillSplitStep({
               {excludedUnits.map((unit) => (
                 <div
                   key={unit.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-surface-subtle px-3.5 py-2.5 text-xs text-text-muted"
+                  className="flex items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low px-3.5 py-2.5 font-body text-label-sm text-on-surface-variant"
                 >
                   <span className="truncate">
                     {unit.name} ·{' '}
                     {unit.under_maintenance ? 'Maintenance (excluded)' : 'Vacant (excluded)'}
                   </span>
-                  <span className="tabular-nums font-medium">{formatMoney(0)}</span>
+                  <span className="font-mono text-mono-sm tabular-nums font-medium">
+                    {formatMoney(0)}
+                  </span>
                 </div>
               ))}
             </div>
@@ -247,23 +254,25 @@ export function BillSplitStep({
       ) : (
         <div className="space-y-2">
           {previewShares.length === 0 ? (
-            <div className="flex items-start gap-2.5 rounded-lg border border-border bg-surface-subtle p-3.5 text-xs text-text-muted">
+            <div className="flex items-start gap-2.5 rounded border border-outline-variant bg-surface-container-low p-3.5 font-body text-label-sm text-on-surface-variant">
               <Users className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 No occupied flats during this period. The full{' '}
-                <strong className="text-text">{formatMoney(amountPaise)}</strong> will be recorded
-                as owner absorbed.
+                <strong className="font-mono tabular-nums text-on-surface">
+                  {formatMoney(amountPaise)}
+                </strong>{' '}
+                will be recorded as owner absorbed.
               </span>
             </div>
           ) : (
-            <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="divide-y divide-outline-variant overflow-hidden rounded border border-outline-variant bg-surface-container-lowest">
               {previewShares.map((share) => (
                 <div
                   key={share.unit_id}
                   className="flex items-center justify-between gap-3 px-3.5 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-text truncate">
+                    <p className="font-title text-title-md text-on-surface truncate">
                       {share.unit_name}
                       {share.tenant_name ? ` · ${share.tenant_name}` : ''}
                     </p>
@@ -274,13 +283,13 @@ export function BillSplitStep({
               {excludedUnits.map((unit) => (
                 <div
                   key={unit.id}
-                  className="flex items-center justify-between gap-3 bg-surface-subtle/60 px-3.5 py-2.5 text-xs text-text-muted"
+                  className="flex items-center justify-between gap-3 bg-surface-container-low px-3.5 py-2.5 font-body text-label-sm text-on-surface-variant"
                 >
                   <span className="truncate">
                     {unit.name} ·{' '}
                     {unit.under_maintenance ? 'Maintenance (excluded)' : 'Vacant (excluded)'}
                   </span>
-                  <span className="tabular-nums">{formatMoney(0)}</span>
+                  <span className="font-mono text-mono-sm tabular-nums">{formatMoney(0)}</span>
                 </div>
               ))}
             </div>
@@ -289,7 +298,7 @@ export function BillSplitStep({
       )}
 
       {isPreviewFetching && (
-        <p className="text-[11px] text-text-muted" aria-live="polite">
+        <p className="font-label text-label-sm text-on-surface-variant" aria-live="polite">
           Updating live split preview...
         </p>
       )}

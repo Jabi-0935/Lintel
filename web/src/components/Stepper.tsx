@@ -21,15 +21,15 @@ export function Stepper({ steps, currentStep, className }: StepperProps) {
     <div className={cn('w-full', className)}>
       {/* Mobile compact stepper */}
       <div className="lg:hidden">
-        <div className="flex items-center justify-between text-xs font-medium text-text-muted">
+        <div className="flex items-center justify-between font-label text-label-sm text-on-surface-variant">
           <span>
             Step {safeIndex + 1} of {steps.length}
           </span>
-          {current && <span className="font-semibold text-text">{current.label}</span>}
+          {current && <span className="font-semibold text-on-surface">{current.label}</span>}
         </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-surface-container">
           <div
-            className="h-full rounded-full bg-primary transition-all duration-normal ease-standard"
+            className="h-full rounded-sm bg-primary transition-all duration-surface-enter ease-surface-enter"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -44,23 +44,26 @@ export function Stepper({ steps, currentStep, className }: StepperProps) {
             <li key={step.id} className="flex items-center gap-2 flex-1 min-w-0">
               <div
                 className={cn(
-                  'flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold shrink-0 transition-colors',
-                  isCompleted && 'bg-primary text-primary-text',
-                  isCurrent && 'bg-primary-soft text-primary-soft-text ring-2 ring-primary',
-                  !isCompleted && !isCurrent && 'bg-surface-muted text-text-muted'
+                  'flex h-7 w-7 items-center justify-center rounded font-mono text-xs font-semibold shrink-0 transition-colors duration-state-change',
+                  isCompleted && 'bg-primary text-on-primary',
+                  isCurrent &&
+                    'bg-surface-variant text-primary border border-primary dark:bg-primary-container dark:text-on-primary-container',
+                  !isCompleted &&
+                    !isCurrent &&
+                    'bg-surface-container-low text-on-surface-variant border border-outline-variant'
                 )}
               >
                 {isCompleted ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : idx + 1}
               </div>
               <span
                 className={cn(
-                  'text-sm truncate',
-                  isCurrent ? 'font-semibold text-text' : 'text-text-muted'
+                  'font-label text-sm truncate',
+                  isCurrent ? 'font-semibold text-on-surface' : 'text-on-surface-variant'
                 )}
               >
                 {step.label}
               </span>
-              {idx < steps.length - 1 && <div className="h-px flex-1 bg-border" />}
+              {idx < steps.length - 1 && <div className="h-px flex-1 bg-outline-variant" />}
             </li>
           );
         })}

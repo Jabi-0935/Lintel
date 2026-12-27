@@ -125,7 +125,7 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
         {formError && (
           <div
             role="alert"
-            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+            className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
           >
             {formError}
           </div>
@@ -143,7 +143,9 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
           name="last_period_mode"
           render={({ field }) => (
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-text">Last rent period treatment</legend>
+              <legend className="font-label text-label-lg font-medium text-on-surface">
+                Last rent period treatment
+              </legend>
               <div className="space-y-2">
                 {LAST_PERIOD_OPTIONS.map((opt) => {
                   const selected = field.value === opt.value;
@@ -151,10 +153,10 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
                     <label
                       key={opt.value}
                       className={cn(
-                        'flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors',
+                        'flex items-start gap-3 rounded border p-3 cursor-pointer transition-colors duration-state-change ease-state-change',
                         selected
-                          ? 'border-primary bg-primary-soft/40 ring-1 ring-primary'
-                          : 'border-border bg-surface hover:border-brand-300'
+                          ? 'border-primary bg-surface-container-low ring-1 ring-primary'
+                          : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low'
                       )}
                     >
                       <input
@@ -166,8 +168,10 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
                         className="mt-1 h-4 w-4 accent-primary"
                       />
                       <div>
-                        <p className="text-sm font-semibold text-text">{opt.title}</p>
-                        <p className="mt-0.5 text-xs text-text-muted leading-relaxed">
+                        <p className="font-title text-body-md font-semibold text-on-surface">
+                          {opt.title}
+                        </p>
+                        <p className="mt-0.5 font-body text-label-sm text-on-surface-variant leading-relaxed">
                           {opt.description}
                         </p>
                       </div>
@@ -179,7 +183,7 @@ export function EndTenancySheet({ open, onOpenChange, tenancy }: EndTenancySheet
           )}
         />
 
-        <p className="rounded-md bg-surface-muted px-3 py-2 text-xs text-text-muted leading-relaxed">
+        <p className="rounded border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-label-sm text-on-surface-variant leading-relaxed">
           Ending this tenancy marks the flat vacant while preserving history. To calculate deposit
           deductions and final refund, use Move-out Settlement.
         </p>

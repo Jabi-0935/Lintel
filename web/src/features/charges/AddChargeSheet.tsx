@@ -176,8 +176,8 @@ export function AddChargeSheet({
         )}
 
         <div className="space-y-1.5">
-          <span className="text-sm font-medium text-text">Charge type</span>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Charge type">
+          <span className="font-label text-label-lg text-on-surface">Charge type</span>
+          <div className="grid grid-cols-2 gap-gutter-sm" role="radiogroup" aria-label="Charge type">
             {(
               [
                 { value: 'late_fee', label: 'Late Fee' },
@@ -204,10 +204,10 @@ export function AddChargeSheet({
                     }
                   }}
                   className={cn(
-                    'min-h-[44px] rounded-md border px-3 py-2 text-sm font-semibold transition-colors',
+                    'min-h-[44px] rounded border px-3 py-2 font-label text-label-lg transition-colors duration-state-change ease-state-change',
                     active
-                      ? 'border-primary bg-primary-soft text-primary-soft-text'
-                      : 'border-border bg-surface text-text hover:bg-surface-muted'
+                      ? 'border-primary bg-primary text-on-primary'
+                      : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                   )}
                 >
                   {opt.label}
@@ -250,7 +250,7 @@ export function AddChargeSheet({
         {serverError && (
           <div
             role="alert"
-            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+            className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
           >
             {serverError}
           </div>

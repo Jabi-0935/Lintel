@@ -41,12 +41,12 @@ export function SearchInput({
   return (
     <div
       className={cn(
-        'relative flex items-center min-h-[44px] rounded-md border border-border-strong/80 hover:border-border-strong bg-surface transition-colors',
-        'focus-within:border-primary focus-within:ring-2 focus-within:ring-focus-ring/25',
+        'relative flex items-center min-h-[44px] rounded border border-outline-variant hover:border-outline bg-surface-container-lowest transition-colors duration-state-change ease-state-change',
+        'focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
         containerClassName
       )}
     >
-      <Search className="ml-3 h-4 w-4 text-text-muted shrink-0" aria-hidden="true" />
+      <Search className="ml-3 h-4 w-4 text-on-surface-variant shrink-0" aria-hidden="true" />
       <input
         type="search"
         aria-label={ariaLabel}
@@ -57,7 +57,7 @@ export function SearchInput({
           onChange(e.target.value);
         }}
         className={cn(
-          'w-full min-h-[42px] bg-transparent px-2.5 text-base sm:text-sm text-text placeholder:text-text-subtle focus:outline-none',
+          'w-full min-h-[42px] bg-transparent px-2.5 font-body text-base sm:text-body-md text-on-surface placeholder:text-outline focus:outline-none',
           '[&::-webkit-search-cancel-button]:hidden',
           className
         )}
@@ -72,7 +72,7 @@ export function SearchInput({
             onChange('');
             onDebouncedChange?.('');
           }}
-          className="flex h-11 w-11 items-center justify-center text-text-muted hover:text-text shrink-0"
+          className="flex h-11 w-11 items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors duration-state-change shrink-0"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

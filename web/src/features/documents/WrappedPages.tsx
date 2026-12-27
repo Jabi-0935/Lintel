@@ -90,7 +90,7 @@ export function PropertyDetailWithDocumentsPage() {
     <>
       <PropertyDetailPage />
       {property && (
-        <div className="mx-auto max-w-[1200px] px-4 pb-8 lg:px-7">
+        <div className="mx-auto max-w-[1160px] px-4 pb-gutter-xl lg:px-page-margin">
           <DocumentsSection
             refKind="property"
             refId={property.id}
@@ -116,7 +116,7 @@ export function UnitDetailWithDocumentsPage() {
     <>
       <UnitDetailWithTenanciesPage />
       {unit && (
-        <div className="mx-auto max-w-[1200px] px-4 pb-8 lg:px-7">
+        <div className="mx-auto max-w-[1160px] px-4 pb-gutter-xl lg:px-page-margin">
           <DocumentsSection
             refKind="unit"
             refId={unit.id}

@@ -15,8 +15,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       <Input
         ref={ref}
         type="date"
-        leftAdornment={<Calendar className="h-4 w-4 text-text-muted" aria-hidden="true" />}
-        className={cn('tabular-nums', className)}
+        leftAdornment={<Calendar className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />}
+        className={cn('font-mono tabular-nums', className)}
         {...props}
       />
     );

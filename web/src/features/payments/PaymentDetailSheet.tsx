@@ -50,17 +50,22 @@ export function DefaultPaymentProofSlot({ payment }: { payment: PaymentOut }) {
   return (
     <div
       data-slot="payment-proof"
-      className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4"
+      className="flex items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-lowest p-gutter-md"
     >
       <div className="min-w-0">
-        <h4 className="text-sm font-semibold text-text">Payment Proof</h4>
-        <p className="mt-0.5 text-xs text-text-muted">
-          {payment.proof_document_id
-            ? `Document attached (${payment.proof_document_id})`
-            : 'No screenshot or receipt attached.'}
+        <h4 className="font-title text-title-md text-on-surface">Payment Proof</h4>
+        <p className="mt-0.5 font-body text-label-sm text-on-surface-variant">
+          {payment.proof_document_id ? (
+            <>
+              Document attached (
+              <span className="font-mono text-mono-sm">{payment.proof_document_id}</span>)
+            </>
+          ) : (
+            'No screenshot or receipt attached.'
+          )}
         </p>
       </div>
-      <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-text-muted shrink-0">
+      <span className="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-low px-2.5 py-1.5 font-label text-label-sm text-on-surface-variant shrink-0">
         <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
         Optional
       </span>
@@ -262,7 +267,7 @@ export function PaymentDetailSheet({
       footer={footer}
     >
       {paymentQuery.isPending && !payment ? (
-        <div className="rounded-lg border border-border bg-surface">
+        <div className="rounded border border-outline-variant bg-surface-container-lowest">
           <ListRowSkeleton />
           <ListRowSkeleton />
         </div>
@@ -278,21 +283,27 @@ export function PaymentDetailSheet({
           }}
         />
       ) : payment ? (
-        <div className="space-y-4">
+        <div className="space-y-gutter-md">
           {mode === 'view' && (
             <>
-              <div className="rounded-lg border border-border bg-surface-subtle p-4 space-y-2.5">
+              <div className="rounded border border-outline-variant bg-surface-container-low p-gutter-md space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-text-muted">
+                    <span className="font-label text-label-sm text-on-surface-variant">
                       Payment · {PAYMENT_MODE_FULL_LABELS[payment.mode]}
-                      {payment.reference ? ` · Ref ${payment.reference}` : ''}
+                      {payment.reference ? (
+                        <>
+                          {' '}
+                          ·{' '}
+                          <span className="font-mono text-mono-sm">Ref {payment.reference}</span>
+                        </>
+                      ) : null}
                     </span>
                     {payment.is_edited && (
                       <button
                         type="button"
                         onClick={() => setMode('history')}
-                        className="inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        className="inline-flex items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         aria-label="View payment edit history"
                       >
                         <Badge tone="neutral">Edited</Badge>
@@ -311,41 +322,48 @@ export function PaymentDetailSheet({
                   tone={isCancelled ? 'muted' : 'positive'}
                 />
 
-                <p className="text-xs text-text-muted">
+                <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                   Paid on {formatDate(payment.paid_on)}
                   {payment.tenant_name ? ` · ${payment.tenant_name}` : ''}
                 </p>
 
                 {payment.notes && (
-                  <p className="pt-1 text-xs text-text-muted border-t border-border">
+                  <p className="pt-2 font-body text-label-sm text-on-surface-variant border-t border-outline-variant">
                     {payment.notes}
                   </p>
                 )}
 
                 {isCancelled && (
-                  <div className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs text-status-overdue-fg">
-                    Cancelled on {formatDate(payment.cancelled_at)}
+                  <div className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm text-overdue-on-container">
+                    Cancelled on{' '}
+                    <span className="font-mono tabular-nums">
+                      {formatDate(payment.cancelled_at)}
+                    </span>
                     {payment.cancel_reason ? ` · Reason: ${payment.cancel_reason}` : ''}
                   </div>
                 )}
               </div>
 
-              <div className="rounded-lg border border-border bg-surface p-4 space-y-2.5">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+              <div className="rounded border border-outline-variant bg-surface-container-lowest p-gutter-md space-y-2.5">
+                <h4 className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                   Allocations Breakdown
                 </h4>
                 {(payment.allocations ?? []).length === 0 && payment.unallocated_paise === 0 ? (
-                  <p className="text-xs text-text-muted">No active allocations.</p>
+                  <p className="font-body text-label-sm text-on-surface-variant">
+                    No active allocations.
+                  </p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="divide-y divide-outline-variant border-y border-outline-variant">
                     {(payment.allocations ?? []).map((alloc) => (
                       <li
                         key={alloc.charge_id}
-                        className="flex items-center justify-between gap-3 rounded-md bg-surface-muted px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-3 py-2.5 font-body text-label-sm"
                       >
                         <div className="min-w-0">
-                          <p className="font-medium text-text truncate">{alloc.charge_label}</p>
-                          <p className="text-[11px] text-text-muted">
+                          <p className="font-medium text-on-surface truncate">
+                            {alloc.charge_label}
+                          </p>
+                          <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                             Due {formatDate(alloc.due_date, { style: 'short' })}
                           </p>
                         </div>
@@ -353,7 +371,7 @@ export function PaymentDetailSheet({
                       </li>
                     ))}
                     {payment.unallocated_paise > 0 && (
-                      <li className="flex items-center justify-between gap-3 rounded-md bg-status-paid-bg px-3 py-2 text-xs text-status-paid-fg font-semibold">
+                      <li className="flex items-center justify-between gap-3 bg-paid-container/40 px-3 py-2.5 font-label text-label-sm text-paid-on-container">
                         <span>Remaining Credit Balance</span>
                         <MoneyText paise={payment.unallocated_paise} size="sm" tone="positive" />
                       </li>
@@ -368,12 +386,12 @@ export function PaymentDetailSheet({
                 <DefaultPaymentProofSlot payment={payment} />
               )}
 
-              <div className="rounded-lg border border-border bg-surface p-4 flex items-center justify-between gap-3">
+              <div className="rounded border border-outline-variant bg-surface-container-lowest p-gutter-md flex items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  <h4 className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                     Audit History
                   </h4>
-                  <p className="mt-0.5 text-xs text-text-muted">
+                  <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">
                     {payment.is_edited && payment.last_edited_at
                       ? `Last edited ${formatDate(payment.last_edited_at)}`
                       : `Recorded ${formatDate(payment.created_at)}`}
@@ -415,7 +433,7 @@ export function PaymentDetailSheet({
               />
 
               <div className="space-y-1.5">
-                <span className="text-sm font-medium text-text">Payment mode</span>
+                <span className="font-label text-label-lg text-on-surface">Payment mode</span>
                 <div
                   className="grid grid-cols-5 gap-1.5"
                   role="radiogroup"
@@ -431,10 +449,10 @@ export function PaymentDetailSheet({
                         aria-checked={active}
                         onClick={() => editForm.setValue('mode', m, { shouldValidate: true })}
                         className={cn(
-                          'min-h-[44px] rounded-md border px-2 py-2 text-xs font-semibold transition-colors',
+                          'min-h-[44px] rounded border px-2 py-2 font-label text-label-sm transition-colors duration-state-change ease-state-change',
                           active
-                            ? 'border-primary bg-primary-soft text-primary-soft-text'
-                            : 'border-border bg-surface text-text hover:bg-surface-muted'
+                            ? 'border-primary bg-primary text-on-primary'
+                            : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                         )}
                       >
                         {PAYMENT_MODE_LABELS[m]}
@@ -463,7 +481,7 @@ export function PaymentDetailSheet({
                 {...editForm.register('notes')}
               />
 
-              <p className="text-xs text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 Editing a payment deterministically reallocates all payments on this tenancy and
                 records an audit log entry.
               </p>
@@ -471,7 +489,7 @@ export function PaymentDetailSheet({
               {serverError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+                  className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
                 >
                   {serverError}
                 </div>
@@ -488,10 +506,10 @@ export function PaymentDetailSheet({
               className="space-y-4"
               noValidate
             >
-              <p className="text-sm text-text-muted">
+              <p className="font-body text-body-md text-on-surface-variant">
                 Cancelling this payment of{' '}
-                <MoneyText paise={payment.amount_paise} size="sm" className="text-text" /> will
-                recompute balances and mark affected charges as unpaid or partial.
+                <MoneyText paise={payment.amount_paise} size="sm" className="text-on-surface" />{' '}
+                will recompute balances and mark affected charges as unpaid or partial.
               </p>
               <Input
                 label="Cancellation reason"
@@ -502,7 +520,7 @@ export function PaymentDetailSheet({
               {serverError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+                  className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
                 >
                   {serverError}
                 </div>

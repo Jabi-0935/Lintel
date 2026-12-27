@@ -236,7 +236,7 @@ export function UploadDocumentSheet({
             }}
           />
         ) : (
-          <p className="rounded-lg border border-border bg-surface-subtle px-3.5 py-3 text-xs text-text-muted">
+          <p className="rounded border border-outline-variant bg-surface-container-low px-3.5 py-3 font-body text-label-sm text-on-surface-variant">
             Select a record above before choosing a file to upload.
           </p>
         )}

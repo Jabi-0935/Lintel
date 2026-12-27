@@ -349,20 +349,20 @@ export function MoveOutWizardPage() {
             </Link>
           }
         />
-        <div className="mx-auto max-w-[680px] px-4 py-6 lg:px-7">
+        <div className="mx-auto max-w-[680px] px-gutter-md py-gutter-lg lg:px-page-margin">
           <Card className="space-y-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-text-muted">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container-low text-on-surface-variant">
                 <Lock className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold text-text">
+                  <h2 className="font-headline text-title-lg text-on-surface">
                     {isSettled ? 'Tenancy Already Settled' : 'Tenancy Ended'}
                   </h2>
                   <StatusChip status="vacant" label="Read-only" />
                 </div>
-                <p className="text-sm text-text-muted leading-relaxed">
+                <p className="font-body text-body-md text-on-surface-variant leading-relaxed">
                   {isSettled
                     ? `This move-out settlement for ${unitLabel} (${tenantLabel}) was completed on ${formatDate(tenancy.settlement?.settled_at)}. Deposit and ledger records are read-only.`
                     : `This tenancy ended on ${formatDate(tenancy.end_date)} and can no longer be settled.`}
@@ -373,14 +373,14 @@ export function MoveOutWizardPage() {
               {isSettled && (
                 <Link
                   to={`/tenancies/${tenancy.id}/settlement`}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-text hover:bg-primary-hover transition-colors"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded bg-primary px-4 py-2 font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-container"
                 >
                   View Settlement Summary
                 </Link>
               )}
               <Link
                 to={`/tenancies/${tenancy.id}`}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-border-strong/60 bg-surface px-4 py-2 text-sm font-semibold text-text hover:bg-surface-muted transition-colors"
+                className="inline-flex min-h-[44px] items-center justify-center rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-low"
               >
                 Back to Tenancy
               </Link>
@@ -452,10 +452,10 @@ export function MoveOutWizardPage() {
         {step === 0 && (
           <Card className="space-y-5">
             <div>
-              <h2 className="text-base font-semibold text-text">
+              <h2 className="font-headline text-title-lg text-on-surface">
                 Step 1 of 4 · Move-out Date & Last Rent
               </h2>
-              <p className="text-xs text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 Choose the actual move-out date and how the final billing period rent is treated.
               </p>
             </div>
@@ -475,7 +475,9 @@ export function MoveOutWizardPage() {
             />
 
             <fieldset className="space-y-2.5">
-              <legend className="text-sm font-medium text-text">Last rent period adjustment</legend>
+              <legend className="font-label text-label-lg text-on-surface">
+                Last rent period adjustment
+              </legend>
               <div className="space-y-2.5" role="radiogroup" aria-label="Last rent period mode">
                 {LAST_PERIOD_MODES.map((mode) => {
                   const selected = lastPeriodMode === mode;
@@ -486,10 +488,10 @@ export function MoveOutWizardPage() {
                     <label
                       key={mode}
                       className={cn(
-                        'flex items-center justify-between gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors min-h-[60px]',
+                        'flex items-center justify-between gap-3 rounded border p-3.5 cursor-pointer transition-colors duration-state-change ease-state-change min-h-[60px]',
                         selected
-                          ? 'border-primary bg-primary-soft/45 ring-1 ring-primary'
-                          : 'border-border bg-surface hover:border-brand-300'
+                          ? 'border-primary bg-surface-container-low ring-1 ring-primary'
+                          : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low/60'
                       )}
                     >
                       <div className="flex items-start gap-3 min-w-0">
@@ -502,10 +504,10 @@ export function MoveOutWizardPage() {
                           className="mt-1 h-4 w-4 accent-primary shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-text">
+                          <p className="font-title text-title-md text-on-surface">
                             {MODE_DESCRIPTIONS[mode].title}
                           </p>
-                          <p className="mt-0.5 text-xs text-text-muted">
+                          <p className="mt-0.5 font-body text-label-sm text-on-surface-variant">
                             {MODE_DESCRIPTIONS[mode].subtitle}
                           </p>
                         </div>
@@ -521,7 +523,7 @@ export function MoveOutWizardPage() {
                             className="font-bold"
                           />
                         ) : (
-                          <span className="text-xs text-text-muted">—</span>
+                          <span className="font-mono text-mono-sm text-on-surface-variant">—</span>
                         )}
                       </div>
                     </label>
@@ -531,11 +533,11 @@ export function MoveOutWizardPage() {
             </fieldset>
 
             {preview && preview.last_period_adjustment.charge_id && (
-              <div className="rounded-lg border border-border bg-surface-subtle p-3 text-xs text-text-muted">
+              <div className="rounded border border-outline-variant bg-surface-container-low p-3 font-body text-label-sm text-on-surface-variant">
                 {preview.last_period_adjustment.will_cancel ? (
                   <span>
                     Final rent charge of{' '}
-                    <strong className="text-text">
+                    <strong className="font-mono tabular-nums text-on-surface">
                       {formatMoney(preview.last_period_adjustment.original_amount_paise)}
                     </strong>{' '}
                     will be cancelled on settlement.
@@ -543,11 +545,11 @@ export function MoveOutWizardPage() {
                 ) : preview.last_period_adjustment.delta_paise !== 0 ? (
                   <span>
                     Final rent charge adjusts from{' '}
-                    <strong className="text-text">
+                    <strong className="font-mono tabular-nums text-on-surface">
                       {formatMoney(preview.last_period_adjustment.original_amount_paise)}
                     </strong>{' '}
                     to{' '}
-                    <strong className="text-text">
+                    <strong className="font-mono tabular-nums text-on-surface">
                       {formatMoney(preview.last_period_adjustment.adjusted_amount_paise)}
                     </strong>
                     .
@@ -555,7 +557,7 @@ export function MoveOutWizardPage() {
                 ) : (
                   <span>
                     Final rent charge remains{' '}
-                    <strong className="text-text">
+                    <strong className="font-mono tabular-nums text-on-surface">
                       {formatMoney(preview.last_period_adjustment.adjusted_amount_paise)}
                     </strong>
                     .
@@ -565,7 +567,7 @@ export function MoveOutWizardPage() {
             )}
 
             {isDesktop && (
-              <div className="flex justify-end border-t border-border pt-4">
+              <div className="flex justify-end border-t border-outline-variant pt-4">
                 <Button
                   type="button"
                   disabled={!canAdvanceStep0}
@@ -583,10 +585,10 @@ export function MoveOutWizardPage() {
         {step === 1 && (
           <Card className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-text">
+              <h2 className="font-headline text-title-lg text-on-surface">
                 Step 2 of 4 · Dues & Credit Summary
               </h2>
-              <p className="text-xs text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 Live balance after applying your Step 1 last-period rent choice.
               </p>
             </div>
@@ -595,9 +597,9 @@ export function MoveOutWizardPage() {
               <PageSkeleton />
             ) : (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-border bg-surface-subtle p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+                  <div className="rounded border border-outline-variant bg-surface-container-low p-gutter-md">
+                    <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                       Outstanding Dues After Adjustment
                     </p>
                     <div className="mt-1.5">
@@ -607,43 +609,49 @@ export function MoveOutWizardPage() {
                         tone={preview.outstanding_paise > 0 ? 'danger' : 'positive'}
                       />
                     </div>
-                    <p className="mt-1 text-xs text-text-muted tabular-nums">
+                    <p className="mt-1 font-mono text-mono-sm text-on-surface-variant tabular-nums">
                       Before adjustment: {formatMoney(preview.outstanding_before_adjustment_paise)}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-border bg-surface-subtle p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  <div className="rounded border border-outline-variant bg-surface-container-low p-gutter-md">
+                    <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                       Security Deposit Held
                     </p>
                     <div className="mt-1.5">
                       <MoneyText paise={preview.deposit_received_paise} size="lg" />
                     </div>
-                    <p className="mt-1 text-xs text-text-muted tabular-nums">
+                    <p className="mt-1 font-mono text-mono-sm text-on-surface-variant tabular-nums">
                       Expected: {formatMoney(preview.deposit_expected_paise)}
                     </p>
                   </div>
                 </div>
 
                 {warnings.includes('deposit_not_received') && (
-                  <div className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-status-due-bg p-3 text-xs text-status-due-fg">
+                  <div className="flex items-start gap-2.5 rounded border border-due/30 bg-due-container p-3 font-body text-label-sm text-due-on-container">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
-                      Expected deposit of {formatMoney(preview.deposit_expected_paise)} is not yet
-                      marked as received. Received deposit for refund math is ₹0.
+                      Expected deposit of{' '}
+                      <span className="font-mono tabular-nums">
+                        {formatMoney(preview.deposit_expected_paise)}
+                      </span>{' '}
+                      is not yet marked as received. Received deposit for refund math is ₹0.
                     </span>
                   </div>
                 )}
 
                 {preview.credit_paise > 0 && (
                   <div
-                    className="flex items-start gap-2.5 rounded-lg border border-info/30 bg-status-occupied-bg p-3.5 text-xs text-status-occupied-fg"
+                    className="flex items-start gap-2.5 rounded border border-occupied/30 bg-occupied-container p-3.5 font-body text-label-sm text-occupied-on-container"
                     data-testid="credit-balance-note"
                   >
                     <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <div className="space-y-1">
-                      <p className="font-semibold">
-                        Advance credit balance: {formatMoney(preview.credit_paise)}
+                      <p className="font-label">
+                        Advance credit balance:{' '}
+                        <span className="font-mono tabular-nums">
+                          {formatMoney(preview.credit_paise)}
+                        </span>
                       </p>
                       <p className="leading-relaxed">
                         {preview.credit_note ??
@@ -656,7 +664,7 @@ export function MoveOutWizardPage() {
             )}
 
             {isDesktop && (
-              <div className="flex items-center justify-between border-t border-border pt-4">
+              <div className="flex items-center justify-between border-t border-outline-variant pt-4">
                 <Button
                   type="button"
                   variant="secondary"
@@ -682,22 +690,22 @@ export function MoveOutWizardPage() {
         {step === 2 && (
           <Card className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-text">
+              <h2 className="font-headline text-title-lg text-on-surface">
                 Step 3 of 4 · Deductions & Dues Adjustment
               </h2>
-              <p className="text-xs text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 Add itemized deductions and choose whether to settle unpaid rent/bills from the
                 deposit.
               </p>
             </div>
 
             {/* Toggle: Adjust outstanding dues from deposit */}
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface-subtle p-3.5">
+            <div className="flex items-center justify-between gap-4 rounded border border-outline-variant bg-surface-container-low p-3.5">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-text" id="adjust-dues-label">
+                <p className="font-title text-title-md text-on-surface" id="adjust-dues-label">
                   Adjust outstanding dues from deposit
                 </p>
-                <p className="mt-0.5 text-xs text-text-muted tabular-nums">
+                <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">
                   Outstanding after last-period adjustment:{' '}
                   {preview ? formatMoney(preview.outstanding_paise) : '—'}
                 </p>
@@ -709,13 +717,13 @@ export function MoveOutWizardPage() {
                 aria-labelledby="adjust-dues-label"
                 onClick={() => setApplyDuesFromDeposit((v) => !v)}
                 className={cn(
-                  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
-                  applyDuesFromDeposit ? 'bg-primary' : 'bg-border-strong/50'
+                  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  applyDuesFromDeposit ? 'bg-primary' : 'bg-outline-variant'
                 )}
               >
                 <span
                   className={cn(
-                    'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform',
+                    'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest transition-transform duration-state-change ease-state-change',
                     applyDuesFromDeposit ? 'translate-x-5' : 'translate-x-0.5'
                   )}
                 />
@@ -725,7 +733,7 @@ export function MoveOutWizardPage() {
             {/* Itemized Deductions Editor */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-text">Itemized Deductions</h3>
+                <h3 className="font-title text-title-md text-on-surface">Itemized Deductions</h3>
                 <Button
                   type="button"
                   variant="secondary"
@@ -738,7 +746,7 @@ export function MoveOutWizardPage() {
               </div>
 
               {deductionRows.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-border px-3.5 py-3 text-xs text-text-muted">
+                <p className="rounded border border-dashed border-outline-variant px-3.5 py-3 font-body text-label-sm text-on-surface-variant">
                   No deductions added. Tap &ldquo;Add deduction&rdquo; for painting, repairs, or
                   cleaning charges.
                 </p>
@@ -747,7 +755,7 @@ export function MoveOutWizardPage() {
                   {deductionRows.map((row, idx) => (
                     <div
                       key={row.id}
-                      className="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-end"
+                      className="flex flex-col gap-2.5 rounded border border-outline-variant bg-surface-container-lowest p-3 sm:flex-row sm:items-end"
                     >
                       <div className="flex-1 min-w-0">
                         <Input
@@ -779,7 +787,7 @@ export function MoveOutWizardPage() {
                         size="sm"
                         aria-label={`Remove deduction ${idx + 1}`}
                         onClick={() => handleRemoveDeduction(row.id)}
-                        className="h-11 w-11 p-0 text-danger hover:bg-status-overdue-bg self-end shrink-0"
+                        className="h-11 w-11 p-0 text-overdue hover:bg-overdue-container self-end shrink-0"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </Button>
@@ -789,7 +797,7 @@ export function MoveOutWizardPage() {
               )}
 
               {deductionValidationError && (
-                <p role="alert" className="text-xs font-medium text-danger">
+                <p role="alert" className="font-body text-label-sm font-medium text-overdue">
                   {deductionValidationError}
                 </p>
               )}
@@ -799,17 +807,23 @@ export function MoveOutWizardPage() {
             {deductionsExceedDeposit && preview && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-lg border border-danger/30 bg-status-overdue-bg p-3.5 text-xs text-status-overdue-fg"
+                className="flex items-start gap-2.5 rounded border border-overdue/30 bg-overdue-container p-3.5 font-body text-label-sm text-overdue-on-container"
               >
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold">
+                  <p className="font-label">
                     Deductions exceed received deposit (settlement_invalid)
                   </p>
                   <p className="mt-0.5 leading-relaxed">
-                    Total deductions ({formatMoney(preview.deductions_total_paise)}) cannot exceed
-                    deposit received ({formatMoney(preview.deposit_received_paise)}). Reduce
-                    deductions or add extra charges in the ledger instead.
+                    Total deductions (
+                    <span className="font-mono tabular-nums">
+                      {formatMoney(preview.deductions_total_paise)}
+                    </span>
+                    ) cannot exceed deposit received (
+                    <span className="font-mono tabular-nums">
+                      {formatMoney(preview.deposit_received_paise)}
+                    </span>
+                    ). Reduce deductions or add extra charges in the ledger instead.
                   </p>
                 </div>
               </div>
@@ -819,14 +833,14 @@ export function MoveOutWizardPage() {
             {!deductionsExceedDeposit && depositInsufficientForDues && preview && (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-status-due-bg p-3.5 text-xs text-status-due-fg"
+                className="flex items-start gap-2.5 rounded border border-due/30 bg-due-container p-3.5 font-body text-label-sm text-due-on-container"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold">Deposit is less than total dues & deductions</p>
+                  <p className="font-label">Deposit is less than total dues & deductions</p>
                   <p className="mt-0.5 leading-relaxed">
-                    Net refund will be <strong>₹0</strong> and{' '}
-                    <strong className="tabular-nums">
+                    Net refund will be <strong className="font-mono">₹0</strong> and{' '}
+                    <strong className="font-mono tabular-nums">
                       {formatMoney(preview.remaining_dues_paise)}
                     </strong>{' '}
                     in remaining unpaid dues will stay clearly flagged on the ended ledger.
@@ -836,11 +850,11 @@ export function MoveOutWizardPage() {
             )}
 
             {/* Live Projected Refund */}
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low px-4 py-3">
               <div>
-                <p className="text-xs font-medium text-text-muted">Projected Refund</p>
+                <p className="font-label text-label-sm text-on-surface-variant">Projected Refund</p>
                 {preview && preview.applied_to_dues_paise > 0 && (
-                  <p className="text-[11px] text-text-muted tabular-nums">
+                  <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                     Includes {formatMoney(preview.applied_to_dues_paise)} applied to dues
                   </p>
                 )}
@@ -857,7 +871,7 @@ export function MoveOutWizardPage() {
             </div>
 
             {isDesktop && (
-              <div className="flex items-center justify-between border-t border-border pt-4">
+              <div className="flex items-center justify-between border-t border-outline-variant pt-4">
                 <Button
                   type="button"
                   variant="secondary"
@@ -883,7 +897,7 @@ export function MoveOutWizardPage() {
         {step === 3 && preview && (
           <div className="space-y-4">
             <Card className="space-y-2 text-center py-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+              <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                 Net Deposit Refund to Tenant
               </p>
               <div>
@@ -893,7 +907,7 @@ export function MoveOutWizardPage() {
                   tone={preview.suggested_refund_paise > 0 ? 'positive' : 'default'}
                 />
               </div>
-              <p className="text-xs text-text-muted tabular-nums">
+              <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                 {formatMoney(preview.deposit_received_paise)} deposit −{' '}
                 {formatMoney(preview.applied_to_dues_paise)} dues −{' '}
                 {formatMoney(preview.deductions_total_paise)} deductions
@@ -901,11 +915,11 @@ export function MoveOutWizardPage() {
             </Card>
 
             {preview.remaining_dues_paise > 0 && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-status-due-bg p-3.5 text-xs text-status-due-fg">
+              <div className="flex items-start gap-2.5 rounded border border-due/30 bg-due-container p-3.5 font-body text-label-sm text-due-on-container">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   Remaining unpaid dues of{' '}
-                  <strong className="tabular-nums">
+                  <strong className="font-mono tabular-nums">
                     {formatMoney(preview.remaining_dues_paise)}
                   </strong>{' '}
                   exceed the deposit and will remain outstanding on the ledger.
@@ -914,7 +928,7 @@ export function MoveOutWizardPage() {
             )}
 
             {preview.credit_paise > 0 && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-info/30 bg-status-occupied-bg p-3.5 text-xs text-status-occupied-fg">
+              <div className="flex items-start gap-2.5 rounded border border-occupied/30 bg-occupied-container p-3.5 font-body text-label-sm text-occupied-on-container">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   {preview.credit_note ??
@@ -947,27 +961,28 @@ export function MoveOutWizardPage() {
 
               <div
                 role="note"
-                className="flex items-start gap-2.5 rounded-lg border border-danger/25 bg-status-overdue-bg/70 p-3.5 text-xs text-status-overdue-fg"
+                className="flex items-start gap-2.5 rounded border border-overdue/30 bg-overdue-container p-3.5 font-body text-label-sm text-overdue-on-container"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <p className="leading-relaxed">
                   <strong>Final settlement:</strong> Confirming ends the tenancy on{' '}
-                  <strong>{formatDate(endDate)}</strong>, marks <strong>{unitLabel}</strong> vacant,
-                  and locks this deposit and ledger read-only. This action cannot be undone.
+                  <strong className="font-mono tabular-nums">{formatDate(endDate)}</strong>, marks{' '}
+                  <strong>{unitLabel}</strong> vacant, and locks this deposit and ledger read-only.
+                  This action cannot be undone.
                 </p>
               </div>
 
               {submitError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+                  className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
                 >
                   {submitError}
                 </div>
               )}
 
               {isDesktop && (
-                <div className="flex items-center justify-between border-t border-border pt-4">
+                <div className="flex items-center justify-between border-t border-outline-variant pt-4">
                   <Button
                     type="button"
                     variant="secondary"

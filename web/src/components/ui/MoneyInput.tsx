@@ -35,8 +35,8 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         autoComplete="off"
         placeholder={placeholder}
         value={text}
-        leftAdornment={<span className="text-sm font-semibold text-text-muted">₹</span>}
-        className={cn('tabular-nums font-semibold', className)}
+        leftAdornment={<span className="font-mono text-sm font-semibold text-on-surface-variant">₹</span>}
+        className={cn('font-mono tabular-nums font-semibold', className)}
         onFocus={(e) => {
           setFocused(true);
           props.onFocus?.(e);

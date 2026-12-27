@@ -36,10 +36,10 @@ function CurrentTenantCard({ unit }: { unit: UnitOut }) {
     return (
       <Card className="space-y-3" data-slot="current-tenant">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-text">Current Tenant</h2>
+          <h2 className="font-headline text-title-md text-on-surface">Current Tenant</h2>
           <Link
             to={`/tenancies/${summary.tenancy_id}`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1 font-label text-label-sm font-semibold text-primary hover:underline"
           >
             View tenancy
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -54,15 +54,17 @@ function CurrentTenantCard({ unit }: { unit: UnitOut }) {
                 {tenantId ? (
                   <Link
                     to={`/tenants/${tenantId}`}
-                    className="text-sm font-semibold text-text hover:text-primary hover:underline truncate"
+                    className="font-title text-body-md font-semibold text-on-surface hover:text-primary hover:underline truncate"
                   >
                     {tenantName}
                   </Link>
                 ) : (
-                  <span className="text-sm font-semibold text-text truncate">{tenantName}</span>
+                  <span className="font-title text-body-md font-semibold text-on-surface truncate">
+                    {tenantName}
+                  </span>
                 )}
               </div>
-              <p className="mt-0.5 text-xs text-text-muted">
+              <p className="mt-0.5 font-body text-label-sm text-on-surface-variant">
                 {startDate ? `Since ${formatDate(startDate)} · ` : ''}
                 Agreed <MoneyText paise={summary.agreed_rent_paise} size="sm" className="text-xs" />
                 {billingDay ? ` · Billing day ${billingDay}` : ''}
@@ -74,7 +76,7 @@ function CurrentTenantCard({ unit }: { unit: UnitOut }) {
             <a
               href={formatTelHref(tenantPhone)}
               aria-label={`Call ${tenantName}`}
-              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-lg border border-border bg-surface text-primary hover:bg-primary-soft transition-colors shrink-0"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container-low transition-colors duration-state-change ease-state-change shrink-0"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -87,21 +89,21 @@ function CurrentTenantCard({ unit }: { unit: UnitOut }) {
   return (
     <Card className="space-y-3" data-slot="current-tenant">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-text">Current Tenant</h2>
+        <h2 className="font-headline text-title-md text-on-surface">Current Tenant</h2>
       </div>
 
       {unit.under_maintenance ? (
-        <p className="text-xs text-text-muted leading-relaxed">
+        <p className="font-body text-label-sm text-on-surface-variant leading-relaxed">
           This flat is currently marked under maintenance. Clear the maintenance status before
           assigning a tenant.
         </p>
       ) : unit.archived_at ? (
-        <p className="text-xs text-text-muted leading-relaxed">
+        <p className="font-body text-label-sm text-on-surface-variant leading-relaxed">
           This flat is archived. Restore it before assigning a new tenant.
         </p>
       ) : (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-text-muted leading-relaxed">
+          <p className="font-body text-label-sm text-on-surface-variant leading-relaxed">
             No active tenant right now. Assign a tenant and set billing terms in under a minute.
           </p>
           <Button

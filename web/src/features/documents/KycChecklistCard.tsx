@@ -34,10 +34,10 @@ export function KycChecklistCard({ tenantId, tenantName }: KycChecklistCardProps
   if (checklistQuery.isPending) {
     return (
       <Card className="space-y-3" data-testid="kyc-checklist-loading">
-        <Skeleton className="h-5 w-44" />
-        <Skeleton className="h-2 w-full rounded-full" />
-        <Skeleton className="h-14 w-full rounded-lg" />
-        <Skeleton className="h-14 w-full rounded-lg" />
+        <Skeleton className="h-5 w-44 rounded" />
+        <Skeleton className="h-2 w-full rounded-sm" />
+        <Skeleton className="h-14 w-full rounded" />
+        <Skeleton className="h-14 w-full rounded" />
       </Card>
     );
   }
@@ -64,17 +64,17 @@ export function KycChecklistCard({ tenantId, tenantName }: KycChecklistCardProps
       <Card className="space-y-3.5" data-slot="tenant-kyc-checklist">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-text">
+            <h2 className="font-headline text-title-md text-on-surface">
               KYC Completeness{tenantName ? ` · ${tenantName}` : ''}
             </h2>
-            <p className="mt-0.5 text-xs text-text-muted">
+            <p className="mt-0.5 font-body text-label-sm text-on-surface-variant">
               {presentCount} of {totalCount} recommended documents uploaded
             </p>
           </div>
           <span
             className={cn(
-              'text-base font-bold tabular-nums shrink-0',
-              checklist.complete ? 'text-status-paid-fg' : 'text-primary'
+              'font-mono text-mono-lg tabular-nums shrink-0',
+              checklist.complete ? 'text-paid' : 'text-primary'
             )}
           >
             {pct}%
@@ -82,7 +82,7 @@ export function KycChecklistCard({ tenantId, tenantName }: KycChecklistCardProps
         </div>
 
         <div
-          className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+          className="h-1.5 w-full overflow-hidden rounded-sm bg-surface-container-high"
           role="progressbar"
           aria-valuenow={pct}
           aria-valuemin={0}
@@ -91,14 +91,14 @@ export function KycChecklistCard({ tenantId, tenantName }: KycChecklistCardProps
         >
           <div
             className={cn(
-              'h-full rounded-full transition-[width] duration-200',
-              checklist.complete ? 'bg-success' : 'bg-primary'
+              'h-full rounded-sm transition-[width] duration-state-change ease-state-change',
+              checklist.complete ? 'bg-paid' : 'bg-primary'
             )}
             style={{ width: `${pct}%` }}
           />
         </div>
 
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+        <div className="divide-y divide-outline-variant overflow-hidden rounded border border-outline-variant">
           {checklist.recommended.map((item) => {
             const latestDoc = item.documents[0];
             const label = DOC_CATEGORY_LABELS[item.category];
@@ -107,25 +107,32 @@ export function KycChecklistCard({ tenantId, tenantName }: KycChecklistCardProps
                 key={item.category}
                 className={cn(
                   'flex items-center justify-between gap-3 px-3.5 py-3',
-                  !item.present && 'bg-status-due-bg/25'
+                  !item.present && 'bg-due-container/20'
                 )}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-text">{label}</span>
+                    <span className="font-title text-body-md font-semibold text-on-surface">
+                      {label}
+                    </span>
                     {item.present ? (
-                      <Badge tone="success">
+                      <Badge tone="success" className="gap-1">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                         Present
                       </Badge>
                     ) : (
-                      <Badge tone="warning">
+                      <Badge tone="warning" className="gap-1">
                         <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                         Missing
                       </Badge>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-text-muted truncate">
+                  <p
+                    className={cn(
+                      'mt-0.5 truncate text-on-surface-variant',
+                      latestDoc ? 'font-mono text-mono-sm tabular-nums' : 'font-body text-label-sm'
+                    )}
+                  >
                     {latestDoc
                       ? `Uploaded ${formatDate(latestDoc.created_at, { style: 'short' })} · ${getFileTypeLabel(latestDoc.content_type)}`
                       : (KYC_CATEGORY_HINTS[item.category] ?? 'Recommended document')}

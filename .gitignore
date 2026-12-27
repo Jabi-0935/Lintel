@@ -36,6 +36,13 @@ backups/
 *.dump.gz.enc
 *.log
 
+# Local planning, roadmaps, design artifacts, and legacy reference (repo tracks implementation only)
+design/
+memory/
+legacy/
+AGENTS.md
+*.stitch
+
 # OS / Editor
 .DS_Store
 Thumbs.db

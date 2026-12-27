@@ -66,11 +66,11 @@ export interface AddBillSheetProps {
 function getUtilityIcon(type: UtilityType) {
   switch (type) {
     case 'electricity':
-      return <Zap className="h-3.5 w-3.5 text-warning" aria-hidden="true" />;
+      return <Zap className="h-3.5 w-3.5 text-due" aria-hidden="true" />;
     case 'water':
-      return <Droplets className="h-3.5 w-3.5 text-info" aria-hidden="true" />;
+      return <Droplets className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />;
     case 'municipal':
-      return <Landmark className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />;
+      return <Landmark className="h-3.5 w-3.5 text-on-surface-variant" aria-hidden="true" />;
   }
 }
 
@@ -582,11 +582,11 @@ export function AddBillSheet({
             <div className="space-y-4">
               {/* Step 1: Scope */}
               <div className="space-y-1.5">
-                <span className="block text-sm font-medium text-text">Scope</span>
+                <span className="block font-label text-label-lg text-on-surface">Scope</span>
                 <div
                   role="radiogroup"
                   aria-label="Bill scope"
-                  className="grid grid-cols-2 gap-1.5 rounded-lg bg-surface-muted p-1"
+                  className="grid grid-cols-2 gap-1.5 rounded border border-outline-variant bg-surface-container-low p-1"
                 >
                   {BILL_SCOPES.map((sc) => {
                     const active = scope === sc;
@@ -605,10 +605,10 @@ export function AddBillSheet({
                           }
                         }}
                         className={cn(
-                          'min-h-[40px] rounded-md px-3 py-2 text-xs font-semibold transition-all',
+                          'min-h-[40px] rounded px-3 py-2 font-label text-label-sm transition-colors duration-state-change ease-state-change',
                           active
-                            ? 'bg-surface text-text shadow-sm'
-                            : 'text-text-muted hover:text-text',
+                            ? 'bg-primary text-on-primary'
+                            : 'text-on-surface-variant hover:text-on-surface',
                           isEdit && 'opacity-70 cursor-not-allowed'
                         )}
                       >
@@ -667,7 +667,7 @@ export function AddBillSheet({
 
               {/* Utility type selector */}
               <div className="space-y-1.5">
-                <span className="block text-sm font-medium text-text">Utility type</span>
+                <span className="block font-label text-label-lg text-on-surface">Utility type</span>
                 <div role="radiogroup" aria-label="Utility type" className="grid grid-cols-3 gap-2">
                   {BILL_UTILITY_TYPES.map((t) => {
                     const active = utilityType === t;
@@ -679,10 +679,10 @@ export function AddBillSheet({
                         aria-checked={active}
                         onClick={() => form.setValue('type', t, { shouldDirty: true })}
                         className={cn(
-                          'flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
+                          'flex min-h-[44px] items-center justify-center gap-1.5 rounded border px-3 py-2 font-label text-label-sm transition-colors duration-state-change ease-state-change',
                           active
-                            ? 'border-primary bg-primary-soft text-primary-soft-text'
-                            : 'border-border bg-surface text-text-muted hover:text-text'
+                            ? 'border-primary bg-primary text-on-primary'
+                            : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                         )}
                       >
                         {getUtilityIcon(t)}
@@ -792,11 +792,13 @@ export function AddBillSheet({
 
               {/* Unit scope: charge tenant vs owner pays */}
               {scope === 'unit' && (
-                <div className="rounded-lg border border-border bg-surface-subtle p-3.5">
+                <div className="rounded border border-outline-variant bg-surface-container-low p-3.5">
                   <label className="flex items-start justify-between gap-3 cursor-pointer">
                     <div>
-                      <p className="text-sm font-medium text-text">Charge active tenant</p>
-                      <p className="text-xs text-text-muted">
+                      <p className="font-label text-label-lg text-on-surface">
+                        Charge active tenant
+                      </p>
+                      <p className="font-body text-label-sm text-on-surface-variant">
                         {chargeTenant
                           ? selectedUnit?.current_tenancy
                             ? `Creates a utility charge on ${selectedUnit.current_tenancy.tenant_name}'s ledger.`
@@ -810,7 +812,7 @@ export function AddBillSheet({
                       onChange={(e) =>
                         form.setValue('charge_tenant', e.target.checked, { shouldDirty: true })
                       }
-                      className="mt-0.5 h-5 w-5 rounded border-border text-primary focus:ring-focus-ring"
+                      className="mt-0.5 h-5 w-5 rounded border-outline accent-primary focus:ring-primary"
                     />
                   </label>
                 </div>
@@ -839,19 +841,22 @@ export function AddBillSheet({
                     disabled: !isOnline || isSubmitting,
                   })
                 ) : (
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-border bg-surface-subtle px-3.5 py-3">
+                  <div className="flex items-center justify-between gap-3 rounded border border-dashed border-outline-variant bg-surface-container-low px-3.5 py-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Camera className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
+                      <Camera
+                        className="h-4 w-4 shrink-0 text-on-surface-variant"
+                        aria-hidden="true"
+                      />
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-text truncate">
+                        <p className="font-label text-label-sm text-on-surface truncate">
                           Attach bill copy (optional)
                         </p>
-                        <p className="text-[11px] text-text-muted truncate">
+                        <p className="font-body text-label-sm text-on-surface-variant truncate">
                           Attach a photo or PDF of the utility bill when available
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 text-xs font-semibold text-text-subtle">
+                    <span className="shrink-0 font-label text-label-sm text-on-surface-variant">
                       Optional
                     </span>
                   </div>
@@ -894,7 +899,7 @@ export function AddBillSheet({
           {isReviewStep && (
             <div className="space-y-4">
               {isEdit && existingAffectedTenants > 0 && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-warning/40 bg-status-due-bg/70 px-3.5 py-3 text-xs text-status-due-fg">
+                <div className="flex items-start gap-2.5 rounded border border-due/30 bg-due-container px-3.5 py-3 font-body text-label-sm text-due-on-container">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
                     Saving this edit{' '}
@@ -907,17 +912,17 @@ export function AddBillSheet({
                 </div>
               )}
 
-              <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
+              <div className="rounded border border-outline-variant bg-surface-container-lowest p-gutter-md space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-text-muted">
+                    <p className="font-label text-label-sm text-on-surface-variant">
                       {scope === 'property'
                         ? `Whole Property · ${selectedProperty?.name ?? 'Property'}`
                         : `${selectedUnit?.name ?? 'Flat'} · ${selectedProperty?.name ?? 'Property'}`}
                     </p>
                     <div className="mt-1 flex items-center gap-2">
                       {getUtilityIcon(utilityType)}
-                      <h3 className="text-sm font-semibold text-text">
+                      <h3 className="font-headline text-title-md text-on-surface">
                         {BILL_UTILITY_LABELS[utilityType]} Bill ·{' '}
                         {formatBillPeriodLabel(periodStart, periodEnd)}
                       </h3>
@@ -926,12 +931,12 @@ export function AddBillSheet({
                   <MoneyText paise={amountPaise} size="lg" />
                 </div>
 
-                <div className="space-y-2 rounded-lg bg-surface-subtle p-3 text-xs">
+                <div className="space-y-2 rounded border border-outline-variant bg-surface-container-low p-3 font-body text-label-sm">
                   {scope === 'property' ? (
                     <>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-text-muted">Split mode</span>
-                        <span className="font-semibold text-text">
+                        <span className="text-on-surface-variant">Split mode</span>
+                        <span className="font-label text-on-surface">
                           {SPLIT_MODE_LABELS[splitMode]}
                           {previewShares.length > 0
                             ? ` (${previewShares.length} ${previewShares.length === 1 ? 'flat' : 'flats'})`
@@ -939,19 +944,19 @@ export function AddBillSheet({
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-text-muted">Charged to tenants</span>
+                        <span className="text-on-surface-variant">Charged to tenants</span>
                         <MoneyText paise={tenantChargedTotal} size="sm" />
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-text-muted">Owner absorbed</span>
+                        <span className="text-on-surface-variant">Owner absorbed</span>
                         <MoneyText paise={previewAbsorbed} size="sm" />
                       </div>
                     </>
                   ) : (
                     <>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-text-muted">Billing target</span>
-                        <span className="font-semibold text-text">
+                        <span className="text-on-surface-variant">Billing target</span>
+                        <span className="font-label text-on-surface">
                           {chargeTenant
                             ? selectedUnit?.current_tenancy
                               ? `${selectedUnit.name} · ${selectedUnit.current_tenancy.tenant_name}`
@@ -960,7 +965,7 @@ export function AddBillSheet({
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-text-muted">Charged to tenant</span>
+                        <span className="text-on-surface-variant">Charged to tenant</span>
                         <MoneyText
                           paise={chargeTenant && selectedUnit?.current_tenancy ? amountPaise : 0}
                           size="sm"
@@ -971,8 +976,8 @@ export function AddBillSheet({
 
                   {unitsConsumed && (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-text-muted">Units consumed</span>
-                      <span className="font-semibold text-text">
+                      <span className="text-on-surface-variant">Units consumed</span>
+                      <span className="font-mono text-mono-sm font-semibold text-on-surface tabular-nums">
                         {formatUnitsConsumed(Number.parseFloat(unitsConsumed), utilityType)}
                       </span>
                     </div>
@@ -980,39 +985,43 @@ export function AddBillSheet({
 
                   {billNumber && (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-text-muted">Bill number</span>
-                      <span className="font-semibold text-text">#{billNumber}</span>
+                      <span className="text-on-surface-variant">Bill number</span>
+                      <span className="font-mono text-mono-sm font-semibold text-on-surface">
+                        #{billNumber}
+                      </span>
                     </div>
                   )}
 
                   {billDueDate && (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-text-muted">Due date</span>
-                      <span className="font-semibold text-text">{formatDate(billDueDate)}</span>
+                      <span className="text-on-surface-variant">Due date</span>
+                      <span className="font-mono text-mono-sm font-semibold text-on-surface tabular-nums">
+                        {formatDate(billDueDate)}
+                      </span>
                     </div>
                   )}
                 </div>
 
                 {scope === 'property' && previewShares.length > 0 && (
-                  <div className="space-y-1.5 border-t border-border pt-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  <div className="space-y-1.5 border-t border-outline-variant pt-2.5">
+                    <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                       Charges to create
                     </p>
-                    <ul className="space-y-1 text-xs">
+                    <ul className="space-y-1 font-body text-label-sm">
                       {previewShares.map((s) => (
                         <li key={s.unit_id} className="flex items-center justify-between gap-2">
-                          <span className="text-text-muted truncate">
+                          <span className="text-on-surface-variant truncate">
                             {s.unit_name}
                             {s.tenant_name ? ` · ${s.tenant_name}` : ''}
                           </span>
-                          <MoneyText paise={s.amount_paise} size="sm" className="text-xs" />
+                          <MoneyText paise={s.amount_paise} size="sm" className="text-mono-sm" />
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
 
-                <div className="flex items-start gap-2 text-xs text-text-muted pt-1">
+                <div className="flex items-start gap-2 font-body text-label-sm text-on-surface-variant pt-1">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     {scope === 'property'
@@ -1031,7 +1040,7 @@ export function AddBillSheet({
           {submitError && (
             <div
               role="alert"
-              className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+              className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
             >
               {submitError}
             </div>

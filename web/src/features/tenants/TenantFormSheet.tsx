@@ -125,7 +125,7 @@ export function TenantFormSheet({ open, onOpenChange, tenant, onSuccess }: Tenan
         {formError && (
           <div
             role="alert"
-            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+            className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
           >
             {formError}
           </div>
@@ -183,8 +183,8 @@ export function TenantFormSheet({ open, onOpenChange, tenant, onSuccess }: Tenan
           {...form.register('permanent_address')}
         />
 
-        <div className="rounded-lg border border-border bg-surface-muted/40 p-3 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+        <div className="rounded border border-outline-variant bg-surface-container-low p-3 space-y-3">
+          <p className="font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">
             Identity Proof (optional)
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -212,8 +212,8 @@ export function TenantFormSheet({ open, onOpenChange, tenant, onSuccess }: Tenan
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface-muted/40 p-3 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+        <div className="rounded border border-outline-variant bg-surface-container-low p-3 space-y-3">
+          <p className="font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">
             Emergency Contact (optional)
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -241,18 +241,21 @@ export function TenantFormSheet({ open, onOpenChange, tenant, onSuccess }: Tenan
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="tenant-notes" className="text-sm font-medium text-text">
+          <label
+            htmlFor="tenant-notes"
+            className="font-label text-label-lg font-medium text-on-surface"
+          >
             Notes (optional)
           </label>
           <textarea
             id="tenant-notes"
             rows={2}
             placeholder="Any reminders or preferences..."
-            className="w-full rounded-md border border-border-strong/60 bg-surface px-3 py-2 text-base sm:text-sm text-text placeholder:text-text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus-ring/25"
+            className="w-full rounded border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-base sm:text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
             {...form.register('notes')}
           />
           {form.formState.errors.notes?.message && (
-            <p role="alert" className="text-xs font-medium text-danger">
+            <p role="alert" className="font-body text-label-sm font-medium text-error">
               {form.formState.errors.notes.message}
             </p>
           )}

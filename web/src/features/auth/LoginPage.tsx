@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
+import { LintelMark } from '@/app/DesktopShell';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { isApiError } from '@/lib/apiClient';
@@ -56,13 +57,19 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <div className="flex items-center gap-2.5">
-        <img src="/mark.svg" alt="" className="h-9 w-9 rounded-lg" />
-        <span className="text-xl font-bold tracking-tight text-text">House</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-[4px] bg-primary text-primary-text">
+          <LintelMark size={18} />
+        </span>
+        <span className="text-lg font-bold tracking-tight text-text [font-family:var(--font-display,var(--font-family-display,'Syne',sans-serif))]">
+          Lintel
+        </span>
       </div>
 
-      <div className="mt-5">
-        <h1 className="text-2xl font-bold tracking-tight text-text">Welcome back</h1>
-        <p className="mt-1 text-sm text-text-muted">
+      <div className="mt-6">
+        <h1 className="text-2xl font-bold tracking-[-0.015em] text-text [font-family:var(--font-display,var(--font-family-display,'Syne',sans-serif))]">
+          Welcome back
+        </h1>
+        <p className="mt-1.5 text-sm text-text-muted">
           Sign in to manage your properties and rent ledger.
         </p>
       </div>
@@ -70,13 +77,13 @@ export function LoginPage() {
       {formError && (
         <div
           role="alert"
-          className="mt-4 rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2.5 text-xs font-medium text-status-overdue-fg"
+          className="mt-5 rounded-[4px] border border-danger/30 bg-status-overdue-bg px-3.5 py-2.5 text-xs font-medium text-status-overdue-fg"
         >
           {formError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
         <Input
           label="Email"
           type="email"
@@ -103,7 +110,7 @@ export function LoginPage() {
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
               onClick={() => setShowPassword((s) => !s)}
-              className="inline-flex min-h-[36px] min-w-[44px] items-center justify-center rounded px-2 text-xs font-medium text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="inline-flex min-h-[36px] min-w-[44px] items-center justify-center rounded-[4px] px-2 text-xs font-medium text-text-muted transition-colors duration-fast hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -116,8 +123,8 @@ export function LoginPage() {
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-text-muted">
-        New to House?{' '}
+      <p className="mt-6 border-t border-border pt-5 text-center text-sm text-text-muted">
+        New to Lintel?{' '}
         <Link to="/register" className="font-semibold text-link hover:underline">
           Create owner account
         </Link>

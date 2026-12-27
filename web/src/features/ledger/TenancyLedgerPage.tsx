@@ -54,11 +54,11 @@ type LedgerFilter = 'all' | 'charges' | 'payments' | 'open';
 function ChargeIcon({ type }: { type: ChargeType }) {
   switch (type) {
     case 'electricity':
-      return <Zap className="h-4 w-4 text-warning" aria-hidden="true" />;
+      return <Zap className="h-4 w-4 text-due" aria-hidden="true" />;
     case 'water':
-      return <Droplets className="h-4 w-4 text-info" aria-hidden="true" />;
+      return <Droplets className="h-4 w-4 text-tertiary" aria-hidden="true" />;
     case 'municipal':
-      return <Landmark className="h-4 w-4 text-text-muted" aria-hidden="true" />;
+      return <Landmark className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />;
     default:
       return <Receipt className="h-4 w-4 text-primary" aria-hidden="true" />;
   }
@@ -87,12 +87,14 @@ function SwipeableLedgerChargeRow({
   const canPay =
     charge.status !== 'paid' && charge.status !== 'cancelled' && charge.outstanding_paise > 0;
 
+  const isOverdue = charge.is_overdue && charge.status !== 'paid' && charge.status !== 'cancelled';
+
   return (
-    <div className="relative overflow-hidden border-b border-border last:border-b-0">
+    <div className="relative overflow-hidden border-b border-outline-variant last:border-b-0">
       {canPay && (
         <div
           className={cn(
-            'absolute inset-y-0 right-0 flex items-center bg-success px-3 transition-opacity',
+            'absolute inset-y-0 right-0 flex items-center bg-paid px-3 transition-opacity duration-state-change ease-state-change',
             swipedOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           )}
         >
@@ -103,7 +105,7 @@ function SwipeableLedgerChargeRow({
               setSwipedOpen(false);
               onMarkPaid();
             }}
-            className="flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-semibold text-white"
+            className="flex min-h-[44px] items-center gap-1.5 px-2 font-label text-label-sm text-paid-on"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
             Mark Paid
@@ -124,24 +126,24 @@ function SwipeableLedgerChargeRow({
           touchStartX.current = null;
         }}
         className={cn(
-          'relative flex items-center justify-between gap-3 bg-surface px-4 py-3.5 transition-transform',
+          'relative flex items-center justify-between gap-gutter-md bg-surface-container-lowest px-gutter-md py-gutter-md transition-all duration-state-change ease-state-change hover:bg-surface-container-low/60',
           swipedOpen && '-translate-x-28'
         )}
       >
         <button
           type="button"
           onClick={onOpenDetail}
-          className="flex min-w-0 flex-1 items-start gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-md"
+          className="flex min-w-0 flex-1 items-start gap-gutter-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
         >
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container-low">
             <ChargeIcon type={charge.type} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-gutter-xs">
               <span
                 className={cn(
-                  'text-sm font-semibold text-text truncate',
-                  charge.status === 'cancelled' && 'line-through text-text-muted'
+                  'font-title text-title-md text-on-surface truncate',
+                  charge.status === 'cancelled' && 'line-through text-on-surface-variant'
                 )}
               >
                 {charge.label}
@@ -167,24 +169,34 @@ function SwipeableLedgerChargeRow({
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-text-muted truncate">
-              {charge.period_start && charge.period_end
-                ? `${formatDate(charge.period_start, { style: 'short' })} – ${formatDate(charge.period_end, { style: 'short' })} · `
-                : ''}
-              Due {formatDate(charge.due_date, { style: 'short' })}
-              {charge.status === 'partial'
-                ? ` · Remaining ${formatMoney(charge.outstanding_paise)}`
-                : ''}
+            <p className="mt-0.5 font-body text-body-md text-on-surface-variant truncate">
+              <span className="font-mono text-mono-sm tabular-nums">
+                {charge.period_start && charge.period_end
+                  ? `${formatDate(charge.period_start, { style: 'short' })} – ${formatDate(charge.period_end, { style: 'short' })} · `
+                  : ''}
+                Due {formatDate(charge.due_date, { style: 'short' })}
+                {charge.status === 'partial'
+                  ? ` · Remaining ${formatMoney(charge.outstanding_paise)}`
+                  : ''}
+              </span>
             </p>
           </div>
         </button>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-gutter-md shrink-0">
           <div className="text-right">
             <MoneyText
               paise={charge.amount_paise}
               size="sm"
-              tone={charge.status === 'cancelled' ? 'muted' : 'default'}
+              tone={
+                charge.status === 'cancelled'
+                  ? 'muted'
+                  : isOverdue
+                    ? 'danger'
+                    : charge.status === 'paid'
+                      ? 'positive'
+                      : 'default'
+              }
               className={charge.status === 'cancelled' ? 'line-through' : undefined}
             />
             <div className="mt-1 flex justify-end">
@@ -422,9 +434,9 @@ export function TenancyLedgerPage({
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-5 px-4 py-4 pb-28 lg:px-7 lg:py-6 lg:pb-8">
+      <div className="mx-auto max-w-[1160px] space-y-gutter-lg px-gutter-md py-gutter-lg pb-28 lg:px-page-margin lg:py-gutter-xl lg:pb-gutter-xl">
         {/* Balance Header with Animated Counters */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 gap-gutter-md">
           <StatCard
             label="Outstanding Dues"
             moneyPaise={balance.outstanding}
@@ -437,7 +449,9 @@ export function TenancyLedgerPage({
                   : 'All dues clear'
             }
             className={
-              balance.outstanding > 0 ? 'bg-status-overdue-bg/40 border-danger/20' : undefined
+              balance.outstanding > 0
+                ? 'bg-overdue-container/25 border-overdue/30'
+                : undefined
             }
           />
           <StatCard
@@ -453,9 +467,9 @@ export function TenancyLedgerPage({
         </div>
 
         {/* Filter Chips */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
           <div
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-gutter-xs"
             role="group"
             aria-label="Filter timeline"
           >
@@ -475,10 +489,10 @@ export function TenancyLedgerPage({
                   aria-pressed={active}
                   onClick={() => setFilter(opt.id)}
                   className={cn(
-                    'min-h-[44px] lg:min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
+                    'min-h-[44px] lg:min-h-[36px] rounded border px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change ease-state-change',
                     active
-                      ? 'border-primary bg-primary-soft text-primary-soft-text'
-                      : 'border-border bg-surface text-text-muted hover:text-text'
+                      ? 'border-primary bg-primary text-on-primary'
+                      : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                   )}
                 >
                   {opt.label}
@@ -487,7 +501,7 @@ export function TenancyLedgerPage({
             })}
           </div>
 
-          <p className="text-xs text-text-muted tabular-nums">
+          <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
             Charged {formatMoney(balance.charged)} · Paid {formatMoney(balance.paid)}
           </p>
         </div>
@@ -530,10 +544,10 @@ export function TenancyLedgerPage({
             }
           />
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-gutter-lg">
             {monthGroups.map((group) => (
-              <section key={group.key} aria-label={group.label} className="space-y-2">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-text-muted px-1">
+              <section key={group.key} aria-label={group.label} className="space-y-gutter-sm">
+                <h2 className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant px-1">
                   {group.label}
                 </h2>
                 <Card padding="none" className="overflow-hidden">
@@ -568,22 +582,22 @@ export function TenancyLedgerPage({
                       return (
                         <div
                           key={`payment-${entry.id}`}
-                          className="flex items-center justify-between gap-3 border-b border-border last:border-b-0 px-4 py-3.5"
+                          className="flex items-center justify-between gap-gutter-md border-b border-outline-variant last:border-b-0 bg-surface-container-lowest px-gutter-md py-gutter-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low/60"
                         >
                           <button
                             type="button"
                             onClick={() => setSelectedPayment(payment)}
-                            className="flex min-w-0 flex-1 items-start gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-md"
+                            className="flex min-w-0 flex-1 items-start gap-gutter-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                           >
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-status-paid-bg text-status-paid-fg">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded bg-paid-container text-paid-on-container">
                               <IndianRupee className="h-4 w-4" aria-hidden="true" />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-gutter-xs">
                                 <span
                                   className={cn(
-                                    'text-sm font-semibold text-text truncate',
-                                    isCancelled && 'line-through text-text-muted'
+                                    'font-title text-title-md text-on-surface truncate',
+                                    isCancelled && 'line-through text-on-surface-variant'
                                   )}
                                 >
                                   Payment · {PAYMENT_MODE_LABELS[payment.mode]}
@@ -617,7 +631,7 @@ export function TenancyLedgerPage({
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-0.5 text-xs text-text-muted truncate">
+                              <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant tabular-nums truncate">
                                 {formatDate(payment.paid_on)}
                                 {payment.reference ? ` · Ref ${payment.reference}` : ''}
                                 {payment.unallocated_paise > 0

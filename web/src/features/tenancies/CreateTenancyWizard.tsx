@@ -338,7 +338,7 @@ export function CreateTenancyWizard() {
           <Link
             to={backHref}
             aria-label="Back"
-            className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-10 w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
@@ -360,18 +360,18 @@ export function CreateTenancyWizard() {
         }
       />
 
-      <div className="mx-auto max-w-[820px] space-y-5 px-4 py-4 pb-24 lg:px-7 lg:py-6">
+      <div className="mx-auto max-w-[840px] space-y-5 px-gutter-md py-gutter-md pb-24 lg:px-page-margin lg:py-gutter-lg">
         <Stepper steps={WIZARD_STEPS} currentStep={draft.step} />
 
         {submitError && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-danger/30 bg-status-overdue-bg p-3.5 text-sm text-status-overdue-fg"
+            className="flex items-start gap-2.5 rounded border border-error/30 bg-error-container p-3.5 font-body text-body-md text-on-error-container"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
               <p className="font-semibold">Could not create tenancy</p>
-              <p className="mt-0.5 text-xs leading-relaxed">{submitError}</p>
+              <p className="mt-0.5 text-label-sm leading-relaxed">{submitError}</p>
             </div>
           </div>
         )}
@@ -381,8 +381,10 @@ export function CreateTenancyWizard() {
           <Card className="space-y-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-base font-semibold text-text">Step 1 of 4 · Choose Flat</h2>
-                <p className="text-xs text-text-muted">
+                <h2 className="font-headline text-title-lg text-on-surface">
+                  Step 1 of 4 · Choose Flat
+                </h2>
+                <p className="font-body text-label-sm text-on-surface-variant">
                   Only vacant flats can be assigned. Occupied and maintenance flats show why they
                   are unavailable.
                 </p>
@@ -428,40 +430,42 @@ export function CreateTenancyWizard() {
                       aria-pressed={isSelected}
                       onClick={() => handleSelectUnit(unit)}
                       className={cn(
-                        'flex flex-col justify-between gap-2 rounded-lg border p-3.5 text-left transition-all',
+                        'flex flex-col justify-between gap-2 rounded border p-3.5 text-left transition-colors duration-state-change ease-state-change',
                         disabledReason
-                          ? 'border-border bg-surface-muted/50 opacity-65 cursor-not-allowed'
+                          ? 'border-outline-variant bg-surface-container-low opacity-65 cursor-not-allowed'
                           : isSelected
-                            ? 'border-primary bg-primary-soft/40 ring-2 ring-primary'
-                            : 'border-border bg-surface hover:border-brand-300'
+                            ? 'border-primary bg-surface-container-low ring-2 ring-primary'
+                            : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low'
                       )}
                     >
                       <div className="flex items-start justify-between gap-2 w-full">
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-text truncate">{unit.name}</p>
-                          <p className="text-xs text-text-muted truncate">
+                          <p className="font-title text-body-md font-semibold text-on-surface truncate">
+                            {unit.name}
+                          </p>
+                          <p className="font-body text-label-sm text-on-surface-variant truncate">
                             {propertyNameById.get(unit.property_id) ?? 'Property'}
                             {unit.bhk ? ` · ${unit.bhk}` : ''}
                           </p>
                         </div>
                         <StatusChip status={unit.occupancy} />
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-text tabular-nums">
+                      <div className="flex items-center justify-between gap-2 text-label-sm">
+                        <span className="font-mono font-semibold text-on-surface tabular-nums">
                           <MoneyText paise={unit.listed_rent_paise} size="sm" className="text-xs" />
                           /mo
                         </span>
                         {disabledReason ? (
-                          <span className="text-status-overdue-fg font-medium truncate">
+                          <span className="text-overdue font-medium truncate">
                             {disabledReason}
                           </span>
                         ) : isSelected ? (
-                          <span className="inline-flex items-center gap-1 font-semibold text-primary">
+                          <span className="inline-flex items-center gap-1 font-label font-semibold text-primary">
                             <Check className="h-3.5 w-3.5" aria-hidden="true" />
                             Selected
                           </span>
                         ) : (
-                          <span className="text-text-muted">Available</span>
+                          <span className="text-on-surface-variant">Available</span>
                         )}
                       </div>
                     </button>
@@ -470,7 +474,7 @@ export function CreateTenancyWizard() {
               </div>
             )}
 
-            <div className="flex justify-end border-t border-border pt-4">
+            <div className="flex justify-end border-t border-outline-variant pt-4">
               <Button
                 disabled={!canAdvanceStep0}
                 rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
@@ -487,10 +491,10 @@ export function CreateTenancyWizard() {
           <Card className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold text-text">
+                <h2 className="font-headline text-title-lg text-on-surface">
                   Step 2 of 4 · Choose or Add Tenant
                 </h2>
-                <p className="text-xs text-text-muted">
+                <p className="font-body text-label-sm text-on-surface-variant">
                   One tenant can hold multiple active tenancies across different flats.
                 </p>
               </div>
@@ -553,17 +557,17 @@ export function CreateTenancyWizard() {
                       aria-pressed={isSelected}
                       onClick={() => handleSelectTenant(tenant)}
                       className={cn(
-                        'flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-all',
+                        'flex w-full items-center justify-between gap-3 rounded border p-3 text-left transition-colors duration-state-change ease-state-change',
                         isSelected
-                          ? 'border-primary bg-primary-soft/40 ring-2 ring-primary'
-                          : 'border-border bg-surface hover:border-brand-300'
+                          ? 'border-primary bg-surface-container-low ring-2 ring-primary'
+                          : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low'
                       )}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <Avatar name={tenant.full_name} size="md" />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-text truncate">
+                            <span className="font-title text-body-md font-semibold text-on-surface truncate">
                               {tenant.full_name}
                             </span>
                             {activeList.length > 0 && (
@@ -573,8 +577,10 @@ export function CreateTenancyWizard() {
                               </Badge>
                             )}
                           </div>
-                          <p className="mt-0.5 text-xs text-text-muted truncate">
-                            {tenant.phone}
+                          <p className="mt-0.5 font-body text-label-sm text-on-surface-variant truncate">
+                            <span className="font-mono text-mono-sm tabular-nums">
+                              {tenant.phone}
+                            </span>
                             {tenant.occupation ? ` · ${tenant.occupation}` : ''}
                           </p>
                         </div>
@@ -588,7 +594,7 @@ export function CreateTenancyWizard() {
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-border pt-4">
+            <div className="flex items-center justify-between border-t border-outline-variant pt-4">
               <Button
                 variant="secondary"
                 leftIcon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
@@ -611,10 +617,10 @@ export function CreateTenancyWizard() {
         {draft.step === 2 && (
           <Card className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-text">
-                Step 3 of 4 · Rent Terms & Billing Cycle
+              <h2 className="font-headline text-title-lg text-on-surface">
+                Step 3 of 4 · Rent Terms &amp; Billing Cycle
               </h2>
-              <p className="text-xs text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 {selectedUnit?.name ?? 'Flat'} · {selectedTenant?.full_name ?? 'Tenant'}
               </p>
             </div>
@@ -668,13 +674,13 @@ export function CreateTenancyWizard() {
 
             {/* First Period Mode Toggle */}
             <div className="space-y-2">
-              <p className="text-sm font-medium text-text">
+              <p className="font-label text-label-lg font-medium text-on-surface">
                 First period{' '}
                 {previewQuery.data?.first_period
                   ? `(${formatDate(previewQuery.data.first_period.start, { style: 'short' })} – ${formatDate(previewQuery.data.first_period.end, { style: 'short' })} · ${previewQuery.data.first_period.days} days)`
                   : ''}
               </p>
-              <div className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-surface-muted p-1">
+              <div className="grid grid-cols-2 gap-2 rounded border border-outline-variant bg-surface-container-low p-1">
                 {(['full', 'prorated'] as const).map((mode) => {
                   const active = draft.firstPeriodMode === mode;
                   const amount =
@@ -689,15 +695,20 @@ export function CreateTenancyWizard() {
                       aria-pressed={active}
                       onClick={() => setDraft((prev) => ({ ...prev, firstPeriodMode: mode }))}
                       className={cn(
-                        'min-h-[44px] rounded-md px-3 py-2 text-sm font-semibold transition-all',
+                        'min-h-[44px] rounded px-3 py-2 font-label text-label-lg font-semibold transition-colors duration-state-change ease-state-change',
                         active
-                          ? 'bg-surface text-text shadow-sm'
-                          : 'text-text-muted hover:text-text'
+                          ? 'bg-primary text-on-primary'
+                          : 'text-on-surface-variant hover:text-on-surface'
                       )}
                     >
                       <span>{mode === 'full' ? 'Full' : 'Prorated'}</span>{' '}
                       {typeof amount === 'number' && amount > 0 && (
-                        <span className="text-xs font-medium text-text-muted">
+                        <span
+                          className={cn(
+                            'text-xs font-medium',
+                            active ? 'text-on-primary/85' : 'text-on-surface-variant'
+                          )}
+                        >
                           (<MoneyText paise={amount} size="sm" className="text-xs" />)
                         </span>
                       )}
@@ -708,8 +719,8 @@ export function CreateTenancyWizard() {
             </div>
 
             {/* Live Server-Computed Period Preview */}
-            <div className="rounded-lg border border-brand-200 bg-primary-soft/45 p-3.5 text-xs leading-relaxed">
-              <div className="flex items-center gap-2 font-semibold text-primary-soft-text">
+            <div className="rounded border border-primary/25 bg-surface-container-low p-3.5 font-body text-label-sm leading-relaxed">
+              <div className="flex items-center gap-2 font-label font-semibold text-primary">
                 <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Live period preview</span>
               </div>
@@ -720,11 +731,11 @@ export function CreateTenancyWizard() {
                   <Skeleton className="h-3.5 w-1/2" />
                 </div>
               ) : previewQuery.isError ? (
-                <p className="mt-1.5 text-status-overdue-fg">
+                <p className="mt-1.5 text-error">
                   Could not compute preview from server. Check date and rent terms.
                 </p>
               ) : previewQuery.data ? (
-                <div className="mt-1.5 space-y-1 text-text">
+                <div className="mt-1.5 space-y-1 text-on-surface">
                   <p>
                     {previewQuery.data.first_period.is_stub ? 'First stub' : 'First period'}{' '}
                     <strong>
@@ -739,9 +750,9 @@ export function CreateTenancyWizard() {
                     />
                     .
                   </p>
-                  <p className="text-text-muted">
+                  <p className="text-on-surface-variant">
                     Your periods will be{' '}
-                    <span className="font-medium text-text">
+                    <span className="font-mono text-mono-sm font-medium text-on-surface">
                       {previewQuery.data.next_periods
                         .map(
                           (p) =>
@@ -753,13 +764,13 @@ export function CreateTenancyWizard() {
                   </p>
                 </div>
               ) : (
-                <p className="mt-1.5 text-text-muted">
+                <p className="mt-1.5 text-on-surface-variant">
                   Enter agreed rent and start date to preview billing periods.
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-border pt-4">
+            <div className="flex items-center justify-between border-t border-outline-variant pt-4">
               <Button
                 variant="secondary"
                 leftIcon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
@@ -782,10 +793,10 @@ export function CreateTenancyWizard() {
         {draft.step === 3 && (
           <Card className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-text">
-                Step 4 of 4 · Security Deposit & Review
+              <h2 className="font-headline text-title-lg text-on-surface">
+                Step 4 of 4 · Security Deposit &amp; Review
               </h2>
-              <p className="text-xs text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 Optional deposit expectation and agreement end date.
               </p>
             </div>
@@ -808,7 +819,10 @@ export function CreateTenancyWizard() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="tenancy-notes" className="text-sm font-medium text-text">
+              <label
+                htmlFor="tenancy-notes"
+                className="font-label text-label-lg font-medium text-on-surface"
+              >
                 Notes (optional)
               </label>
               <textarea
@@ -817,34 +831,34 @@ export function CreateTenancyWizard() {
                 value={draft.notes}
                 onChange={(e) => setDraft((prev) => ({ ...prev, notes: e.target.value }))}
                 placeholder="e.g. 11-month agreement, parking included..."
-                className="w-full rounded-md border border-border-strong/80 bg-surface px-3 py-2 text-base sm:text-sm text-text placeholder:text-text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus-ring/25"
+                className="w-full rounded border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-base sm:text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
               />
             </div>
 
             {/* Review Summary */}
-            <div className="rounded-lg border border-border bg-surface-muted/40 p-4 space-y-2.5 text-sm">
-              <div className="flex items-center gap-2 font-semibold text-text">
+            <div className="rounded border border-outline-variant bg-surface-container-low p-4 space-y-2.5 font-body text-body-md">
+              <div className="flex items-center gap-2 font-headline text-title-md text-on-surface">
                 <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true" />
                 <span>Tenancy Summary</span>
               </div>
-              <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs">
+              <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-label-sm">
                 <div>
-                  <dt className="text-text-muted">Flat</dt>
-                  <dd className="font-semibold text-text">
+                  <dt className="text-on-surface-variant">Flat</dt>
+                  <dd className="font-title font-semibold text-on-surface">
                     {selectedUnit
                       ? `${propertyNameById.get(selectedUnit.property_id) ?? 'Property'} · ${selectedUnit.name}`
                       : '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-text-muted">Tenant</dt>
-                  <dd className="font-semibold text-text">
+                  <dt className="text-on-surface-variant">Tenant</dt>
+                  <dd className="font-title font-semibold text-on-surface">
                     {selectedTenant?.full_name} ({selectedTenant?.phone})
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-text-muted">Monthly rent</dt>
-                  <dd className="font-semibold text-text">
+                  <dt className="text-on-surface-variant">Monthly rent</dt>
+                  <dd className="font-semibold text-on-surface">
                     {draft.agreedRentPaise ? (
                       <MoneyText paise={draft.agreedRentPaise} size="sm" className="text-xs" />
                     ) : (
@@ -853,14 +867,14 @@ export function CreateTenancyWizard() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-text-muted">Billing cycle</dt>
-                  <dd className="font-semibold text-text">
+                  <dt className="text-on-surface-variant">Billing cycle</dt>
+                  <dd className="font-title font-semibold text-on-surface">
                     {formatOrdinalDay(draft.billingDay)} of month · {draft.graceDays}d grace
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-text-muted">Move-in & First charge</dt>
-                  <dd className="font-semibold text-text">
+                  <dt className="text-on-surface-variant">Move-in &amp; First charge</dt>
+                  <dd className="font-title font-semibold text-on-surface">
                     {formatDate(draft.startDate)} ·{' '}
                     {previewQuery.data ? (
                       <MoneyText
@@ -874,8 +888,8 @@ export function CreateTenancyWizard() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-text-muted">Expected deposit</dt>
-                  <dd className="font-semibold text-text">
+                  <dt className="text-on-surface-variant">Expected deposit</dt>
+                  <dd className="font-semibold text-on-surface">
                     {draft.depositPaise && draft.depositPaise > 0 ? (
                       <MoneyText paise={draft.depositPaise} size="sm" className="text-xs" />
                     ) : (
@@ -884,13 +898,13 @@ export function CreateTenancyWizard() {
                   </dd>
                 </div>
               </dl>
-              <p className="flex items-center gap-1.5 text-[11px] text-text-muted pt-1 border-t border-border">
+              <p className="flex items-center gap-1.5 text-[11px] text-on-surface-variant pt-1.5 border-t border-outline-variant">
                 <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Draft is saved automatically in this browser tab while you complete setup.
               </p>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border pt-4">
+            <div className="flex items-center justify-between border-t border-outline-variant pt-4">
               <Button
                 variant="secondary"
                 disabled={createMutation.isPending}

@@ -152,7 +152,7 @@ export function DepositSheet({ open, onOpenChange, tenancy }: DepositSheetProps)
         {serverError && (
           <div
             role="alert"
-            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+            className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
           >
             {serverError}
           </div>
@@ -173,10 +173,10 @@ export function DepositSheet({ open, onOpenChange, tenancy }: DepositSheetProps)
           )}
         />
 
-        <label className="flex min-h-[44px] items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle px-3.5 py-2.5 cursor-pointer">
+        <label className="flex min-h-[44px] items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low px-3.5 py-2.5 cursor-pointer">
           <div>
-            <p className="text-sm font-semibold text-text">Deposit received from tenant</p>
-            <p className="text-xs text-text-muted">
+            <p className="font-label text-label-lg text-on-surface">Deposit received from tenant</p>
+            <p className="font-body text-label-sm text-on-surface-variant">
               Toggle off to save only as expected deposit before payment arrives.
             </p>
           </div>
@@ -191,7 +191,7 @@ export function DepositSheet({ open, onOpenChange, tenancy }: DepositSheetProps)
                 setValue('received_on', getTodayIstIso(), { shouldValidate: true });
               }
             }}
-            className="h-5 w-5 rounded border-border-strong accent-primary shrink-0"
+            className="h-5 w-5 rounded border-outline accent-primary shrink-0"
           />
         </label>
 

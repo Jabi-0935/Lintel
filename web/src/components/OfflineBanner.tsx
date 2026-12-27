@@ -36,7 +36,7 @@ export function OfflineBanner({ forceShow = false, onRetry, className }: Offline
       role="status"
       aria-live="polite"
       className={cn(
-        'flex min-h-[36px] items-center justify-between gap-3 border-b border-status-due-fg/20 bg-status-due-bg px-4 py-1.5 text-xs font-medium text-status-due-fg',
+        'flex min-h-[36px] items-center justify-between gap-3 border-b border-due/25 bg-due-container px-4 py-1.5 font-label text-label-sm text-due-on-container',
         className
       )}
     >

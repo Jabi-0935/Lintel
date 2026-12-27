@@ -9,7 +9,7 @@ export interface OccupancyRingProps {
 
 export function OccupancyRing({ occupied, total, size = 48, className }: OccupancyRingProps) {
   const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((occupied / total) * 100))) : 0;
-  const strokeWidth = 4.5;
+  const strokeWidth = 4;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (pct / 100) * circumference;
@@ -29,7 +29,7 @@ export function OccupancyRing({ occupied, total, size = 48, className }: Occupan
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-surface-muted"
+          className="text-surface-container-high"
         />
         <circle
           cx={size / 2}
@@ -42,12 +42,14 @@ export function OccupancyRing({ occupied, total, size = 48, className }: Occupan
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
           className={cn(
-            'transition-[stroke-dashoffset] duration-normal ease-standard',
-            pct === 0 ? 'text-border-strong' : 'text-primary'
+            'transition-[stroke-dashoffset] duration-surface-enter ease-surface-enter',
+            pct === 0 ? 'text-outline-variant' : pct === 100 ? 'text-occupied' : 'text-primary'
           )}
         />
       </svg>
-      <span className="absolute text-[11px] font-bold tabular-nums text-text">{pct}%</span>
+      <span className="absolute font-mono text-[11px] font-semibold tabular-nums text-on-surface">
+        {pct}%
+      </span>
     </div>
   );
 }

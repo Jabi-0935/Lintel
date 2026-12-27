@@ -49,27 +49,31 @@ export function PaymentProofAttachment({
   return (
     <>
       <div
-        className="space-y-2.5 rounded-lg border border-border bg-surface-subtle p-3.5"
+        className="space-y-2.5 rounded border border-outline-variant bg-surface-container-low p-3.5"
         data-slot="payment-proof-upload"
       >
         <div>
-          <p className="text-xs font-semibold text-text">Payment Proof (optional)</p>
-          <p className="text-[11px] text-text-muted">
+          <p className="font-label text-label-sm font-semibold text-on-surface">
+            Payment Proof (optional)
+          </p>
+          <p className="font-body text-label-sm text-on-surface-variant">
             Attach UPI screenshot, bank receipt, or PDF up to 5 MB
           </p>
         </div>
 
         {!tenancyId ? (
-          <p className="text-xs text-text-muted">
+          <p className="font-body text-label-sm text-on-surface-variant">
             Select a flat &amp; tenant above first to attach payment proof.
           </p>
         ) : documentId && resolvedDoc ? (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-success/30 bg-status-paid-bg/50 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded border border-paid/30 bg-paid-container/40 px-3 py-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <FileText className="h-4 w-4 shrink-0 text-status-paid-fg" aria-hidden="true" />
+              <FileText className="h-4 w-4 shrink-0 text-paid" aria-hidden="true" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-text truncate">{resolvedDoc.file_name}</p>
-                <p className="text-[11px] text-text-muted">
+                <p className="font-label text-label-sm font-semibold text-on-surface truncate">
+                  {resolvedDoc.file_name}
+                </p>
+                <p className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
                   {resolvedDoc.size_bytes > 0
                     ? `${getFileTypeLabel(resolvedDoc.content_type)} · ${formatFileSize(resolvedDoc.size_bytes)}`
                     : 'Proof attached'}
@@ -94,7 +98,7 @@ export function PaymentProofAttachment({
                   setUploadedDoc(null);
                   onChange(null);
                 }}
-                className="flex h-9 w-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-danger disabled:opacity-45"
+                className="flex h-9 w-9 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-overdue disabled:opacity-45 transition-colors duration-state-change"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -182,11 +186,11 @@ export function PaymentDetailProofCard({ payment }: { payment: PaymentOut }) {
     <>
       <div
         data-slot="payment-proof"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4"
+        className="flex flex-wrap items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-lowest p-4"
       >
         <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-semibold text-text">Payment Proof</h4>
-          <p className="mt-0.5 text-xs text-text-muted truncate">
+          <h4 className="font-headline text-title-md text-on-surface">Payment Proof</h4>
+          <p className="mt-0.5 font-mono text-mono-sm tabular-nums text-on-surface-variant truncate">
             {attachedDoc
               ? attachedDoc.size_bytes > 0
                 ? `${attachedDoc.file_name} · ${getFileTypeLabel(attachedDoc.content_type)} · ${formatFileSize(attachedDoc.size_bytes)}`

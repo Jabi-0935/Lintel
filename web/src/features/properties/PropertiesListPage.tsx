@@ -33,7 +33,7 @@ function PropertyCardSkeleton() {
 function getPropertyStatusChip(property: PropertyOut) {
   if (property.archived_at) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-text-muted">
+      <span className="inline-flex items-center gap-1 rounded bg-surface-container px-2 py-1 font-label text-label-sm text-on-surface-variant border border-outline-variant/60">
         <Archive className="h-3 w-3" aria-hidden="true" />
         Archived
       </span>
@@ -96,9 +96,9 @@ export function PropertiesListPage() {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 lg:space-y-5 lg:px-7 lg:py-6">
+      <div className="mx-auto max-w-[1160px] space-y-5 px-gutter-md py-gutter-md lg:space-y-6 lg:px-page-margin lg:py-gutter-lg">
         {/* Search + Show Archived + Summary Bar */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-outline-variant pb-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 items-center gap-2.5">
             <SearchInput
               value={searchText}
@@ -120,9 +120,12 @@ export function PropertiesListPage() {
           </div>
 
           {items.length > 0 && (
-            <p className="hidden lg:block text-sm font-medium text-text-muted tabular-nums">
-              {items.length} {items.length === 1 ? 'property' : 'properties'} · {totalUnits}{' '}
-              {totalUnits === 1 ? 'flat' : 'flats'} · {totalOccupied} occupied
+            <p className="hidden lg:block font-body text-body-md text-on-surface-variant tabular-nums">
+              <span className="font-mono text-on-surface">{items.length}</span>{' '}
+              {items.length === 1 ? 'property' : 'properties'} ·{' '}
+              <span className="font-mono text-on-surface">{totalUnits}</span>{' '}
+              {totalUnits === 1 ? 'flat' : 'flats'} ·{' '}
+              <span className="font-mono text-on-surface">{totalOccupied}</span> occupied
             </p>
           )}
         </div>
@@ -213,22 +216,28 @@ export function PropertiesListPage() {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <h2 className="text-base font-semibold text-text truncate">
+                      <h2 className="font-headline text-title-md text-on-surface truncate">
                         {property.name}
                       </h2>
                     </div>
-                    <p className="mt-0.5 text-xs text-text-muted truncate">
-                      {property.city} · {PROPERTY_TYPE_LABELS[property.type]}
+                    <p className="mt-0.5 flex items-center gap-1.5 font-body text-label-sm text-on-surface-variant truncate">
+                      <span className="truncate">{property.city}</span>
+                      <span aria-hidden="true" className="text-outline-variant">
+                        ·
+                      </span>
+                      <span className="inline-flex items-center rounded bg-secondary-container/45 px-1.5 py-0.5 font-label text-[11px] text-on-secondary-container shrink-0">
+                        {PROPERTY_TYPE_LABELS[property.type]}
+                      </span>
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-text tabular-nums">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-mono-sm text-on-surface tabular-nums">
                         {property.occupied_count}/{property.unit_count} occupied
                       </span>
                       {getPropertyStatusChip(property)}
                     </div>
                   </div>
 
-                  <ChevronRight className="h-4 w-4 text-text-subtle shrink-0" aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4 text-outline shrink-0" aria-hidden="true" />
                 </Card>
               ))}
             </div>
@@ -258,8 +267,8 @@ export function PropertiesListPage() {
         onClick={() => setAddOpen(true)}
         className={cn(
           'fixed right-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-sticky lg:hidden',
-          'flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-text shadow-lg',
-          'transition-transform active:scale-95 disabled:opacity-45'
+          'flex h-14 w-14 items-center justify-center rounded bg-primary text-on-primary border border-primary-container',
+          'transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 disabled:opacity-45'
         )}
       >
         <Plus className="h-6 w-6" aria-hidden="true" />

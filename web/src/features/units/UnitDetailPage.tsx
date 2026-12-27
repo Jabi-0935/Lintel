@@ -46,8 +46,11 @@ export function DefaultCurrentTenantSlot({ unit }: { unit: UnitOut }) {
     return (
       <Card className="space-y-3" data-slot="current-tenant">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-text">Current Tenant</h2>
-          <Link to={`/tenants`} className="text-xs font-semibold text-primary hover:underline">
+          <h2 className="font-headline text-title-md text-on-surface">Current Tenant</h2>
+          <Link
+            to={`/tenants`}
+            className="font-label text-label-sm font-semibold text-primary hover:underline"
+          >
             View tenancy →
           </Link>
         </div>
@@ -55,8 +58,10 @@ export function DefaultCurrentTenantSlot({ unit }: { unit: UnitOut }) {
         <div className="flex items-center gap-3">
           <Avatar name={tenancy.tenant_name} size="md" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-text truncate">{tenancy.tenant_name}</p>
-            <p className="mt-0.5 text-xs text-text-muted">
+            <p className="font-title text-body-md font-semibold text-on-surface truncate">
+              {tenancy.tenant_name}
+            </p>
+            <p className="mt-0.5 font-body text-label-sm text-on-surface-variant">
               Agreed <MoneyText paise={tenancy.agreed_rent_paise} size="sm" className="text-xs" />
             </p>
           </div>
@@ -68,9 +73,9 @@ export function DefaultCurrentTenantSlot({ unit }: { unit: UnitOut }) {
   return (
     <Card className="space-y-2.5" data-slot="current-tenant">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-text">Current Tenant</h2>
+        <h2 className="font-headline text-title-md text-on-surface">Current Tenant</h2>
       </div>
-      <p className="text-xs text-text-muted leading-relaxed">
+      <p className="font-body text-label-sm text-on-surface-variant leading-relaxed">
         {unit.under_maintenance
           ? 'This flat is currently marked under maintenance.'
           : 'No active tenant right now.'}
@@ -83,13 +88,13 @@ export function DefaultTenancyHistorySlot({ unit }: { unit: UnitOut }) {
   return (
     <Card className="space-y-2" data-slot="tenancy-history">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-text">Tenancy History</h2>
-        <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+        <h2 className="font-headline text-title-md text-on-surface">Tenancy History</h2>
+        <span className="inline-flex items-center gap-1 font-label text-label-sm text-on-surface-variant">
           <History className="h-3.5 w-3.5" aria-hidden="true" />
           Timeline
         </span>
       </div>
-      <p className="text-xs text-text-muted leading-relaxed">
+      <p className="font-body text-label-sm text-on-surface-variant leading-relaxed">
         {unit.current_tenancy
           ? 'Past and upcoming tenancies for this flat appear here.'
           : 'Tenancy history for this flat appears here once tenancies are created.'}
@@ -131,13 +136,13 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
             <Link
               to="/properties"
               aria-label="Back to properties"
-              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mx-auto max-w-[1200px] px-4 py-4 lg:px-7 lg:py-6">
+        <div className="mx-auto max-w-[1160px] px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
           <PageSkeleton />
         </div>
       </>
@@ -153,13 +158,13 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
             <Link
               to="/properties"
               aria-label="Back to properties"
-              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mx-auto max-w-[1200px] px-4 py-4 lg:px-7 lg:py-6">
+        <div className="mx-auto max-w-[1160px] px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
           <ErrorState
             title="Could not load flat"
             message={
@@ -201,7 +206,7 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
           <Link
             to={`/properties/${unit.property_id}`}
             aria-label={`Back to ${propertyName}`}
-            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
@@ -235,12 +240,12 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 lg:px-7 lg:py-6">
+      <div className="mx-auto max-w-[1160px] space-y-5 px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
         {isArchived && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-4 py-3 text-sm">
-            <span className="text-text-muted">
-              This flat is <strong className="text-text">archived</strong> and hidden from active
-              lists.
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low px-4 py-3 font-body text-body-md">
+            <span className="text-on-surface-variant">
+              This flat is <strong className="text-on-surface">archived</strong> and hidden from
+              active lists.
             </span>
             <Button
               variant="secondary"
@@ -253,21 +258,23 @@ export function UnitDetailPage({ slots }: UnitDetailPageProps = {}) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-gutter-xl lg:grid-cols-12 items-start">
           {/* Left column (Mobile top stack + Desktop main column) */}
           <div className="lg:col-span-7 space-y-4 min-w-0">
-            {/* Listed Rent & Occupancy Header Card */}
+            {/* Listed Rent & Occupancy Header Folio Card */}
             <Card className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
                   {specSummary}
                 </p>
-                <div className="mt-2 flex items-baseline gap-1">
+                <div className="mt-2 flex items-baseline gap-1.5">
                   <MoneyText paise={unit.listed_rent_paise} size="lg" />
-                  <span className="text-sm font-medium text-text-muted">/ mo</span>
+                  <span className="font-mono text-label-sm text-on-surface-variant">/ mo</span>
                 </div>
                 {unit.notes && (
-                  <p className="mt-2 text-xs text-text-muted leading-relaxed">{unit.notes}</p>
+                  <p className="mt-2.5 border-t border-outline-variant pt-2 font-body text-label-sm text-on-surface-variant leading-relaxed">
+                    {unit.notes}
+                  </p>
                 )}
               </div>
               <StatusChip status={unit.occupancy} />

@@ -46,16 +46,16 @@ export function DepositCard({ tenancy }: DepositCardProps) {
 
   return (
     <>
-      <Card className="space-y-3.5" data-slot="tenancy-deposit">
+      <Card className="space-y-gutter-md" data-slot="tenancy-deposit">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2 min-w-0">
             <ShieldCheck className="mt-0.5 h-4 w-4 text-primary shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h2 className="text-sm font-semibold text-text">Security Deposit</h2>
+                <h2 className="font-headline text-title-md text-on-surface">Security Deposit</h2>
                 {tenancy.is_edited && tenancy.deposit && <Badge tone="neutral">Edited</Badge>}
               </div>
-              <p className="text-xs text-text-muted truncate">
+              <p className="font-body text-label-sm text-on-surface-variant truncate">
                 {unitLabel} · {tenantLabel}
               </p>
             </div>
@@ -63,17 +63,17 @@ export function DepositCard({ tenancy }: DepositCardProps) {
           <StatusChip status={chip.status} label={chip.label} />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface-subtle p-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+        <div className="grid grid-cols-2 divide-x divide-outline-variant rounded border border-outline-variant bg-surface-container-low p-3.5">
+          <div className="pr-gutter-sm">
+            <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
               Expected
             </p>
             <div className="mt-1">
               <MoneyText paise={expectedPaise} size="md" />
             </div>
           </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+          <div className="pl-gutter-md">
+            <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
               Received
             </p>
             <div className="mt-1">
@@ -87,35 +87,41 @@ export function DepositCard({ tenancy }: DepositCardProps) {
         </div>
 
         {tenancy.deposit?.received_on && (
-          <p className="text-xs text-text-muted">
+          <p className="font-body text-label-sm text-on-surface-variant">
             Received on{' '}
-            <strong className="text-text">{formatDate(tenancy.deposit.received_on)}</strong>
+            <strong className="font-mono text-mono-sm font-semibold text-on-surface tabular-nums">
+              {formatDate(tenancy.deposit.received_on)}
+            </strong>
             {tenancy.deposit.mode ? ` via ${DEPOSIT_MODE_LABELS[tenancy.deposit.mode]}` : ''}
             {tenancy.deposit.notes ? ` · ${tenancy.deposit.notes}` : ''}
           </p>
         )}
 
         {!tenancy.deposit?.received_on && tenancy.deposit?.notes && (
-          <p className="text-xs text-text-muted">{tenancy.deposit.notes}</p>
+          <p className="font-body text-label-sm text-on-surface-variant">{tenancy.deposit.notes}</p>
         )}
 
         {isSettled && tenancy.settlement && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted/60 px-3 py-2.5 text-xs">
-            <div className="flex items-center gap-2 text-text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-outline-variant bg-surface-container-low px-3 py-2.5 font-body text-label-sm">
+            <div className="flex items-center gap-2 text-on-surface-variant">
               <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
-                Settled on {formatDate(tenancy.settlement.settled_at)} · Refund{' '}
+                Settled on{' '}
+                <span className="font-mono text-mono-sm tabular-nums">
+                  {formatDate(tenancy.settlement.settled_at)}
+                </span>{' '}
+                · Refund{' '}
                 <MoneyText
                   paise={tenancy.settlement.refund_paise}
                   size="sm"
                   tone="positive"
-                  className="text-xs"
+                  className="text-mono-sm"
                 />
               </span>
             </div>
             <Link
               to={`/tenancies/${tenancy.id}/settlement`}
-              className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline"
             >
               <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
               View Settlement Summary
@@ -124,7 +130,7 @@ export function DepositCard({ tenancy }: DepositCardProps) {
         )}
 
         {isEnded && !isSettled && (
-          <p className="flex items-center gap-1.5 text-xs text-text-muted">
+          <p className="flex items-center gap-1.5 font-body text-label-sm text-on-surface-variant">
             <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Tenancy ended. Security deposit is read-only.
           </p>
@@ -161,7 +167,7 @@ export function DepositCard({ tenancy }: DepositCardProps) {
           {tenancy.status === 'active' && !isSettled && (
             <Link
               to={`/tenancies/${tenancy.id}/move-out`}
-              className="inline-flex min-h-[44px] lg:min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-border-strong/80 bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:bg-surface-muted transition-colors"
+              className="inline-flex min-h-[44px] lg:min-h-[36px] items-center justify-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-3 py-1.5 font-label text-label-sm text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-low"
             >
               Start Move-Out Settlement
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -176,7 +176,7 @@ export function BillDetailPage({
         }
       />
 
-      <div className="mx-auto max-w-[1000px] space-y-4 px-4 py-4 pb-24 lg:px-7 lg:py-6 lg:pb-8">
+      <div className="mx-auto max-w-[1000px] space-y-gutter-md px-gutter-md py-gutter-lg pb-24 lg:px-page-margin lg:py-gutter-xl lg:pb-gutter-xl">
         <BillSummaryCard
           bill={bill}
           variant="detail"
@@ -184,7 +184,7 @@ export function BillDetailPage({
           footer={
             <>
               {bill.notes && (
-                <p className="border-t border-border pt-2.5 text-xs text-text-muted leading-relaxed">
+                <p className="border-t border-outline-variant pt-2.5 font-body text-label-sm text-on-surface-variant leading-relaxed">
                   {bill.notes}
                 </p>
               )}
@@ -194,7 +194,7 @@ export function BillDetailPage({
                   {(bill.warnings ?? []).map((w) => (
                     <div
                       key={w}
-                      className="flex items-start gap-2 rounded-md border border-warning/30 bg-status-due-bg/60 px-3 py-2 text-xs text-status-due-fg"
+                      className="flex items-start gap-2 rounded border border-due/30 bg-due-container px-3 py-2 font-body text-label-sm text-due-on-container"
                     >
                       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{w}</span>
@@ -204,8 +204,9 @@ export function BillDetailPage({
               )}
 
               {isCancelled && (
-                <div className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs text-status-overdue-fg">
-                  Cancelled on {formatDate(bill.cancelled_at)}
+                <div className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm text-overdue-on-container">
+                  Cancelled on{' '}
+                  <span className="font-mono tabular-nums">{formatDate(bill.cancelled_at)}</span>
                   {bill.cancel_reason ? ` · Reason: ${bill.cancel_reason}` : ''}
                 </div>
               )}
@@ -216,25 +217,27 @@ export function BillDetailPage({
         {/* Shares per Flat */}
         <Card className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-text">
+            <h2 className="font-headline text-title-md text-on-surface tabular-nums">
               Shares per Flat (Owner absorbed: {formatMoney(bill.owner_absorbed_paise)})
             </h2>
             {bill.owner_absorbed_paise > 0 && (
-              <span className="text-xs font-medium text-text-muted tabular-nums">
+              <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                 Owner absorbed{' '}
-                <MoneyText paise={bill.owner_absorbed_paise} size="sm" className="text-xs" />
+                <MoneyText paise={bill.owner_absorbed_paise} size="sm" className="text-mono-sm" />
               </span>
             )}
           </div>
 
           {shares.length === 0 ? (
-            <p className="rounded-lg border border-border bg-surface-subtle px-3.5 py-3 text-xs text-text-muted">
+            <p className="rounded border border-outline-variant bg-surface-container-low px-3.5 py-3 font-body text-label-sm text-on-surface-variant">
               No tenant charges created — full{' '}
-              <strong className="text-text">{formatMoney(bill.amount_paise)}</strong> absorbed by
-              owner.
+              <strong className="font-mono tabular-nums text-on-surface">
+                {formatMoney(bill.amount_paise)}
+              </strong>{' '}
+              absorbed by owner.
             </p>
           ) : (
-            <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+            <div className="divide-y divide-outline-variant overflow-hidden rounded border border-outline-variant">
               {shares.map((share) => {
                 const chip = getShareChargeChip(share);
                 const rowLabel = [share.unit_name || 'Flat', share.tenant_name]
@@ -243,14 +246,16 @@ export function BillDetailPage({
                 return (
                   <div
                     key={`${share.unit_id}-${share.charge_id ?? 'share'}`}
-                    className="flex items-center justify-between gap-3 bg-surface-subtle/50 px-3.5 py-3"
+                    className="flex items-center justify-between gap-3 bg-surface-container-lowest px-3.5 py-3 transition-colors duration-state-change ease-state-change hover:bg-surface-container-low/60"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-text truncate">{rowLabel}</p>
+                      <p className="font-title text-title-md text-on-surface truncate">
+                        {rowLabel}
+                      </p>
                       {share.tenancy_id && (
                         <Link
                           to={`/tenancies/${share.tenancy_id}/ledger`}
-                          className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                          className="mt-0.5 inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline"
                         >
                           View ledger
                           <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -276,19 +281,21 @@ export function BillDetailPage({
           ) : (
             <Card className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-text-muted">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container-low text-on-surface-variant">
                   <FileText className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-text">Bill Copy</h2>
-                  <p className="text-xs text-text-muted truncate">
+                  <h2 className="font-title text-title-md text-on-surface">Bill Copy</h2>
+                  <p className="font-body text-label-sm text-on-surface-variant truncate">
                     {bill.bill_document_id
                       ? 'Bill document attached.'
                       : 'No bill copy attached yet.'}
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 text-xs font-medium text-text-subtle">Optional</span>
+              <span className="shrink-0 font-label text-label-sm text-on-surface-variant">
+                Optional
+              </span>
             </Card>
           )}
         </div>
@@ -296,8 +303,8 @@ export function BillDetailPage({
         {/* Audit History */}
         <Card className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-text">Audit History</h2>
-            <p className="mt-0.5 text-xs text-text-muted">
+            <h2 className="font-title text-title-md text-on-surface">Audit History</h2>
+            <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">
               {bill.is_edited && bill.last_edited_at
                 ? `Last edited ${formatDate(bill.last_edited_at)}`
                 : `Created ${formatDate(bill.created_at)}`}
@@ -388,7 +395,7 @@ export function BillDetailPage({
           className="space-y-4"
           noValidate
         >
-          <div className="flex items-start gap-2.5 rounded-lg border border-danger/30 bg-status-overdue-bg px-3.5 py-3 text-xs text-status-overdue-fg">
+          <div className="flex items-start gap-2.5 rounded border border-overdue/30 bg-overdue-container px-3.5 py-3 font-body text-label-sm text-overdue-on-container">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {affectedTenantCount > 0 ? (
@@ -416,7 +423,7 @@ export function BillDetailPage({
           {cancelError && (
             <div
               role="alert"
-              className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+              className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
             >
               {cancelError}
             </div>

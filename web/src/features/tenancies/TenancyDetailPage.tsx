@@ -65,18 +65,18 @@ export function DefaultTenancyDepositSlot({ tenancy }: { tenancy: TenancyOut }) 
     <Card className="space-y-2.5" data-slot="tenancy-deposit">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-text-muted" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-text">Security Deposit</h2>
+          <ShieldCheck className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+          <h2 className="font-headline text-title-md text-on-surface">Security Deposit</h2>
         </div>
       </div>
       {tenancy.deposit && tenancy.deposit.amount_paise > 0 ? (
         <div className="flex items-baseline justify-between gap-3">
-          <div className="text-xs text-text-muted">
+          <div className="font-body text-label-sm text-on-surface-variant">
             Expected{' '}
             <MoneyText
               paise={tenancy.deposit.amount_paise}
               size="sm"
-              className="text-sm font-semibold text-text"
+              className="text-sm font-semibold text-on-surface"
             />
             {tenancy.deposit.received_on
               ? ` · Received ${formatDate(tenancy.deposit.received_on)}`
@@ -84,7 +84,9 @@ export function DefaultTenancyDepositSlot({ tenancy }: { tenancy: TenancyOut }) 
           </div>
         </div>
       ) : (
-        <p className="text-xs text-text-muted">No security deposit recorded yet.</p>
+        <p className="font-body text-label-sm text-on-surface-variant">
+          No security deposit recorded yet.
+        </p>
       )}
     </Card>
   );
@@ -95,11 +97,11 @@ export function DefaultTenancyLedgerSlot({ tenancy }: { tenancy: TenancyOut }) {
     <Card className="space-y-2.5" data-slot="tenancy-ledger">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <IndianRupee className="h-4 w-4 text-text-muted" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-text">Rent Ledger & Balance</h2>
+          <IndianRupee className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+          <h2 className="font-headline text-title-md text-on-surface">Rent Ledger &amp; Balance</h2>
         </div>
       </div>
-      <p className="text-xs text-text-muted leading-relaxed">
+      <p className="font-body text-label-sm text-on-surface-variant leading-relaxed">
         Monthly rent charges ({formatOrdinalDay(tenancy.billing_day)} of month), payments, and
         outstanding balance appear here.
       </p>
@@ -112,11 +114,11 @@ export function DefaultTenancyDocumentsSlot() {
     <Card className="space-y-2.5" data-slot="tenancy-documents">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-text-muted" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-text">Agreement & Documents</h2>
+          <FileText className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+          <h2 className="font-headline text-title-md text-on-surface">Agreement &amp; Documents</h2>
         </div>
       </div>
-      <p className="text-xs text-text-muted leading-relaxed">
+      <p className="font-body text-label-sm text-on-surface-variant leading-relaxed">
         No signed rental agreement or move-in photos attached yet.
       </p>
     </Card>
@@ -147,13 +149,13 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
             <Link
               to="/properties"
               aria-label="Back"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-10 w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mx-auto max-w-[1200px] px-4 py-4 lg:px-7 lg:py-6">
+        <div className="mx-auto max-w-[1160px] px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
           <PageSkeleton />
         </div>
       </>
@@ -169,13 +171,13 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
             <Link
               to="/properties"
               aria-label="Back"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-10 w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mx-auto max-w-[1200px] px-4 py-4 lg:px-7 lg:py-6">
+        <div className="mx-auto max-w-[1160px] px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
           <ErrorState
             title="Could not load tenancy"
             message={
@@ -229,7 +231,7 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
           <Link
             to={`/units/${tenancy.unit_id}`}
             aria-label={`Back to ${unitLabel}`}
-            className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-10 w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
@@ -249,22 +251,25 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 lg:px-7 lg:py-6">
-        {/* Top Summary Card */}
+      <div className="mx-auto max-w-[1160px] space-y-5 px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
+        {/* Top Tenancy Folio Summary Card */}
         <Card className="space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+              <span className="font-label text-label-sm text-on-surface-variant">
+                Tenancy folio
+              </span>
+              <div className="flex flex-wrap items-center gap-2 font-body text-label-sm text-on-surface-variant">
                 <Link
                   to={`/units/${tenancy.unit_id}`}
-                  className="font-semibold text-primary hover:underline"
+                  className="font-label font-semibold text-primary hover:underline"
                 >
                   {propertyLabel ? `${propertyLabel} · ${unitLabel}` : unitLabel}
                 </Link>
-                <span>·</span>
+                <span aria-hidden="true">·</span>
                 <Link
                   to={`/tenants/${tenancy.tenant_id}`}
-                  className="font-semibold text-primary hover:underline"
+                  className="font-label font-semibold text-primary hover:underline"
                 >
                   {tenantLabel}
                 </Link>
@@ -273,10 +278,10 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
 
               <div className="flex items-baseline gap-1.5 pt-1">
                 <MoneyText paise={tenancy.current_rent_paise} size="lg" />
-                <span className="text-sm font-medium text-text-muted">/mo</span>
+                <span className="font-mono text-label-sm text-on-surface-variant">/mo</span>
               </div>
 
-              <p className="text-xs text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 Billing day {tenancy.billing_day} ({formatOrdinalDay(tenancy.billing_day)}) · Grace{' '}
                 {tenancy.grace_days} {tenancy.grace_days === 1 ? 'day' : 'days'} · First period{' '}
                 {tenancy.first_period_mode}
@@ -289,14 +294,18 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
             />
           </div>
 
-          <dl className="grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 border-t border-outline-variant pt-3 font-body text-label-sm sm:grid-cols-4">
             <div>
-              <dt className="text-text-muted">Start date</dt>
-              <dd className="mt-0.5 font-semibold text-text">{formatDate(tenancy.start_date)}</dd>
+              <dt className="text-on-surface-variant">Start date</dt>
+              <dd className="mt-0.5 font-title font-semibold text-on-surface">
+                {formatDate(tenancy.start_date)}
+              </dd>
             </div>
             <div>
-              <dt className="text-text-muted">{isEnded ? 'Moved out' : 'Agreement end'}</dt>
-              <dd className="mt-0.5 font-semibold text-text">
+              <dt className="text-on-surface-variant">
+                {isEnded ? 'Moved out' : 'Agreement end'}
+              </dt>
+              <dd className="mt-0.5 font-title font-semibold text-on-surface">
                 {isEnded
                   ? formatDate(tenancy.end_date)
                   : tenancy.agreement_end_date
@@ -305,12 +314,14 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
               </dd>
             </div>
             <div>
-              <dt className="text-text-muted">Tenant phone</dt>
-              <dd className="mt-0.5 font-semibold text-text tabular-nums">{tenantPhone || '—'}</dd>
+              <dt className="text-on-surface-variant">Tenant phone</dt>
+              <dd className="mt-0.5 font-mono text-mono-sm font-semibold text-on-surface tabular-nums">
+                {tenantPhone || '—'}
+              </dd>
             </div>
             <div>
-              <dt className="text-text-muted">Next revision</dt>
-              <dd className="mt-0.5 font-semibold text-text">
+              <dt className="text-on-surface-variant">Next revision</dt>
+              <dd className="mt-0.5 font-title font-semibold text-on-surface">
                 {tenancy.next_revision ? (
                   <>
                     <MoneyText
@@ -328,20 +339,20 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
           </dl>
 
           {tenancy.notes && (
-            <p className="border-t border-border pt-2.5 text-xs text-text-muted leading-relaxed">
+            <p className="border-t border-outline-variant pt-2.5 font-body text-label-sm text-on-surface-variant leading-relaxed">
               {tenancy.notes}
             </p>
           )}
         </Card>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-gutter-xl lg:grid-cols-12 items-start">
           {/* Left column: Rent Revisions Timeline + Deposit */}
           <div className="lg:col-span-7 space-y-4 min-w-0">
             <Card className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <CalendarClock className="h-4 w-4 text-text-muted" aria-hidden="true" />
-                  <h2 className="text-sm font-semibold text-text">Rent Revisions</h2>
+                  <CalendarClock className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+                  <h2 className="font-headline text-title-md text-on-surface">Rent Revisions</h2>
                 </div>
                 {!isEnded && (
                   <Button
@@ -379,7 +390,9 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
                         <div className="flex items-center gap-2">
                           <div className="text-right">
                             <MoneyText paise={rev.amount_paise} size="sm" />
-                            <span className="text-[11px] text-text-muted">/mo</span>
+                            <span className="font-mono text-[11px] text-on-surface-variant">
+                              /mo
+                            </span>
                           </div>
                           {canDelete && (
                             <Button
@@ -388,7 +401,7 @@ export function TenancyDetailPage({ slots }: TenancyDetailPageProps = {}) {
                               aria-label={`Remove future revision effective ${rev.effective_from}`}
                               disabled={!isOnline || deleteRevisionMutation.isPending}
                               onClick={() => void handleDeleteRevision(index)}
-                              className="h-9 w-9 p-0 text-danger hover:bg-status-overdue-bg"
+                              className="h-9 w-9 p-0 text-error hover:bg-error-container"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </Button>

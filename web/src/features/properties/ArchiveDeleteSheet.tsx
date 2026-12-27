@@ -115,18 +115,18 @@ export function ArchiveDeleteSheet({
           </div>
         }
       >
-        <div className="space-y-3 text-sm text-text-muted">
+        <div className="space-y-3 font-body text-body-md text-on-surface-variant">
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+              className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
             >
               {errorMessage}
             </div>
           )}
           <p>
-            Restoring <strong className="text-text">{entityName}</strong> brings it back into your
-            default portfolio views with all historical records intact.
+            Restoring <strong className="text-on-surface">{entityName}</strong> brings it back into
+            your default portfolio views with all historical records intact.
           </p>
         </div>
       </ResponsiveSheet>
@@ -181,7 +181,7 @@ export function ArchiveDeleteSheet({
         {hasActiveTenancy && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-status-overdue-fg/25 bg-status-overdue-bg p-3 text-xs text-status-overdue-fg"
+            className="flex items-start gap-2.5 rounded border border-overdue/25 bg-overdue-container p-3 font-body text-label-sm text-overdue-on-container"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
@@ -198,32 +198,34 @@ export function ArchiveDeleteSheet({
         {inUseWarning && (
           <div
             role="alert"
-            className="rounded-lg border-l-4 border-l-warning border border-border bg-surface-muted/60 p-3.5"
+            className="rounded border-l-4 border-l-due border border-outline-variant bg-surface-container-low p-3.5"
           >
-            <p className="text-sm font-semibold text-text">
+            <p className="font-title text-body-md font-semibold text-on-surface">
               Cannot permanently delete {entityName}
             </p>
-            <p className="mt-1 text-xs text-text-muted leading-relaxed">{inUseWarning}</p>
+            <p className="mt-1 font-body text-label-sm text-on-surface-variant leading-relaxed">
+              {inUseWarning}
+            </p>
           </div>
         )}
 
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+            className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
           >
             {errorMessage}
           </div>
         )}
 
         {!inUseWarning && (
-          <div className="space-y-2.5 text-sm text-text-muted leading-relaxed">
+          <div className="space-y-2.5 font-body text-body-md text-on-surface-variant leading-relaxed">
             <p>
-              <strong className="text-text">Archive</strong> hides{' '}
-              <strong className="text-text">{entityName}</strong> from active lists while preserving
-              every tenancy, charge, and payment record. You can restore it anytime.
+              <strong className="text-on-surface">Archive</strong> hides{' '}
+              <strong className="text-on-surface">{entityName}</strong> from active lists while
+              preserving every tenancy, charge, and payment record. You can restore it anytime.
             </p>
-            <p className="text-xs">
+            <p className="text-label-sm">
               Permanent deletion is only allowed if this {entityKind} has never been linked to{' '}
               {entityKind === 'property' ? 'any flats or records' : 'any tenancies or bills'}.
             </p>

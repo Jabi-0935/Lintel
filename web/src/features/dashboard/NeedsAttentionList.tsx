@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { AlertCircle, ChevronRight, Phone, Plus } from 'lucide-react';
+import { ChevronRight, Phone, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MoneyText } from '@/components/MoneyText';
+import { StatusChip } from '@/components/StatusChip';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
 import type { OverdueTenancyItem } from './schemas';
 
@@ -41,14 +41,19 @@ export function NeedsAttentionList({
   const canToggleMore = items.length > 3 || hasNextPage;
 
   return (
-    <section aria-labelledby="needs-attention-heading" className="space-y-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <AlertCircle className="h-4 w-4 text-danger" aria-hidden="true" />
-          <h2 id="needs-attention-heading" className="text-sm font-semibold text-text">
-            Needs Attention ({items.length}
-            {hasNextPage ? '+' : ''})
+    <section aria-labelledby="needs-attention-heading" className="flex flex-col gap-gutter-md">
+      <div className="flex items-center justify-between gap-gutter-sm">
+        <div className="flex flex-col gap-0.5">
+          <h2
+            id="needs-attention-heading"
+            className="font-headline text-headline-md text-on-surface"
+          >
+            Needs attention
           </h2>
+          <p className="font-body text-body-md text-on-surface-variant">
+            {items.length}
+            {hasNextPage ? '+' : ''} {items.length === 1 ? 'item' : 'items'} awaiting settlement
+          </p>
         </div>
 
         {canToggleMore && (
@@ -63,7 +68,7 @@ export function NeedsAttentionList({
                 setShowAll(false);
               }
             }}
-            className="inline-flex min-h-[36px] items-center gap-0.5 text-xs font-semibold text-link hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-0.5 font-label text-label-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1"
           >
             {!showAll
               ? 'See all'
@@ -77,80 +82,97 @@ export function NeedsAttentionList({
         )}
       </div>
 
-      <div className="space-y-2.5">
+      <ul className="divide-y divide-outline-variant border-y border-outline-variant">
         {visibleItems.map((item) => (
-          <Card
+          <li
             key={item.tenancy_id}
-            padding="sm"
             data-testid={`attention-card-${item.tenancy_id}`}
-            className="space-y-3"
+            className="py-gutter-md flex flex-col gap-gutter-sm"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-gutter-sm">
+              <div className="min-w-0 flex-1 flex flex-col gap-gutter-xs">
                 <Link
                   to={`/tenancies/${item.tenancy_id}/ledger`}
-                  className="text-sm font-semibold text-text hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                  className="font-title text-title-md text-on-surface hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                 >
                   {item.unit_name} · {item.tenant_name}
                 </Link>
-                <p className="mt-0.5 text-xs font-medium text-danger">
-                  {item.days_overdue} {item.days_overdue === 1 ? 'day' : 'days'} overdue
-                  <span className="text-text-muted font-normal"> · {item.property_name}</span>
+                <p className="font-body text-body-md text-on-surface-variant">
+                  {item.property_name}
                 </p>
               </div>
 
-              <div className="text-right shrink-0">
-                <MoneyText paise={item.overdue_paise} size="md" />
+              <StatusChip
+                status="overdue"
+                showDot={false}
+                label={`Overdue ${item.days_overdue}d`}
+                className="shrink-0"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+              <div className="flex flex-col">
+                <MoneyText
+                  paise={item.overdue_paise}
+                  size="md"
+                  className="font-mono text-title-md text-on-surface font-semibold"
+                />
                 {item.outstanding_paise > item.overdue_paise && (
-                  <p className="text-[11px] text-text-muted tabular-nums">
+                  <span className="font-body text-[11px] text-on-surface-variant tabular-nums">
                     Total due{' '}
-                    <MoneyText paise={item.outstanding_paise} size="sm" className="text-[11px]" />
-                  </p>
+                    <MoneyText
+                      paise={item.outstanding_paise}
+                      size="sm"
+                      tone="muted"
+                      className="text-[11px]"
+                    />
+                  </span>
                 )}
               </div>
-            </div>
 
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                disabled={disabled}
-                onClick={() => onRecordPayment(item)}
-                aria-label={`Record payment for ${item.unit_name} ${item.tenant_name}`}
-                className="flex-1"
-              >
-                Record Pay
-              </Button>
-
-              {item.tenant_phone ? (
-                <a
-                  href={buildTelHref(item.tenant_phone)}
-                  aria-label={`Call ${item.tenant_name}`}
-                  className={cn(
-                    'inline-flex min-h-[44px] lg:min-h-[36px] items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-muted transition-colors',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring'
-                  )}
+              <div className="flex items-center gap-gutter-xs">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={() => onRecordPayment(item)}
+                  aria-label={`Record payment for ${item.unit_name} ${item.tenant_name}`}
+                  className="min-h-[44px]"
                 >
-                  <Phone className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
-                  <span>Call</span>
-                </a>
-              ) : null}
+                  Record payment
+                </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={disabled}
-                onClick={() => onAddLateFee(item)}
-                aria-label={`Add late fee for ${item.unit_name} ${item.tenant_name}`}
-                leftIcon={<Plus className="h-3.5 w-3.5" aria-hidden="true" />}
-              >
-                Fee
-              </Button>
+                {item.tenant_phone ? (
+                  <a
+                    href={buildTelHref(item.tenant_phone)}
+                    aria-label={`Call ${item.tenant_name}`}
+                    className={cn(
+                      'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-3 font-label text-label-sm text-on-surface hover:bg-surface-container-low transition-colors duration-state-change ease-state-change',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+                    )}
+                  >
+                    <Phone className="h-3.5 w-3.5 text-on-surface-variant" aria-hidden="true" />
+                    <span className="sr-only sm:not-sr-only">Call</span>
+                  </a>
+                ) : null}
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={() => onAddLateFee(item)}
+                  aria-label={`Add late fee for ${item.unit_name} ${item.tenant_name}`}
+                  leftIcon={<Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+                  className="min-h-[44px]"
+                >
+                  Fee
+                </Button>
+              </div>
             </div>
-          </Card>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

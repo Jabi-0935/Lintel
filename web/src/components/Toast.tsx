@@ -25,9 +25,9 @@ const TONE_ICON = {
 };
 
 const TONE_RING = {
-  info: 'border-border text-info',
-  success: 'border-success/30 text-success',
-  error: 'border-danger/30 text-danger',
+  info: 'border-outline-variant text-partial',
+  success: 'border-paid/45 text-paid',
+  error: 'border-overdue/45 text-overdue',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -69,22 +69,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={item.id}
               role="status"
               className={cn(
-                'pointer-events-auto flex items-start gap-3 rounded-lg border bg-surface-elevated p-3.5 shadow-lg',
+                'pointer-events-auto flex items-start gap-3 rounded-md border bg-surface-container-lowest p-3.5 shadow-lg',
                 TONE_RING[tone]
               )}
             >
               <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-text">{item.title}</p>
+                <p className="font-title text-sm font-semibold text-on-surface">{item.title}</p>
                 {item.description && (
-                  <p className="mt-0.5 text-xs text-text-muted">{item.description}</p>
+                  <p className="mt-0.5 font-body text-label-sm text-on-surface-variant">
+                    {item.description}
+                  </p>
                 )}
               </div>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => dismiss(item.id)}
-                className="flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

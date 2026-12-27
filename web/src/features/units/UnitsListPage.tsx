@@ -94,64 +94,66 @@ export function UnitsListPage() {
           <Link
             to="/properties"
             aria-label="Back to properties"
-            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 lg:px-7 lg:py-6">
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-5">
-            <SearchInput
-              value={searchText}
-              onChange={setSearchText}
-              onDebouncedChange={setDebouncedQuery}
-              placeholder="Search flat, tenant, or property..."
-              aria-label="Search flats"
-            />
-          </div>
-          <div className="lg:col-span-4">
-            <Select
-              aria-label="Filter by property"
-              value={propertyFilter}
-              onChange={setPropertyFilter}
-              options={propertyOptions}
-            />
-          </div>
-          <div className="flex items-center justify-end lg:col-span-3">
-            <Button
-              variant={showArchived ? 'primary' : 'secondary'}
-              size="sm"
-              aria-pressed={showArchived}
-              onClick={() => setShowArchived((v) => !v)}
-            >
-              {showArchived ? 'Showing archived' : 'Show archived'}
-            </Button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Occupancy filter">
-          {OCCUPANCY_OPTIONS.map((opt) => {
-            const active = occupancyFilter === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setOccupancyFilter(opt.value)}
-                className={cn(
-                  'min-h-[44px] lg:min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors',
-                  active
-                    ? 'bg-primary text-primary-text'
-                    : 'border border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text'
-                )}
+      <div className="mx-auto max-w-[1160px] space-y-5 px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
+        <div className="space-y-3 border-b border-outline-variant pb-4">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-5">
+              <SearchInput
+                value={searchText}
+                onChange={setSearchText}
+                onDebouncedChange={setDebouncedQuery}
+                placeholder="Search flat, tenant, or property..."
+                aria-label="Search flats"
+              />
+            </div>
+            <div className="lg:col-span-4">
+              <Select
+                aria-label="Filter by property"
+                value={propertyFilter}
+                onChange={setPropertyFilter}
+                options={propertyOptions}
+              />
+            </div>
+            <div className="flex items-center justify-end lg:col-span-3">
+              <Button
+                variant={showArchived ? 'primary' : 'secondary'}
+                size="sm"
+                aria-pressed={showArchived}
+                onClick={() => setShowArchived((v) => !v)}
               >
-                {opt.label}
-              </button>
-            );
-          })}
+                {showArchived ? 'Showing archived' : 'Show archived'}
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Occupancy filter">
+            {OCCUPANCY_OPTIONS.map((opt) => {
+              const active = occupancyFilter === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setOccupancyFilter(opt.value)}
+                  className={cn(
+                    'min-h-[44px] lg:min-h-[36px] rounded px-3 font-label text-label-sm font-semibold transition-colors duration-state-change ease-state-change',
+                    active
+                      ? 'bg-primary text-on-primary'
+                      : 'border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {unitsQuery.isPending ? (
@@ -180,17 +182,22 @@ export function UnitsListPage() {
           />
         ) : (
           <>
-            <Card padding="none" className="overflow-hidden divide-y divide-border">
+            <Card padding="none" className="overflow-hidden divide-y divide-outline-variant">
               {units.map((unit) => (
                 <div
                   key={unit.id}
-                  className={cn('flex items-stretch bg-surface', unit.archived_at && 'opacity-70')}
+                  className={cn(
+                    'flex items-stretch bg-surface-container-lowest',
+                    unit.archived_at && 'opacity-70'
+                  )}
                 >
                   <ListRow
                     className="flex-1 min-w-0"
                     title={
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-text">{unit.name}</span>
+                        <span className="font-title text-title-md text-on-surface">
+                          {unit.name}
+                        </span>
                         <StatusChip status={unit.occupancy} />
                       </div>
                     }
@@ -198,7 +205,7 @@ export function UnitsListPage() {
                     trailing={
                       <div className="text-right">
                         <MoneyText paise={unit.listed_rent_paise} size="sm" />
-                        <div className="text-[11px] text-text-muted">/month</div>
+                        <div className="font-mono text-[11px] text-on-surface-variant">/mo</div>
                       </div>
                     }
                     swipeActions={
@@ -219,7 +226,7 @@ export function UnitsListPage() {
                     }
                     onClick={() => navigate(`/units/${unit.id}`)}
                   />
-                  <div className="hidden lg:flex items-center gap-1 pr-3 shrink-0">
+                  <div className="hidden lg:flex items-center gap-1 pr-3 shrink-0 bg-surface-container-lowest">
                     <Button
                       variant="ghost"
                       size="sm"
@@ -238,7 +245,7 @@ export function UnitsListPage() {
                       }
                       disabled={!isOnline}
                       onClick={() => setArchivingUnit(unit)}
-                      className="h-8 min-h-[32px] px-2 text-xs text-text-muted"
+                      className="h-8 min-h-[32px] px-2 text-xs text-on-surface-variant"
                     >
                       {unit.archived_at ? 'Restore' : 'Archive'}
                     </Button>

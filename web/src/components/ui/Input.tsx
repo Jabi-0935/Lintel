@@ -38,7 +38,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {(label || labelRight) && (
           <div className="flex items-center justify-between gap-2">
             {label && (
-              <label htmlFor={inputId} className="text-sm font-medium text-text">
+              <label htmlFor={inputId} className="font-label text-sm font-medium text-on-surface">
                 {label}
               </label>
             )}
@@ -48,16 +48,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div
           className={cn(
-            'relative flex items-center rounded-md border bg-surface transition-colors duration-fast',
+            'relative flex items-center rounded border bg-surface-container-lowest transition-colors duration-state-change ease-state-change',
             'min-h-[44px]',
             error
-              ? 'border-danger focus-within:ring-2 focus-within:ring-danger/30'
-              : 'border-border-strong/80 hover:border-border-strong focus-within:border-primary focus-within:ring-2 focus-within:ring-focus-ring/25',
-            disabled && 'opacity-50 bg-surface-muted'
+              ? 'border-error focus-within:ring-2 focus-within:ring-error/25'
+              : 'border-outline-variant hover:border-outline focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            disabled && 'opacity-55 bg-surface-container-low'
           )}
         >
           {leftAdornment && (
-            <span className="pl-3 text-text-muted shrink-0 select-none">{leftAdornment}</span>
+            <span className="pl-3 text-on-surface-variant shrink-0 select-none">{leftAdornment}</span>
           )}
           <input
             ref={ref}
@@ -66,7 +66,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={cn(
-              'w-full min-h-[42px] bg-transparent px-3 py-2 text-base sm:text-sm text-text placeholder:text-text-subtle',
+              'w-full min-h-[42px] bg-transparent px-3 py-2 font-body text-base sm:text-body-md text-on-surface placeholder:text-outline',
               'focus:outline-none disabled:cursor-not-allowed',
               leftAdornment && 'pl-2',
               rightAdornment && 'pr-2',
@@ -80,11 +80,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error ? (
-          <p id={errorId} role="alert" className="text-xs font-medium text-danger">
+          <p id={errorId} role="alert" className="font-label text-label-sm text-error">
             {error}
           </p>
         ) : helperText ? (
-          <p id={helperId} className="text-xs text-text-muted">
+          <p id={helperId} className="font-body text-label-sm text-on-surface-variant">
             {helperText}
           </p>
         ) : null}

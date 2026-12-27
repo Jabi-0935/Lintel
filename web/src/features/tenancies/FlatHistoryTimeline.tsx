@@ -36,8 +36,8 @@ export function FlatHistoryTimeline({ unitId }: FlatHistoryTimelineProps) {
     <Card className="space-y-3" data-slot="tenancy-history">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-text-muted" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-text">
+          <History className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+          <h2 className="font-headline text-title-md text-on-surface">
             Tenancy History {items.length > 0 ? `(${items.length})` : ''}
           </h2>
         </div>
@@ -80,9 +80,9 @@ export function FlatHistoryTimeline({ unitId }: FlatHistoryTimelineProps) {
               }`}
               trailing={
                 <div className="flex flex-col items-end gap-1">
-                  <div className="text-xs font-semibold text-text tabular-nums">
+                  <div className="font-mono text-mono-sm font-semibold text-on-surface tabular-nums">
                     <MoneyText paise={tenancy.current_rent_paise} size="sm" className="text-xs" />
-                    <span className="text-text-muted">/mo</span>
+                    <span className="text-on-surface-variant">/mo</span>
                   </div>
                   <StatusChip
                     status={getStatusChipKind(tenancy.status)}
@@ -93,7 +93,7 @@ export function FlatHistoryTimeline({ unitId }: FlatHistoryTimelineProps) {
             >
               <Link
                 to={`/tenancies/${tenancy.id}`}
-                className="inline-flex items-center text-xs font-semibold text-primary hover:underline"
+                className="inline-flex items-center font-label text-label-sm font-semibold text-primary hover:underline"
               >
                 View tenancy details →
               </Link>

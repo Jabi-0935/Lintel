@@ -3,13 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>House — Calm Property &amp; Rent Ledger</title>
+    <title>Lintel — Calm Property &amp; Rent Ledger</title>
     <meta
       name="description"
       content="Every flat, tenant, and paisa — crystal clear. Auditable rent ledgers, utility splits, and move-out settlements for residential property owners."
     />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#4F46E5" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090D16" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#00443D" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111413" />
+
+    <!-- Lintel Typography: Syne (Display/Headlines), Commissioner (UI/Body), Fira Code (INR/IDs) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&family=Syne:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <!-- Favicons & Social Preview (No PWA manifest in v1 per Decision #44) -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -19,14 +27,14 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="House — Calm Property &amp; Rent Ledger" />
+    <meta property="og:title" content="Lintel — Calm Property &amp; Rent Ledger" />
     <meta
       property="og:description"
       content="Auditable rent ledgers, utility splits, and move-out settlements for residential property owners."
     />
     <meta property="og:image" content="/social-preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="House — Calm Property &amp; Rent Ledger" />
+    <meta name="twitter:title" content="Lintel — Calm Property &amp; Rent Ledger" />
     <meta
       name="twitter:description"
       content="Auditable rent ledgers, utility splits, and move-out settlements for residential property owners."
@@ -51,7 +59,7 @@
       })();
     </script>
   </head>
-  <body class="bg-bg text-text antialiased selection:bg-primary-soft selection:text-primary-soft-text">
+  <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-soft selection:text-primary-soft-text">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

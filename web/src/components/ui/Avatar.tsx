@@ -9,9 +9,9 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
 };
 
 const TINTS = [
-  'bg-primary-soft text-primary-soft-text',
-  'bg-status-partial-bg text-status-partial-fg',
-  'bg-status-paid-bg text-status-paid-fg',
+  'bg-surface-variant text-primary dark:bg-primary-container dark:text-on-primary-container',
+  'bg-secondary-container/75 text-on-secondary-container',
+  'bg-tertiary-container/15 text-tertiary dark:bg-tertiary-container dark:text-on-tertiary-container',
 ] as const;
 
 function pickTint(name: string): string {
@@ -33,7 +33,7 @@ export function Avatar({ name, size = 'md', className }: AvatarProps) {
     <span
       aria-hidden="true"
       className={cn(
-        'inline-flex items-center justify-center rounded-full font-semibold shrink-0 select-none',
+        'inline-flex items-center justify-center rounded-full font-label font-semibold shrink-0 select-none border border-outline-variant/40',
         SIZE_CLASSES[size],
         pickTint(name),
         className

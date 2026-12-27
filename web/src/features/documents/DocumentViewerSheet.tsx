@@ -220,8 +220,8 @@ export function DocumentViewerSheet({
         doc && (
           <div className="space-y-2.5">
             {confirmArchive ? (
-              <div className="flex flex-col gap-2 rounded-lg border border-danger/30 bg-status-overdue-bg px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs font-medium text-status-overdue-fg">
+              <div className="flex flex-col gap-2 rounded border border-overdue/30 bg-overdue-container px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="font-body text-label-sm font-medium text-overdue-on-container">
                   Archive {effectiveFileName}? Archived documents are hidden from active lists and
                   purged after 30 days.
                 </p>
@@ -254,7 +254,7 @@ export function DocumentViewerSheet({
                       <a
                         href={signedUrl}
                         download={effectiveFileName}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:bg-surface-muted transition-colors"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-3 py-2 font-label text-label-sm font-semibold text-on-surface hover:bg-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         Download
@@ -263,7 +263,7 @@ export function DocumentViewerSheet({
                         href={signedUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:bg-surface-muted transition-colors"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-3 py-2 font-label text-label-sm font-semibold text-on-surface hover:bg-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         Open in new tab
@@ -293,7 +293,7 @@ export function DocumentViewerSheet({
             {archiveError && (
               <div
                 role="alert"
-                className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+                className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
               >
                 {archiveError}
               </div>
@@ -305,14 +305,18 @@ export function DocumentViewerSheet({
       {!doc ? null : (
         <div className="space-y-3">
           {/* Meta strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-outline-variant bg-surface-container-low px-3 py-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={getCategoryBadgeTone(doc.category)}>
                 {DOC_CATEGORY_LABELS[doc.category]}
               </Badge>
-              <span className="text-text-muted">Uploaded {formatDate(doc.created_at)}</span>
+              <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
+                Uploaded {formatDate(doc.created_at)}
+              </span>
               {refreshCount > 0 && (
-                <span className="text-[11px] font-medium text-primary">Signed URL refreshed</span>
+                <span className="font-label text-label-sm font-medium text-primary">
+                  Signed URL refreshed
+                </span>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -325,7 +329,7 @@ export function DocumentViewerSheet({
                 type="button"
                 aria-label="Refresh signed URL"
                 onClick={handleManualRefreshUrl}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+                className="inline-flex h-8 w-8 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -333,15 +337,15 @@ export function DocumentViewerSheet({
           </div>
 
           {doc.note && (
-            <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-muted">
-              Note: <span className="text-text">{doc.note}</span>
+            <p className="rounded border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-label-sm text-on-surface-variant">
+              Note: <span className="text-on-surface">{doc.note}</span>
             </p>
           )}
 
           {/* Preview Canvas */}
           {downloadUrlQuery.isPending || previewLoading ? (
             <div className="space-y-2 py-2" data-testid="viewer-loading">
-              <Skeleton className="h-[340px] w-full rounded-lg" />
+              <Skeleton className="h-[340px] w-full rounded" />
             </div>
           ) : downloadUrlQuery.isError || previewError ? (
             <ErrorState
@@ -356,7 +360,7 @@ export function DocumentViewerSheet({
           ) : isImage && previewSrc ? (
             <div className="space-y-2.5">
               <div
-                className="relative flex h-[340px] sm:h-[400px] w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-muted select-none touch-none"
+                className="relative flex h-[340px] sm:h-[400px] w-full items-center justify-center overflow-hidden rounded border border-outline-variant bg-surface-container select-none touch-none"
                 data-testid="image-preview-stage"
                 onPointerDown={(e) => {
                   if (zoom <= 1) return;
@@ -417,7 +421,7 @@ export function DocumentViewerSheet({
                   className={cn(
                     'max-h-full max-w-full object-contain',
                     zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default',
-                    !isDragging && !reducedMotion && 'transition-transform duration-150 ease-out'
+                    !isDragging && !reducedMotion && 'transition-transform duration-state-change ease-state-change'
                   )}
                 />
               </div>
@@ -441,7 +445,7 @@ export function DocumentViewerSheet({
                   size="sm"
                   aria-label="Reset zoom"
                   onClick={handleZoomReset}
-                  className="min-w-[74px] tabular-nums"
+                  className="min-w-[74px] font-mono text-mono-sm tabular-nums"
                 >
                   {Math.round(zoom * 100)}%
                 </Button>
@@ -471,24 +475,28 @@ export function DocumentViewerSheet({
             </div>
           ) : isPdf && (previewSrc || signedUrl) ? (
             <div className="space-y-2.5">
-              <div className="overflow-hidden rounded-lg border border-border bg-surface-muted">
+              <div className="overflow-hidden rounded border border-outline-variant bg-surface-container">
                 <iframe
                   src={previewSrc ?? signedUrl}
                   title={effectiveFileName}
                   className="h-[380px] sm:h-[440px] w-full bg-white"
                 />
               </div>
-              <p className="text-center text-[11px] text-text-muted">
+              <p className="text-center font-body text-label-sm text-on-surface-variant">
                 If your mobile browser does not render embedded PDFs inline, tap{' '}
-                <strong className="text-text">Open in new tab</strong> or{' '}
-                <strong className="text-text">Download</strong> below.
+                <strong className="text-on-surface">Open in new tab</strong> or{' '}
+                <strong className="text-on-surface">Download</strong> below.
               </p>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-subtle py-12 text-center">
-              <FileText className="h-10 w-10 text-text-muted" aria-hidden="true" />
-              <p className="text-sm font-medium text-text">{effectiveFileName}</p>
-              <p className="text-xs text-text-muted">Preview unavailable for this file format.</p>
+            <div className="flex flex-col items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-low py-12 text-center">
+              <FileText className="h-10 w-10 text-on-surface-variant" aria-hidden="true" />
+              <p className="font-title text-body-md font-semibold text-on-surface">
+                {effectiveFileName}
+              </p>
+              <p className="font-body text-label-sm text-on-surface-variant">
+                Preview unavailable for this file format.
+              </p>
             </div>
           )}
         </div>

@@ -135,7 +135,9 @@ export function PropertyFormSheet({
       footer={
         confirmDiscard ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs font-medium text-text">Discard unsaved changes?</p>
+            <p className="font-label text-label-sm font-medium text-on-surface">
+              Discard unsaved changes?
+            </p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" size="sm" onClick={() => setConfirmDiscard(false)}>
                 Keep editing
@@ -173,7 +175,7 @@ export function PropertyFormSheet({
         {submitError && (
           <div
             role="alert"
-            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+            className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
           >
             {submitError}
           </div>
@@ -239,7 +241,7 @@ export function PropertyFormSheet({
           {...form.register('notes')}
         />
 
-        <div className="border-t border-border pt-4">
+        <div className="border-t border-outline-variant pt-4">
           <UtilityConnectionsEditor
             control={form.control}
             register={form.register}

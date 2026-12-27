@@ -66,8 +66,8 @@ export function UtilityConnectionsEditor<
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-sm font-semibold text-text">{title}</h3>
-        <p className="text-xs text-text-muted">{description}</p>
+        <h3 className="font-title text-body-md font-semibold text-on-surface">{title}</h3>
+        <p className="font-body text-label-sm text-on-surface-variant">{description}</p>
       </div>
 
       <div className="space-y-3">
@@ -83,19 +83,21 @@ export function UtilityConnectionsEditor<
           return (
             <div
               key={type}
-              className="rounded-lg border border-border bg-surface-muted/40 p-3 space-y-2.5"
+              className="rounded border border-outline-variant bg-surface-container-low p-3 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary-soft text-primary-soft-text">
+                  <span className="flex h-7 w-7 items-center justify-center rounded bg-surface-variant text-primary dark:bg-primary-container dark:text-on-primary-container">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="text-sm font-semibold text-text">
+                  <span className="font-title text-body-md font-semibold text-on-surface">
                     {UTILITY_TYPE_LABELS[type]}
                   </span>
                 </div>
                 {hasAnyValue && (
-                  <span className="text-[11px] font-medium text-primary">Configured</span>
+                  <span className="rounded bg-paid-container px-2 py-0.5 font-label text-[11px] font-medium text-paid-on-container">
+                    Configured
+                  </span>
                 )}
               </div>
 
@@ -115,14 +117,14 @@ export function UtilityConnectionsEditor<
                 <Input
                   label="Consumer no."
                   placeholder={hint.consumer}
-                  className="font-mono text-xs sm:text-sm"
+                  className="font-mono text-xs sm:text-sm tabular-nums"
                   error={rowErrors?.consumer_number?.message}
                   {...register(`utility_connections.${idx}.consumer_number` as Path<TFieldValues>)}
                 />
                 <Input
                   label="Meter no."
                   placeholder={hint.meter}
-                  className="font-mono text-xs sm:text-sm"
+                  className="font-mono text-xs sm:text-sm tabular-nums"
                   error={rowErrors?.meter_number?.message}
                   {...register(`utility_connections.${idx}.meter_number` as Path<TFieldValues>)}
                 />

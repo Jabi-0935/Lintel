@@ -72,25 +72,29 @@ export function BillDocumentAttachment({
   return (
     <>
       <div
-        className="space-y-2.5 rounded-lg border border-border bg-surface-subtle p-3.5"
+        className="space-y-2.5 rounded border border-outline-variant bg-surface-container-low p-3.5"
         data-testid="bill-document-attachment"
       >
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold text-text">Bill Copy (optional)</p>
-            <p className="text-[11px] text-text-muted">
+            <p className="font-label text-label-sm font-semibold text-on-surface">
+              Bill Copy (optional)
+            </p>
+            <p className="font-body text-label-sm text-on-surface-variant">
               Camera photo, gallery image, or PDF up to 5 MB
             </p>
           </div>
         </div>
 
         {documentId && resolvedDoc ? (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-success/30 bg-status-paid-bg/50 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded border border-paid/30 bg-paid-container/40 px-3 py-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <FileText className="h-4 w-4 shrink-0 text-status-paid-fg" aria-hidden="true" />
+              <FileText className="h-4 w-4 shrink-0 text-paid" aria-hidden="true" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-text truncate">{resolvedDoc.file_name}</p>
-                <p className="text-[11px] text-text-muted">
+                <p className="font-label text-label-sm font-semibold text-on-surface truncate">
+                  {resolvedDoc.file_name}
+                </p>
+                <p className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
                   {resolvedDoc.size_bytes > 0
                     ? `${getFileTypeLabel(resolvedDoc.content_type)} · ${formatFileSize(resolvedDoc.size_bytes)}`
                     : 'Document attached'}
@@ -115,7 +119,7 @@ export function BillDocumentAttachment({
                   setUploadedDoc(null);
                   onChangeDocumentId(null);
                 }}
-                className="flex h-9 w-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-danger disabled:opacity-45"
+                className="flex h-9 w-9 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-overdue disabled:opacity-45 transition-colors duration-state-change"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -135,7 +139,7 @@ export function BillDocumentAttachment({
             }}
           />
         ) : (
-          <p className="text-xs text-text-muted">
+          <p className="font-body text-label-sm text-on-surface-variant">
             Select or create a property first to attach a bill copy.
           </p>
         )}
@@ -208,12 +212,12 @@ export function BillDetailDocumentCard({ bill }: { bill: BillOut }) {
     <>
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container-low text-primary">
             <FileText className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-text">Bill Copy</h2>
-            <p className="text-xs text-text-muted truncate">
+            <h2 className="font-headline text-title-md text-on-surface">Bill Copy</h2>
+            <p className="font-mono text-mono-sm tabular-nums text-on-surface-variant truncate">
               {attachedDoc
                 ? attachedDoc.size_bytes > 0
                   ? `${attachedDoc.file_name} · ${getFileTypeLabel(attachedDoc.content_type)} · ${formatFileSize(attachedDoc.size_bytes)}`

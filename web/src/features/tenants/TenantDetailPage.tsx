@@ -77,8 +77,8 @@ export function DefaultTenantDocumentsSlot({ tenant }: { tenant: TenantOut }) {
     <Card className="space-y-3" data-slot="tenant-documents">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-text-muted" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-text">Documents & KYC</h2>
+          <FileText className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+          <h2 className="font-headline text-title-md text-on-surface">Documents &amp; KYC</h2>
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -87,7 +87,7 @@ export function DefaultTenantDocumentsSlot({ tenant }: { tenant: TenantOut }) {
           {tenant.id_number ? 'recorded' : 'missing'}
         </Badge>
       </div>
-      <p className="text-xs text-text-muted leading-relaxed">
+      <p className="font-body text-label-sm text-on-surface-variant leading-relaxed">
         No KYC documents uploaded yet. Upload Aadhaar, PAN, signed agreement, or police verification
         from the Documents section.
       </p>
@@ -138,13 +138,13 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
             <Link
               to="/tenants"
               aria-label="Back to tenants"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-10 w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mx-auto max-w-[1200px] px-4 py-4 lg:px-7 lg:py-6">
+        <div className="mx-auto max-w-[1160px] px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
           <PageSkeleton />
         </div>
       </>
@@ -160,13 +160,13 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
             <Link
               to="/tenants"
               aria-label="Back to tenants"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-10 w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mx-auto max-w-[1200px] px-4 py-4 lg:px-7 lg:py-6">
+        <div className="mx-auto max-w-[1160px] px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
           <ErrorState
             title="Could not load tenant"
             message={
@@ -237,7 +237,7 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
           <Link
             to="/tenants"
             aria-label="Back to tenants"
-            className="flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-10 w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
@@ -279,12 +279,12 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 lg:px-7 lg:py-6">
+      <div className="mx-auto max-w-[1160px] space-y-5 px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
         {isArchived && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-4 py-3 text-sm">
-            <span className="text-text-muted">
-              This tenant profile is <strong className="text-text">archived</strong> and hidden from
-              active lists.
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low px-4 py-3 font-body text-body-md">
+            <span className="text-on-surface-variant">
+              This tenant profile is <strong className="text-on-surface">archived</strong> and
+              hidden from active lists.
             </span>
             <Button
               variant="secondary"
@@ -297,18 +297,21 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Left column: Profile + Identity & Emergency Contact */}
+        <div className="grid grid-cols-1 gap-gutter-xl lg:grid-cols-12 items-start">
+          {/* Left column: Tenant Folio + Identity & Emergency Contact */}
           <div className="lg:col-span-5 space-y-4 min-w-0">
             <Card className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar name={tenant.full_name} size="lg" />
                   <div className="min-w-0">
-                    <h2 className="text-base font-semibold text-text truncate">
+                    <span className="font-label text-label-sm text-on-surface-variant">
+                      Tenant folio
+                    </span>
+                    <h2 className="font-headline text-title-lg text-on-surface truncate">
                       {tenant.full_name}
                     </h2>
-                    <p className="mt-0.5 text-xs text-text-muted truncate">
+                    <p className="mt-0.5 font-body text-label-sm text-on-surface-variant truncate">
                       {tenant.occupation || 'Offline tenant profile'}
                     </p>
                   </div>
@@ -317,7 +320,7 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
                   <a
                     href={formatTelHref(tenant.phone)}
                     aria-label={`Call ${tenant.full_name}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-primary hover:bg-primary-soft transition-colors"
+                    className="flex h-10 w-10 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
                   >
                     <Phone className="h-4 w-4" aria-hidden="true" />
                   </a>
@@ -326,54 +329,62 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`WhatsApp ${tenant.full_name}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-status-paid-fg hover:bg-status-paid-bg transition-colors"
+                    className="flex h-10 w-10 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-paid hover:bg-paid-container/40 transition-colors duration-state-change ease-state-change"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   </a>
                 </div>
               </div>
 
-              <dl className="divide-y divide-border text-sm border-t border-border pt-1">
+              <dl className="divide-y divide-outline-variant border-y border-outline-variant font-body text-body-md">
                 <div className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="text-text-muted">Phone</dt>
-                  <dd className="font-medium text-text tabular-nums">{tenant.phone}</dd>
+                  <dt className="text-on-surface-variant">Phone</dt>
+                  <dd className="font-mono text-mono-sm font-medium text-on-surface tabular-nums">
+                    {tenant.phone}
+                  </dd>
                 </div>
                 {tenant.alt_phone && (
                   <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-text-muted">Alt. phone</dt>
-                    <dd className="font-medium text-text tabular-nums">{tenant.alt_phone}</dd>
+                    <dt className="text-on-surface-variant">Alt. phone</dt>
+                    <dd className="font-mono text-mono-sm font-medium text-on-surface tabular-nums">
+                      {tenant.alt_phone}
+                    </dd>
                   </div>
                 )}
                 {tenant.email && (
                   <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-text-muted">Email</dt>
-                    <dd className="font-medium text-text truncate">{tenant.email}</dd>
+                    <dt className="text-on-surface-variant">Email</dt>
+                    <dd className="font-medium text-on-surface truncate">{tenant.email}</dd>
                   </div>
                 )}
                 {tenant.permanent_address && (
                   <div className="py-2.5">
-                    <dt className="text-text-muted">Permanent address</dt>
-                    <dd className="mt-1 text-xs text-text leading-relaxed">
+                    <dt className="text-on-surface-variant">Permanent address</dt>
+                    <dd className="mt-1 text-label-sm text-on-surface leading-relaxed">
                       {tenant.permanent_address}
                     </dd>
                   </div>
                 )}
                 {tenant.notes && (
                   <div className="py-2.5">
-                    <dt className="text-text-muted">Notes</dt>
-                    <dd className="mt-1 text-xs text-text-muted leading-relaxed">{tenant.notes}</dd>
+                    <dt className="text-on-surface-variant">Notes</dt>
+                    <dd className="mt-1 text-label-sm text-on-surface-variant leading-relaxed">
+                      {tenant.notes}
+                    </dd>
                   </div>
                 )}
               </dl>
             </Card>
 
             <Card className="space-y-3">
-              <h2 className="text-sm font-semibold text-text">Identity & Emergency Contact</h2>
-              <dl className="divide-y divide-border text-sm">
+              <h2 className="font-headline text-title-md text-on-surface">
+                Identity &amp; Emergency Contact
+              </h2>
+              <dl className="divide-y divide-outline-variant border-t border-outline-variant font-body text-body-md">
                 <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-text-muted">{idLabel}</dt>
+                  <dt className="text-on-surface-variant">{idLabel}</dt>
                   <dd className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-text tabular-nums">
+                    <span className="font-mono text-mono-sm font-semibold text-on-surface tabular-nums">
                       {tenant.id_number
                         ? idRevealed
                           ? tenant.id_number
@@ -386,7 +397,7 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
                         aria-pressed={idRevealed}
                         aria-label={idRevealed ? 'Hide ID number' : 'Reveal ID number'}
                         onClick={() => setIdRevealed((prev) => !prev)}
-                        className="inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary hover:bg-primary-soft transition-colors"
+                        className="inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-1 rounded px-2 font-label text-label-sm font-semibold text-primary hover:bg-surface-container-low transition-colors duration-state-change"
                       >
                         {idRevealed ? (
                           <>
@@ -405,22 +416,22 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
                 </div>
 
                 <div className="flex items-start justify-between gap-4 py-2.5">
-                  <dt className="text-text-muted shrink-0">Emergency</dt>
+                  <dt className="text-on-surface-variant shrink-0">Emergency</dt>
                   <dd className="text-right">
                     {tenant.emergency_contact ? (
                       <div>
-                        <p className="font-medium text-text">
+                        <p className="font-title font-medium text-on-surface">
                           {tenant.emergency_contact.name} ({tenant.emergency_contact.relation})
                         </p>
                         <a
                           href={formatTelHref(tenant.emergency_contact.phone)}
-                          className="mt-0.5 inline-block text-xs font-medium text-primary hover:underline tabular-nums"
+                          className="mt-0.5 inline-block font-mono text-mono-sm font-medium text-primary hover:underline tabular-nums"
                         >
                           {tenant.emergency_contact.phone}
                         </a>
                       </div>
                     ) : (
-                      <span className="text-xs text-text-subtle">Not recorded</span>
+                      <span className="text-label-sm text-outline">Not recorded</span>
                     )}
                   </dd>
                 </div>
@@ -432,7 +443,9 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
           <div className="lg:col-span-7 space-y-4 min-w-0">
             <Card className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-text">Tenancies ({tenancies.length})</h2>
+                <h2 className="font-headline text-title-md text-on-surface">
+                  Tenancies ({tenancies.length})
+                </h2>
                 <Button
                   size="sm"
                   variant="secondary"
@@ -480,17 +493,17 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
                   }
                 />
               ) : (
-                <div className="space-y-2">
+                <div className="divide-y divide-outline-variant border-y border-outline-variant">
                   {tenancies.map((tenancy) => (
                     <button
                       key={tenancy.id}
                       type="button"
                       onClick={() => navigate(`/tenancies/${tenancy.id}`)}
-                      className="flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted/40 p-3 text-left transition-colors hover:border-brand-300 hover:bg-surface-muted/70"
+                      className="flex w-full items-center justify-between gap-3 py-3 px-2 text-left transition-colors duration-state-change ease-state-change hover:bg-surface-container-low"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-text truncate">
+                          <span className="font-title text-body-md font-semibold text-on-surface truncate">
                             {[getTenancyPropertyName(tenancy), getTenancyUnitName(tenancy)]
                               .filter(Boolean)
                               .join(' · ')}
@@ -500,19 +513,19 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
                             label={TENANCY_STATUS_LABELS[tenancy.status]}
                           />
                         </div>
-                        <p className="mt-1 text-xs text-text-muted">
+                        <p className="mt-1 font-body text-label-sm text-on-surface-variant">
                           {formatDate(tenancy.start_date)} –{' '}
                           {tenancy.end_date ? formatDate(tenancy.end_date) : 'Present'} ·{' '}
                           <MoneyText
                             paise={tenancy.current_rent_paise}
                             size="sm"
-                            className="text-xs font-semibold text-text"
+                            className="text-xs font-semibold text-on-surface"
                           />
                           /mo
                         </p>
                       </div>
                       <ChevronRight
-                        className="h-4 w-4 text-text-subtle shrink-0"
+                        className="h-4 w-4 text-outline shrink-0"
                         aria-hidden="true"
                       />
                     </button>
@@ -596,11 +609,11 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
           )
         }
       >
-        <div className="space-y-3 text-sm text-text-muted leading-relaxed">
+        <div className="space-y-3 font-body text-body-md text-on-surface-variant leading-relaxed">
           {sheetError && (
             <div
               role="alert"
-              className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+              className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
             >
               {sheetError}
             </div>
@@ -609,27 +622,27 @@ export function TenantDetailPage({ slots }: TenantDetailPageProps = {}) {
           {deleteBlockedMsg && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-lg border-l-4 border-l-warning border border-border bg-surface-muted/60 p-3 text-xs text-text"
+              className="flex items-start gap-2.5 rounded border-l-4 border-l-due border border-outline-variant bg-surface-container-low p-3 text-label-sm text-on-surface"
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 text-warning shrink-0" aria-hidden="true" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 text-due shrink-0" aria-hidden="true" />
               <p className="leading-relaxed">{deleteBlockedMsg}</p>
             </div>
           )}
 
           {isArchived ? (
             <p>
-              Restoring <strong className="text-text">{tenant.full_name}</strong> makes them
+              Restoring <strong className="text-on-surface">{tenant.full_name}</strong> makes them
               selectable when assigning new tenancies.
             </p>
           ) : (
             !deleteBlockedMsg && (
               <>
                 <p>
-                  <strong className="text-text">Archive</strong> hides{' '}
-                  <strong className="text-text">{tenant.full_name}</strong> from active lists while
-                  retaining past tenancy and rent history.
+                  <strong className="text-on-surface">Archive</strong> hides{' '}
+                  <strong className="text-on-surface">{tenant.full_name}</strong> from active lists
+                  while retaining past tenancy and rent history.
                 </p>
-                <p className="text-xs">
+                <p className="text-label-sm">
                   Permanent deletion is only allowed if this tenant has never been linked to any
                   tenancy.
                 </p>

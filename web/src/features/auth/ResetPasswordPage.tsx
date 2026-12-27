@@ -63,20 +63,22 @@ export function ResetPasswordPage() {
     <AuthLayout>
       <Link
         to="/login"
-        className="inline-flex items-center gap-1 text-sm font-medium text-text-muted hover:text-text"
+        className="inline-flex items-center gap-1 text-sm font-medium text-text-muted transition-colors duration-fast hover:text-text"
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         <span>Back to sign in</span>
       </Link>
 
       {completed ? (
-        <div className="mt-5 space-y-4">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-status-paid-bg text-status-paid-fg">
+        <div className="mt-6 space-y-5">
+          <div className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-status-paid-bg text-status-paid-fg">
             <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-text">Password updated</h1>
-            <p className="mt-1.5 text-sm text-text-muted">
+            <h1 className="text-2xl font-bold tracking-[-0.015em] text-text [font-family:var(--font-display,var(--font-family-display,'Syne',sans-serif))]">
+              Password updated
+            </h1>
+            <p className="mt-2 text-sm text-text-muted">
               Your password has been reset and all older sessions were signed out.
             </p>
           </div>
@@ -86,9 +88,11 @@ export function ResetPasswordPage() {
         </div>
       ) : (
         <>
-          <div className="mt-5">
-            <h1 className="text-2xl font-bold tracking-tight text-text">Set a new password</h1>
-            <p className="mt-1 text-sm text-text-muted">
+          <div className="mt-6">
+            <h1 className="text-2xl font-bold tracking-[-0.015em] text-text [font-family:var(--font-display,var(--font-family-display,'Syne',sans-serif))]">
+              Set a new password
+            </h1>
+            <p className="mt-1.5 text-sm text-text-muted">
               Choose a strong password for your owner account.
             </p>
           </div>
@@ -96,13 +100,13 @@ export function ResetPasswordPage() {
           {formError && (
             <div
               role="alert"
-              className="mt-4 rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2.5 text-xs font-medium text-status-overdue-fg"
+              className="mt-5 rounded-[4px] border border-danger/30 bg-status-overdue-bg px-3.5 py-2.5 text-xs font-medium text-status-overdue-fg"
             >
               {formError}
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
             {!initialToken && (
               <Input
                 label="Reset token"

@@ -61,13 +61,13 @@ export function DefaultRecordPaymentProofSlot() {
   return (
     <div
       data-slot="payment-proof-upload"
-      className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-border bg-surface-subtle px-3.5 py-2.5"
+      className="flex items-center justify-between gap-3 rounded border border-dashed border-outline-variant bg-surface-container-low px-3.5 py-2.5"
     >
       <div className="flex items-center gap-2.5 min-w-0">
-        <Paperclip className="h-4 w-4 text-text-muted shrink-0" aria-hidden="true" />
+        <Paperclip className="h-4 w-4 text-on-surface-variant shrink-0" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-xs font-medium text-text">Payment Proof (optional)</p>
-          <p className="text-[11px] text-text-muted truncate">
+          <p className="font-label text-label-sm text-on-surface">Payment Proof (optional)</p>
+          <p className="font-body text-label-sm text-on-surface-variant truncate">
             Attach a UPI screenshot or bank receipt when available
           </p>
         </div>
@@ -347,35 +347,35 @@ export function RecordPaymentSheet({
           className={cn(
             'flex flex-col items-center text-center py-4 space-y-3',
             !reducedMotion &&
-              'motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200'
+              'motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-surface-enter'
           )}
           data-testid="payment-success-state"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-status-paid-bg text-status-paid-fg">
+          <div className="flex h-14 w-14 items-center justify-center rounded bg-paid-container text-paid-on-container">
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-base font-semibold text-text">Payment Recorded</p>
-            <p className="mt-0.5 text-2xl font-bold text-text tabular-nums">
+            <p className="font-headline text-title-lg text-on-surface">Payment Recorded</p>
+            <p className="mt-0.5 font-mono text-headline-md font-bold text-paid tabular-nums">
               {formatMoney(completedPayment.amount_paise)}
             </p>
           </div>
           {(completedPayment.allocations ?? []).length > 0 && (
-            <div className="w-full rounded-lg border border-border bg-surface-subtle p-3 text-left space-y-1.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            <div className="w-full rounded border border-outline-variant bg-surface-container-low p-3 text-left space-y-1.5">
+              <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                 Applied by API
               </p>
               {(completedPayment.allocations ?? []).map((alloc) => (
                 <div
                   key={alloc.charge_id}
-                  className="flex items-center justify-between gap-2 text-xs text-text"
+                  className="flex items-center justify-between gap-2 font-body text-label-sm text-on-surface"
                 >
                   <span className="truncate">{alloc.charge_label}</span>
-                  <MoneyText paise={alloc.amount_paise} size="sm" className="text-xs" />
+                  <MoneyText paise={alloc.amount_paise} size="sm" className="text-label-sm" />
                 </div>
               ))}
               {completedPayment.unallocated_paise > 0 && (
-                <div className="flex items-center justify-between gap-2 border-t border-border pt-1.5 text-xs text-success font-semibold">
+                <div className="flex items-center justify-between gap-2 border-t border-outline-variant pt-1.5 font-label text-label-sm text-paid">
                   <span>Advance credit remaining</span>
                   <MoneyText paise={completedPayment.unallocated_paise} size="sm" tone="positive" />
                 </div>
@@ -438,10 +438,10 @@ export function RecordPaymentSheet({
                       setValue('amount_paise', effectiveOutstanding, { shouldValidate: true })
                     }
                     className={cn(
-                      'inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                      'inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded border px-3 py-1 font-mono text-mono-sm tabular-nums transition-colors duration-state-change ease-state-change',
                       watchedAmountPaise === effectiveOutstanding
-                        ? 'bg-primary-soft text-primary-soft-text border border-primary/40'
-                        : 'bg-surface-muted text-text-muted hover:text-text border border-border'
+                        ? 'border-primary bg-primary text-on-primary'
+                        : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                     )}
                   >
                     Full due {formatMoney(effectiveOutstanding)}
@@ -458,10 +458,10 @@ export function RecordPaymentSheet({
                         })
                       }
                       className={cn(
-                        'inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                        'inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded border px-3 py-1 font-mono text-mono-sm tabular-nums transition-colors duration-state-change ease-state-change',
                         watchedAmountPaise === defaultCharge.outstanding_paise
-                          ? 'bg-primary-soft text-primary-soft-text border border-primary/40'
-                          : 'bg-surface-muted text-text-muted hover:text-text border border-border'
+                          ? 'border-primary bg-primary text-on-primary'
+                          : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                       )}
                     >
                       This charge {formatMoney(defaultCharge.outstanding_paise)}
@@ -472,7 +472,7 @@ export function RecordPaymentSheet({
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-sm font-medium text-text">Payment mode</span>
+            <span className="font-label text-label-lg text-on-surface">Payment mode</span>
             <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Payment mode">
               {PAYMENT_MODES.map((modeOption) => {
                 const active = watchedMode === modeOption;
@@ -484,10 +484,10 @@ export function RecordPaymentSheet({
                     aria-checked={active}
                     onClick={() => setValue('mode', modeOption, { shouldValidate: true })}
                     className={cn(
-                      'min-h-[44px] rounded-md border px-2 py-2 text-xs font-semibold transition-colors',
+                      'min-h-[44px] rounded border px-2 py-2 font-label text-label-sm transition-colors duration-state-change ease-state-change',
                       active
-                        ? 'border-primary bg-primary-soft text-primary-soft-text'
-                        : 'border-border bg-surface text-text hover:bg-surface-muted'
+                        ? 'border-primary bg-primary text-on-primary'
+                        : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                     )}
                   >
                     {PAYMENT_MODE_LABELS[modeOption]}
@@ -515,7 +515,7 @@ export function RecordPaymentSheet({
           />
 
           {/* Collapsible Apply to specific charges */}
-          <div className="rounded-lg border border-border bg-surface-subtle">
+          <div className="rounded border border-outline-variant bg-surface-container-low">
             <button
               type="button"
               aria-expanded={customizeOpen}
@@ -523,18 +523,18 @@ export function RecordPaymentSheet({
               className="flex min-h-[44px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left"
             >
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-text">
+                <p className="font-label text-label-sm text-on-surface">
                   {customizeOpen
                     ? 'Apply to specific charges'
                     : 'Auto-allocates FIFO (oldest due first)'}
                 </p>
                 {!customizeOpen && (
-                  <p className="text-[11px] text-text-muted">
+                  <p className="font-body text-label-sm text-on-surface-variant">
                     Tap Customize to allocate manually across open charges
                   </p>
                 )}
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary shrink-0">
+              <span className="inline-flex items-center gap-1 font-label text-label-sm text-primary shrink-0">
                 {customizeOpen ? 'Hide' : 'Customize'}
                 {customizeOpen ? (
                   <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -545,9 +545,9 @@ export function RecordPaymentSheet({
             </button>
 
             {customizeOpen && (
-              <div className="border-t border-border px-3.5 py-3 space-y-2.5">
+              <div className="border-t border-outline-variant px-3.5 py-3 space-y-2.5">
                 {effectiveOpenCharges.length === 0 ? (
-                  <p className="text-xs text-text-muted">
+                  <p className="font-body text-label-sm text-on-surface-variant">
                     No open charges found. Any payment recorded will be stored as advance credit.
                   </p>
                 ) : (
@@ -557,7 +557,7 @@ export function RecordPaymentSheet({
                     return (
                       <div
                         key={charge.id}
-                        className="flex flex-col gap-2 rounded-md border border-border bg-surface p-2.5 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2 rounded border border-outline-variant bg-surface-container-lowest p-2.5 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <label className="flex items-start gap-2.5 cursor-pointer min-w-0 flex-1">
                           <input
@@ -569,13 +569,13 @@ export function RecordPaymentSheet({
                                 [charge.id]: e.target.checked ? charge.outstanding_paise : 0,
                               }));
                             }}
-                            className="mt-1 h-4 w-4 rounded border-border-strong text-primary focus:ring-focus-ring"
+                            className="mt-1 h-4 w-4 rounded border-outline text-primary accent-primary focus:ring-primary"
                           />
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-text truncate">
+                            <p className="font-label text-label-sm text-on-surface truncate">
                               {charge.label}
                             </p>
-                            <p className="text-[11px] text-text-muted">
+                            <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                               Due {formatDate(charge.due_date, { style: 'short' })} · Remaining{' '}
                               {formatMoney(charge.outstanding_paise)}
                             </p>
@@ -615,7 +615,7 @@ export function RecordPaymentSheet({
           {serverError && (
             <div
               role="alert"
-              className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+              className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
             >
               {serverError}
             </div>

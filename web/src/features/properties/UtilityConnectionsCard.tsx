@@ -18,9 +18,9 @@ const UTILITY_ICONS: Record<UtilityType, typeof Zap> = {
 };
 
 const ICON_TONE: Record<UtilityType, string> = {
-  electricity: 'bg-status-due-bg text-status-due-fg',
-  water: 'bg-primary-soft text-primary-soft-text',
-  municipal: 'bg-surface-muted text-text-muted',
+  electricity: 'bg-due-container text-due-on-container',
+  water: 'bg-tertiary-container/15 text-tertiary dark:bg-tertiary-container dark:text-on-tertiary-container',
+  municipal: 'bg-secondary-container/60 text-on-secondary-container',
 };
 
 export interface UtilityConnectionsCardProps {
@@ -70,7 +70,7 @@ export function UtilityConnectionsCard({
   return (
     <Card className={cn('space-y-3', className)}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-text">{title}</h2>
+        <h2 className="font-headline text-title-md text-on-surface">{title}</h2>
         {onEdit && (
           <Button
             variant="ghost"
@@ -84,8 +84,8 @@ export function UtilityConnectionsCard({
       </div>
 
       {rowsToRender.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface-muted/40 px-4 py-4 text-center">
-          <p className="text-xs text-text-muted">
+        <div className="rounded border border-dashed border-outline-variant bg-surface-container-low px-4 py-4 text-center">
+          <p className="font-body text-label-sm text-on-surface-variant">
             No utility meters or consumer numbers added yet.
           </p>
           {onEdit && (
@@ -101,7 +101,7 @@ export function UtilityConnectionsCard({
           )}
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="divide-y divide-outline-variant border-y border-outline-variant">
           {rowsToRender.map(({ type, conn }) => {
             const Icon = UTILITY_ICONS[type];
             const copyableValue = conn?.meter_number || conn?.consumer_number || '';
@@ -112,20 +112,22 @@ export function UtilityConnectionsCard({
               return (
                 <div
                   key={type}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-surface-muted/40 px-3 py-2.5"
+                  className="flex items-center justify-between gap-3 py-2.5"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={cn(
-                        'flex h-8 w-8 items-center justify-center rounded-md shrink-0',
+                        'flex h-8 w-8 items-center justify-center rounded shrink-0',
                         ICON_TONE[type]
                       )}
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-text">{UTILITY_TYPE_LABELS[type]}</p>
-                      <p className="text-xs text-text-muted truncate">
+                      <p className="font-title text-body-md font-medium text-on-surface">
+                        {UTILITY_TYPE_LABELS[type]}
+                      </p>
+                      <p className="font-body text-label-sm text-on-surface-variant truncate">
                         {inheritedLabel ?? 'Not configured'}
                       </p>
                     </div>
@@ -149,26 +151,26 @@ export function UtilityConnectionsCard({
             return (
               <div
                 key={type}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted/35 px-3 py-2.5"
+                className="flex items-center justify-between gap-3 py-2.5"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span
                     className={cn(
-                      'flex h-8 w-8 items-center justify-center rounded-md shrink-0',
+                      'flex h-8 w-8 items-center justify-center rounded shrink-0',
                       ICON_TONE[type]
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-text truncate">
+                    <p className="font-title text-body-md font-medium text-on-surface truncate">
                       {titleParts.join(' · ')}
                     </p>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-text-muted">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-body text-label-sm text-on-surface-variant">
                       {conn.consumer_number && (
                         <span>
                           Consumer:{' '}
-                          <span className="font-mono font-medium text-text">
+                          <span className="font-mono text-mono-sm font-medium text-on-surface tabular-nums">
                             {conn.consumer_number}
                           </span>
                         </span>
@@ -176,7 +178,7 @@ export function UtilityConnectionsCard({
                       {conn.meter_number && (
                         <span>
                           Meter:{' '}
-                          <span className="font-mono font-medium text-text">
+                          <span className="font-mono text-mono-sm font-medium text-on-surface tabular-nums">
                             {conn.meter_number}
                           </span>
                         </span>
@@ -196,7 +198,7 @@ export function UtilityConnectionsCard({
                     onClick={() => void handleCopy(copyableValue, copyLabel, key)}
                     leftIcon={
                       copiedKey === key ? (
-                        <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-paid" aria-hidden="true" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                       )

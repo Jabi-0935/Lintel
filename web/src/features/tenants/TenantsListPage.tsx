@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Archive, MessageCircle, Phone, Plus, Users } from 'lucide-react';
+import { Archive, MessageCircle, Phone, Plus, ShieldCheck, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -32,7 +32,7 @@ function TenantRowSkeleton() {
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-3 w-56" />
       </div>
-      <Skeleton className="h-9 w-9 rounded-md shrink-0" />
+      <Skeleton className="h-9 w-9 rounded shrink-0" />
     </div>
   );
 }
@@ -105,8 +105,8 @@ export function TenantsListPage() {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 lg:space-y-5 lg:px-7 lg:py-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto max-w-[1160px] space-y-5 px-gutter-md py-gutter-md lg:space-y-6 lg:px-page-margin lg:py-gutter-lg">
+        <div className="flex flex-col gap-3 border-b border-outline-variant pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 items-center gap-2.5">
             <SearchInput
               value={searchText}
@@ -129,8 +129,9 @@ export function TenantsListPage() {
             </Button>
           </div>
           {items.length > 0 && (
-            <p className="hidden lg:block text-sm font-medium text-text-muted tabular-nums">
-              {items.length} {items.length === 1 ? 'tenant' : 'tenants'}
+            <p className="hidden lg:block font-body text-body-md text-on-surface-variant tabular-nums">
+              <span className="font-mono text-on-surface">{items.length}</span>{' '}
+              {items.length === 1 ? 'tenant' : 'tenants'}
             </p>
           )}
         </div>
@@ -140,7 +141,7 @@ export function TenantsListPage() {
             padding="none"
             aria-busy="true"
             aria-label="Loading tenants"
-            className="divide-y divide-border overflow-hidden"
+            className="divide-y divide-outline-variant overflow-hidden"
           >
             <TenantRowSkeleton />
             <TenantRowSkeleton />
@@ -196,7 +197,7 @@ export function TenantsListPage() {
           )
         ) : (
           <>
-            <Card padding="none" className="divide-y divide-border overflow-hidden">
+            <Card padding="none" className="divide-y divide-outline-variant overflow-hidden">
               {items.map((tenant) => {
                 const activeCount = activeTenanciesByTenant.get(tenant.id)?.length ?? 0;
                 const isArchived = Boolean(tenant.archived_at);
@@ -206,19 +207,19 @@ export function TenantsListPage() {
                   <div
                     key={tenant.id}
                     className={cn(
-                      'flex items-center gap-2 bg-surface pr-3 transition-colors hover:bg-surface-muted/40',
+                      'flex items-center gap-2 bg-surface-container-lowest pr-3 transition-colors duration-state-change ease-state-change hover:bg-surface-container-low',
                       isArchived && 'opacity-75'
                     )}
                   >
                     <button
                       type="button"
                       onClick={() => navigate(`/tenants/${tenant.id}`)}
-                      className="flex min-h-[64px] min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
+                      className="flex min-h-[68px] min-w-0 flex-1 items-center gap-3.5 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                     >
                       <Avatar name={tenant.full_name} size="md" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-text truncate">
+                          <span className="font-title text-title-md text-on-surface truncate">
                             {tenant.full_name}
                           </span>
                           {isArchived ? (
@@ -234,10 +235,24 @@ export function TenantsListPage() {
                           ) : (
                             <StatusChip status="vacant" label="Past / Unassigned" />
                           )}
+                          {maskedId && !isArchived && (
+                            <span className="hidden sm:inline-flex items-center gap-1 rounded bg-paid-container/70 px-1.5 py-0.5 font-label text-[11px] text-paid-on-container">
+                              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                              KYC
+                            </span>
+                          )}
                         </div>
-                        <p className="mt-0.5 text-xs text-text-muted truncate">
-                          {renderFlatLabel(tenant)} · {tenant.phone}
-                          {maskedId ? ` · ID ${maskedId}` : ''}
+                        <p className="mt-0.5 font-body text-label-sm text-on-surface-variant truncate">
+                          {renderFlatLabel(tenant)} ·{' '}
+                          <span className="font-mono text-mono-sm tabular-nums">
+                            {tenant.phone}
+                          </span>
+                          {maskedId ? (
+                            <>
+                              {' '}
+                              · <span className="font-mono text-mono-sm">ID {maskedId}</span>
+                            </>
+                          ) : null}
                         </p>
                       </div>
                     </button>
@@ -247,7 +262,7 @@ export function TenantsListPage() {
                         href={formatTelHref(tenant.phone)}
                         aria-label={`Call ${tenant.full_name}`}
                         title={`Call ${tenant.phone}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-primary hover:bg-primary-soft transition-colors"
+                        className="flex h-11 w-11 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
                       >
                         <Phone className="h-4 w-4" aria-hidden="true" />
                       </a>
@@ -257,7 +272,7 @@ export function TenantsListPage() {
                         rel="noopener noreferrer"
                         aria-label={`WhatsApp ${tenant.full_name}`}
                         title="Open in WhatsApp"
-                        className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-status-paid-fg hover:bg-status-paid-bg transition-colors"
+                        className="flex h-11 w-11 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-paid hover:bg-paid-container/40 transition-colors duration-state-change ease-state-change"
                       >
                         <MessageCircle className="h-4 w-4" aria-hidden="true" />
                       </a>
@@ -292,8 +307,8 @@ export function TenantsListPage() {
         onClick={() => setAddOpen(true)}
         className={cn(
           'fixed right-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-sticky lg:hidden',
-          'flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-text shadow-lg',
-          'transition-transform active:scale-95 disabled:opacity-45'
+          'flex h-14 w-14 items-center justify-center rounded bg-primary text-on-primary border border-primary-container',
+          'transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 disabled:opacity-45'
         )}
       >
         <Plus className="h-6 w-6" aria-hidden="true" />

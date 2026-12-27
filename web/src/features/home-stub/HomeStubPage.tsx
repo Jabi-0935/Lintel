@@ -38,7 +38,7 @@ export function HomeStubPage() {
     <>
       <PageHeader
         title="Home"
-        subtitle={isDesktop ? `${monthLabel} · Owner overview` : monthLabel}
+        subtitle={isDesktop ? `${monthLabel} · Morning ledger` : monthLabel}
         actions={
           <Link to="/properties" className="hidden lg:inline-flex">
             <Button leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}>Add property</Button>
@@ -46,7 +46,7 @@ export function HomeStubPage() {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 lg:space-y-5 lg:px-7 lg:py-6">
+      <div className="mx-auto max-w-[1160px] flex flex-col gap-gutter-xl px-gutter-md py-gutter-lg lg:px-page-margin lg:py-gutter-xl">
         {healthQuery.isPending ? (
           <PageSkeleton />
         ) : healthQuery.isError ? (
@@ -64,21 +64,21 @@ export function HomeStubPage() {
           />
         ) : (
           <>
-            {/* Mobile Hero Summary Card */}
-            <div className="rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-md lg:hidden">
-              <p className="text-sm font-medium text-brand-100">
+            {/* Mobile Hero Summary Card (Quiet Morning Ledger paper-folio) */}
+            <div className="rounded border border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-col gap-gutter-sm lg:hidden">
+              <p className="font-label text-label-sm text-on-surface-variant">
                 {greeting}, {firstName}
               </p>
-              <div className="mt-2">
-                <MoneyText paise={0} size="hero" tone="inverse" />
+              <div>
+                <MoneyText paise={0} size="hero" />
               </div>
-              <p className="mt-1.5 text-xs text-brand-100/90">
+              <p className="font-body text-body-md text-on-surface-variant">
                 Expected this month · Add your first flat to begin
               </p>
             </div>
 
             {/* Desktop 3-column StatCards */}
-            <div className="hidden gap-4 lg:grid lg:grid-cols-3">
+            <div className="hidden gap-gutter-md lg:grid lg:grid-cols-3">
               <StatCard
                 label="Collected this month"
                 moneyPaise={0}

@@ -5,19 +5,19 @@ export type MoneyTextSize = 'sm' | 'md' | 'lg' | 'hero';
 export type MoneyTextTone = 'default' | 'positive' | 'danger' | 'warning' | 'muted' | 'inverse';
 
 const SIZE_CLASSES: Record<MoneyTextSize, string> = {
-  sm: 'text-sm font-medium',
-  md: 'text-base font-semibold',
-  lg: 'text-2xl font-bold tracking-tight',
-  hero: 'text-3xl sm:text-4xl font-bold tracking-tight',
+  sm: 'font-mono text-sm font-medium',
+  md: 'font-mono text-base font-semibold',
+  lg: 'font-mono text-mono-lg',
+  hero: 'font-display text-display-lg-mobile sm:text-display-lg',
 };
 
 const TONE_CLASSES: Record<MoneyTextTone, string> = {
-  default: 'text-text',
-  positive: 'text-success',
-  danger: 'text-danger',
-  warning: 'text-warning',
-  muted: 'text-text-muted',
-  inverse: 'text-primary-text',
+  default: 'text-on-surface',
+  positive: 'text-paid',
+  danger: 'text-overdue',
+  warning: 'text-due',
+  muted: 'text-on-surface-variant',
+  inverse: 'text-on-primary',
 };
 
 export interface MoneyTextProps {

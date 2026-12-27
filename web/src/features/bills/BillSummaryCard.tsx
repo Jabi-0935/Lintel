@@ -19,11 +19,13 @@ import {
 export function UtilityTypeIcon({ type, className }: { type: UtilityType; className?: string }) {
   switch (type) {
     case 'electricity':
-      return <Zap className={cn('h-4 w-4 text-warning', className)} aria-hidden="true" />;
+      return <Zap className={cn('h-4 w-4 text-due', className)} aria-hidden="true" />;
     case 'water':
-      return <Droplets className={cn('h-4 w-4 text-info', className)} aria-hidden="true" />;
+      return <Droplets className={cn('h-4 w-4 text-tertiary', className)} aria-hidden="true" />;
     case 'municipal':
-      return <Landmark className={cn('h-4 w-4 text-text-muted', className)} aria-hidden="true" />;
+      return (
+        <Landmark className={cn('h-4 w-4 text-on-surface-variant', className)} aria-hidden="true" />
+      );
   }
 }
 
@@ -96,18 +98,20 @@ export function BillSummaryCard({
   }
 
   const content = (
-    <div className="flex items-start justify-between gap-3">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted">
+    <div className="flex items-start justify-between gap-gutter-md">
+      <div className="flex min-w-0 flex-1 items-start gap-gutter-md">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container-low">
           <UtilityTypeIcon type={bill.type} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-gutter-xs">
             <span
               className={cn(
-                variant === 'detail' ? 'text-base font-semibold' : 'text-sm font-semibold',
-                'text-text truncate',
-                isCancelled && 'line-through text-text-muted'
+                variant === 'detail'
+                  ? 'font-headline text-headline-md'
+                  : 'font-title text-title-md',
+                'text-on-surface truncate',
+                isCancelled && 'line-through text-on-surface-variant'
               )}
             >
               {titleText}
@@ -121,7 +125,7 @@ export function BillSummaryCard({
                     onOpenAudit();
                   }}
                   aria-label="View bill edit history"
-                  className="inline-flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="inline-flex rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Badge tone="neutral">Edited</Badge>
                 </button>
@@ -130,7 +134,9 @@ export function BillSummaryCard({
               ))}
           </div>
           {subtitleParts.length > 0 && (
-            <p className="mt-0.5 text-xs text-text-muted truncate">{subtitleParts.join(' · ')}</p>
+            <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant tabular-nums truncate">
+              {subtitleParts.join(' · ')}
+            </p>
           )}
           {variant === 'detail' && (
             <div className="mt-2">
@@ -168,7 +174,7 @@ export function BillSummaryCard({
           type="button"
           onClick={onClick}
           className={cn(
-            'w-full px-4 py-3.5 text-left transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+            'w-full bg-surface-container-lowest px-gutter-md py-gutter-md text-left transition-colors duration-state-change ease-state-change hover:bg-surface-container-low/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
             className
           )}
         >
@@ -176,7 +182,11 @@ export function BillSummaryCard({
         </button>
       );
     }
-    return <div className={cn('px-4 py-3.5', className)}>{content}</div>;
+    return (
+      <div className={cn('bg-surface-container-lowest px-gutter-md py-gutter-md', className)}>
+        {content}
+      </div>
+    );
   }
 
   return (

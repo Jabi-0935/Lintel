@@ -26,7 +26,7 @@ export function MoneyTabWithBills({
           <>
             <Link
               to="/bills"
-              className="inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:bg-surface-muted transition-colors"
+              className="inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-3 py-1.5 font-label text-label-sm text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-low"
             >
               <Zap className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               Utility bills
@@ -36,7 +36,7 @@ export function MoneyTabWithBills({
               variant="secondary"
               size="sm"
               disabled={!isOnline}
-              leftIcon={<Zap className="h-3.5 w-3.5 text-warning" aria-hidden="true" />}
+              leftIcon={<Zap className="h-3.5 w-3.5 text-due" aria-hidden="true" />}
               onClick={() => setAddBillOpen(true)}
             >
               Add bill

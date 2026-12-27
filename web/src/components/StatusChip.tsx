@@ -1,49 +1,55 @@
 import { cn } from '@/lib/utils';
 
 export type StatusKind =
-  'paid' | 'partial' | 'due' | 'overdue' | 'vacant' | 'occupied' | 'maintenance';
+  | 'paid'
+  | 'partial'
+  | 'due'
+  | 'overdue'
+  | 'vacant'
+  | 'occupied'
+  | 'maintenance';
 
 const STATUS_STYLE: Record<StatusKind, { bg: string; fg: string; dot: string; label: string }> = {
   paid: {
-    bg: 'bg-status-paid-bg',
-    fg: 'text-status-paid-fg',
-    dot: 'bg-status-paid-fg',
+    bg: 'bg-paid-container',
+    fg: 'text-paid-on-container',
+    dot: 'bg-paid',
     label: 'Paid',
   },
   partial: {
-    bg: 'bg-status-partial-bg',
-    fg: 'text-status-partial-fg',
-    dot: 'bg-status-partial-fg',
+    bg: 'bg-partial-container',
+    fg: 'text-partial-on-container',
+    dot: 'bg-partial',
     label: 'Partial',
   },
   due: {
-    bg: 'bg-status-due-bg',
-    fg: 'text-status-due-fg',
-    dot: 'bg-status-due-fg',
+    bg: 'bg-due-container',
+    fg: 'text-due-on-container',
+    dot: 'bg-due',
     label: 'Due',
   },
   overdue: {
-    bg: 'bg-status-overdue-bg',
-    fg: 'text-status-overdue-fg',
-    dot: 'bg-status-overdue-fg',
+    bg: 'bg-overdue-container',
+    fg: 'text-overdue-on-container',
+    dot: 'bg-overdue',
     label: 'Overdue',
   },
   vacant: {
-    bg: 'bg-status-vacant-bg',
-    fg: 'text-status-vacant-fg',
-    dot: 'bg-status-vacant-fg',
+    bg: 'bg-vacant-container',
+    fg: 'text-vacant-on-container',
+    dot: 'bg-vacant',
     label: 'Vacant',
   },
   occupied: {
-    bg: 'bg-status-occupied-bg',
-    fg: 'text-status-occupied-fg',
-    dot: 'bg-status-occupied-fg',
+    bg: 'bg-occupied-container',
+    fg: 'text-occupied-on-container',
+    dot: 'bg-occupied',
     label: 'Occupied',
   },
   maintenance: {
-    bg: 'bg-status-maintenance-bg',
-    fg: 'text-status-maintenance-fg',
-    dot: 'bg-status-maintenance-fg',
+    bg: 'bg-maintenance-container',
+    fg: 'text-maintenance-on-container',
+    dot: 'bg-maintenance',
     label: 'Maintenance',
   },
 };
@@ -60,7 +66,7 @@ export function StatusChip({ status, label, showDot = true, className }: StatusC
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold leading-none whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded px-2 py-1 font-label text-label-sm leading-none whitespace-nowrap',
         style.bg,
         style.fg,
         className

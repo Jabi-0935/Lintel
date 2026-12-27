@@ -140,7 +140,7 @@ function ProgressRing({ progress, reducedMotion }: { progress: number; reducedMo
         fill="none"
         stroke="currentColor"
         strokeWidth="3.5"
-        className="text-border"
+        className="text-outline-variant"
       />
       <circle
         cx="20"
@@ -154,7 +154,7 @@ function ProgressRing({ progress, reducedMotion }: { progress: number; reducedMo
         strokeDashoffset={offset}
         className={cn(
           'text-primary',
-          !reducedMotion && 'transition-[stroke-dashoffset] duration-150 ease-out'
+          !reducedMotion && 'transition-[stroke-dashoffset] duration-state-change ease-state-change'
         )}
       />
     </svg>
@@ -186,6 +186,7 @@ export function DocumentUploader({
   const [state, setState] = useState<UploaderSnapshot>(
     initialState ?? { status: 'idle', progress: 0 }
   );
+  const [isDragOver, setIsDragOver] = useState(false);
 
   useEffect(() => {
     if (initialState) {
@@ -399,6 +400,25 @@ export function DocumentUploader({
     void handleSelectedFile(file);
   };
 
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (disabled || isBusy) return;
+    e.preventDefault();
+    if (!isDragOver) setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    if (disabled || isBusy) return;
+    const file = e.dataTransfer.files?.[0];
+    void handleSelectedFile(file);
+  };
+
   const isBusy = state.status === 'compressing' || state.status === 'uploading';
 
   return (
@@ -436,67 +456,96 @@ export function DocumentUploader({
         aria-label="Pick PDF document"
       />
 
-      {/* Source Picker Tiles */}
+      {/* Architectural Folio Dropzone & Source Picker Tiles */}
       {(state.status === 'idle' || state.status === 'error') && (
         <div
-          className={cn('grid gap-2', compact ? 'grid-cols-3' : 'grid-cols-3 gap-2.5')}
-          role="group"
-          aria-label="Document upload source"
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={cn(
+            'rounded border border-dashed transition-colors duration-state-change ease-state-change',
+            isDragOver
+              ? 'border-primary bg-surface-variant/50'
+              : 'border-outline bg-surface-container-low',
+            compact ? 'p-2.5' : 'p-gutter-md space-y-3'
+          )}
         >
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => cameraInputRef.current?.click()}
-            className={cn(
-              'flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-surface text-text transition-colors hover:border-primary/50 hover:bg-primary-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-45 disabled:cursor-not-allowed',
-              compact ? 'min-h-[56px] px-2 py-2' : 'min-h-[76px] px-3 py-3'
-            )}
-          >
-            <Camera
-              className={cn('text-primary', compact ? 'h-4 w-4' : 'h-5 w-5')}
-              aria-hidden="true"
-            />
-            <span className="text-xs font-semibold">Camera</span>
-          </button>
+          {!compact && (
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-primary">
+                <Upload className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-title text-body-md font-semibold text-on-surface">
+                  {isDragOver ? 'Drop file to upload' : 'Drop a file or choose a source'}
+                </p>
+                <p className="font-mono text-mono-sm text-on-surface-variant">
+                  JPG · PNG · PDF · Max 5 MB
+                </p>
+              </div>
+            </div>
+          )}
 
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => galleryInputRef.current?.click()}
-            className={cn(
-              'flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-surface text-text transition-colors hover:border-primary/50 hover:bg-primary-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-45 disabled:cursor-not-allowed',
-              compact ? 'min-h-[56px] px-2 py-2' : 'min-h-[76px] px-3 py-3'
-            )}
+          <div
+            className={cn('grid gap-2', compact ? 'grid-cols-3' : 'grid-cols-3 gap-gutter-sm')}
+            role="group"
+            aria-label="Document upload source"
           >
-            <ImageIcon
-              className={cn('text-primary', compact ? 'h-4 w-4' : 'h-5 w-5')}
-              aria-hidden="true"
-            />
-            <span className="text-xs font-semibold">Gallery</span>
-          </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => cameraInputRef.current?.click()}
+              className={cn(
+                'flex flex-col items-center justify-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-45 disabled:cursor-not-allowed',
+                compact ? 'min-h-[56px] px-2 py-2' : 'min-h-[72px] px-3 py-3'
+              )}
+            >
+              <Camera
+                className={cn('text-primary', compact ? 'h-4 w-4' : 'h-5 w-5')}
+                aria-hidden="true"
+              />
+              <span className="font-label text-label-sm font-semibold">Camera</span>
+            </button>
 
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => pdfInputRef.current?.click()}
-            className={cn(
-              'flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-surface text-text transition-colors hover:border-primary/50 hover:bg-primary-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-45 disabled:cursor-not-allowed',
-              compact ? 'min-h-[56px] px-2 py-2' : 'min-h-[76px] px-3 py-3'
-            )}
-          >
-            <FileText
-              className={cn('text-primary', compact ? 'h-4 w-4' : 'h-5 w-5')}
-              aria-hidden="true"
-            />
-            <span className="text-xs font-semibold">PDF</span>
-          </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => galleryInputRef.current?.click()}
+              className={cn(
+                'flex flex-col items-center justify-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-45 disabled:cursor-not-allowed',
+                compact ? 'min-h-[56px] px-2 py-2' : 'min-h-[72px] px-3 py-3'
+              )}
+            >
+              <ImageIcon
+                className={cn('text-primary', compact ? 'h-4 w-4' : 'h-5 w-5')}
+                aria-hidden="true"
+              />
+              <span className="font-label text-label-sm font-semibold">Gallery</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => pdfInputRef.current?.click()}
+              className={cn(
+                'flex flex-col items-center justify-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-45 disabled:cursor-not-allowed',
+                compact ? 'min-h-[56px] px-2 py-2' : 'min-h-[72px] px-3 py-3'
+              )}
+            >
+              <FileText
+                className={cn('text-primary', compact ? 'h-4 w-4' : 'h-5 w-5')}
+                aria-hidden="true"
+              />
+              <span className="font-label text-label-sm font-semibold">PDF</span>
+            </button>
+          </div>
         </div>
       )}
 
       {/* Compressing State */}
       {state.status === 'compressing' && (
         <div
-          className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle px-3.5 py-3"
+          className="flex items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low px-3.5 py-3"
           role="status"
           aria-live="polite"
         >
@@ -506,10 +555,10 @@ export function DocumentUploader({
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-text truncate">
+              <p className="font-label text-label-sm font-semibold text-on-surface truncate">
                 {state.fileName ?? 'Optimizing photo...'}
               </p>
-              <p className="text-[11px] text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 Compressing image under 5 MB before upload...
               </p>
             </div>
@@ -520,7 +569,7 @@ export function DocumentUploader({
       {/* Uploading State with Progress Ring + Bar + Cancel */}
       {state.status === 'uploading' && (
         <div
-          className="space-y-2.5 rounded-lg border border-border bg-surface-subtle px-3.5 py-3"
+          className="space-y-2.5 rounded border border-outline-variant bg-surface-container-low px-3.5 py-3"
           role="status"
           aria-live="polite"
         >
@@ -528,10 +577,10 @@ export function DocumentUploader({
             <div className="flex items-center gap-3 min-w-0">
               <ProgressRing progress={state.progress} reducedMotion={reducedMotion} />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-text truncate">
+                <p className="font-label text-label-sm font-semibold text-on-surface truncate">
                   {state.fileName ?? 'Uploading document...'}
                 </p>
-                <p className="text-[11px] text-text-muted tabular-nums">
+                <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                   {state.wasCompressed && state.originalSizeBytes && state.compressedSizeBytes
                     ? `Compressed ${formatFileSize(state.originalSizeBytes)} → ${formatFileSize(state.compressedSizeBytes)} · `
                     : state.compressedSizeBytes
@@ -546,14 +595,14 @@ export function DocumentUploader({
               type="button"
               onClick={handleCancelUpload}
               aria-label="Cancel upload"
-              className="flex h-11 w-11 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           <div
-            className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+            className="h-1.5 w-full overflow-hidden rounded-sm bg-surface-container-high"
             role="progressbar"
             aria-valuenow={state.progress}
             aria-valuemin={0}
@@ -562,8 +611,8 @@ export function DocumentUploader({
           >
             <div
               className={cn(
-                'h-full rounded-full bg-primary',
-                !reducedMotion && 'transition-[width] duration-150 ease-out'
+                'h-full rounded-sm bg-primary',
+                !reducedMotion && 'transition-[width] duration-state-change ease-state-change'
               )}
               style={{ width: `${Math.min(100, Math.max(0, state.progress))}%` }}
             />
@@ -575,15 +624,15 @@ export function DocumentUploader({
       {state.status === 'error' && (
         <div
           role="alert"
-          className="space-y-2.5 rounded-lg border border-danger/30 bg-status-overdue-bg px-3.5 py-3 text-status-overdue-fg"
+          className="space-y-2.5 rounded border border-overdue/30 bg-overdue-container px-3.5 py-3 text-overdue-on-container"
         >
           <div className="flex items-start gap-2.5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold">
+              <p className="font-label text-label-sm font-semibold">
                 {state.fileName ? `Could not upload ${state.fileName}` : 'Upload failed'}
               </p>
-              <p className="mt-0.5 text-xs leading-relaxed">
+              <p className="mt-0.5 font-body text-label-sm leading-relaxed">
                 {state.errorMessage ?? 'Only JPG, PNG, or PDF up to 5 MB are accepted.'}
               </p>
             </div>
@@ -610,14 +659,14 @@ export function DocumentUploader({
 
       {/* Complete State */}
       {state.status === 'complete' && (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-success/30 bg-status-paid-bg/60 px-3.5 py-3">
+        <div className="flex items-center justify-between gap-3 rounded border border-paid/30 bg-paid-container/40 px-3.5 py-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-status-paid-fg" aria-hidden="true" />
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-paid" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-text truncate">
+              <p className="font-label text-label-sm font-semibold text-on-surface truncate">
                 {state.document?.file_name ?? state.fileName ?? 'Document uploaded'}
               </p>
-              <p className="text-[11px] text-text-muted tabular-nums">
+              <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                 {state.wasCompressed && state.originalSizeBytes && state.compressedSizeBytes
                   ? `Compressed from ${formatFileSize(state.originalSizeBytes)} to ${formatFileSize(state.compressedSizeBytes)}`
                   : state.compressedSizeBytes
@@ -644,7 +693,7 @@ export function DocumentUploader({
                 aria-label="Clear uploaded file"
                 disabled={disabled}
                 onClick={handleReset}
-                className="flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-danger"
+                className="flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-overdue transition-colors duration-state-change"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -654,8 +703,8 @@ export function DocumentUploader({
       )}
 
       {!compact && state.status === 'idle' && (
-        <p className="text-[11px] text-text-muted">
-          JPG, PNG, or PDF · Max 5 MB · Large camera photos auto-compress before upload.
+        <p className="font-body text-label-sm text-on-surface-variant">
+          Large camera photos auto-compress before upload to private storage.
         </p>
       )}
     </div>

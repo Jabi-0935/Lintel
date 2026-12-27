@@ -9,10 +9,10 @@ export interface ListRowAction {
 }
 
 const ACTION_BG: Record<NonNullable<ListRowAction['tone']>, string> = {
-  primary: 'bg-primary text-primary-text',
-  success: 'bg-success text-white',
-  danger: 'bg-danger-bg text-danger-text',
-  neutral: 'bg-surface-muted text-text',
+  primary: 'bg-primary text-on-primary',
+  success: 'bg-paid text-paid-on',
+  danger: 'bg-error text-on-error',
+  neutral: 'bg-surface-container text-on-surface',
 };
 
 export interface ListRowProps {
@@ -85,7 +85,7 @@ export function ListRow({
                 action.onClick();
               }}
               className={cn(
-                'flex w-[72px] items-center justify-center px-2 text-xs font-semibold',
+                'flex w-[72px] items-center justify-center px-2 font-label text-label-sm font-semibold',
                 ACTION_BG[action.tone ?? 'primary']
               )}
             >
@@ -109,18 +109,24 @@ export function ListRow({
         onTouchEnd={handleTouchEnd}
         style={offsetX !== 0 ? { transform: `translateX(${offsetX}px)` } : undefined}
         className={cn(
-          'relative flex min-h-[60px] w-full items-center gap-3 bg-surface px-4 py-3 text-left transition-transform duration-fast',
-          onClick && 'hover:bg-surface-muted/60 active:bg-surface-muted cursor-pointer'
+          'relative flex min-h-[60px] w-full items-center gap-3 bg-surface-container-lowest px-4 py-3 text-left transition-colors duration-state-change ease-state-change',
+          onClick && 'hover:bg-surface-container-low active:bg-surface-container cursor-pointer'
         )}
       >
         {leading && <div className="shrink-0">{leading}</div>}
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium text-text truncate">{title}</div>
-          {subtitle && <div className="mt-0.5 text-xs text-text-muted truncate">{subtitle}</div>}
+          <div className="font-title text-body-md font-semibold text-on-surface truncate">
+            {title}
+          </div>
+          {subtitle && (
+            <div className="mt-0.5 font-body text-label-sm text-on-surface-variant truncate">
+              {subtitle}
+            </div>
+          )}
         </div>
         {trailing && <div className="shrink-0 flex items-center gap-2">{trailing}</div>}
         {showChevron && (
-          <ChevronRight className="h-4 w-4 text-text-subtle shrink-0" aria-hidden="true" />
+          <ChevronRight className="h-4 w-4 text-outline shrink-0" aria-hidden="true" />
         )}
       </Tag>
     </div>

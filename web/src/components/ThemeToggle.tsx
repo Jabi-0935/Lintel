@@ -22,7 +22,7 @@ export function ThemeToggle({ variant = 'icon', className }: ThemeToggleProps) {
         role="radiogroup"
         aria-label="Appearance theme"
         className={cn(
-          'grid grid-cols-3 gap-1 rounded-lg bg-surface-muted p-1 border border-border',
+          'grid grid-cols-3 gap-1 rounded bg-surface-container-low p-1 border border-outline-variant',
           className
         )}
       >
@@ -37,10 +37,10 @@ export function ThemeToggle({ variant = 'icon', className }: ThemeToggleProps) {
               aria-checked={active}
               onClick={() => setTheme(seg.value)}
               className={cn(
-                'flex min-h-[40px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all duration-fast',
+                'flex min-h-[40px] items-center justify-center gap-1.5 rounded px-3 py-1.5 font-label text-label-lg transition-colors duration-state-change ease-state-change',
                 active
-                  ? 'bg-surface text-text shadow-sm font-semibold'
-                  : 'text-text-muted hover:text-text'
+                  ? 'bg-surface-container-lowest text-primary border border-outline-variant/70 font-semibold'
+                  : 'text-on-surface-variant hover:text-on-surface'
               )}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -60,7 +60,7 @@ export function ThemeToggle({ variant = 'icon', className }: ThemeToggleProps) {
       title={`Switch to ${nextTheme} theme`}
       onClick={() => setTheme(nextTheme)}
       className={cn(
-        'flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-md border border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text transition-colors',
+        'flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change',
         className
       )}
     >

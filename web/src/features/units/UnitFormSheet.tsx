@@ -161,7 +161,9 @@ export function UnitFormSheet({
       footer={
         confirmDiscard ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs font-medium text-text">Discard unsaved changes?</p>
+            <p className="font-label text-label-sm font-medium text-on-surface">
+              Discard unsaved changes?
+            </p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" size="sm" onClick={() => setConfirmDiscard(false)}>
                 Keep editing
@@ -233,8 +235,8 @@ export function UnitFormSheet({
                 onClick={() => setStep(idx)}
                 className={
                   step === idx
-                    ? 'rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-soft-text'
-                    : 'rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-text-muted hover:text-text'
+                    ? 'rounded bg-primary px-3 py-1 font-label text-label-sm font-semibold text-on-primary transition-colors duration-state-change'
+                    : 'rounded border border-outline-variant bg-surface-container-lowest px-3 py-1 font-label text-label-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change'
                 }
               >
                 {idx + 1}. {s.label}
@@ -260,7 +262,7 @@ export function UnitFormSheet({
           {submitError && (
             <div
               role="alert"
-              className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+              className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
             >
               {submitError}
             </div>
@@ -300,12 +302,12 @@ export function UnitFormSheet({
               </div>
 
               {!isEdit && onSwitchToBulk && (
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted/50 px-3 py-2.5 text-xs text-text-muted">
+                <div className="flex items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low px-3 py-2.5 font-body text-label-sm text-on-surface-variant">
                   <span>Need to add multiple flats like 3A, 3B, 3C?</span>
                   <button
                     type="button"
                     onClick={onSwitchToBulk}
-                    className="font-semibold text-primary hover:underline shrink-0"
+                    className="font-label font-semibold text-primary hover:underline shrink-0"
                   >
                     Bulk add flats
                   </button>
@@ -330,17 +332,17 @@ export function UnitFormSheet({
                 )}
               />
 
-              <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-lg border border-border bg-surface-muted/40 p-3">
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded border border-outline-variant bg-surface-container-low p-3">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+                  className="mt-0.5 h-4 w-4 rounded border-outline-variant accent-primary"
                   {...form.register('under_maintenance')}
                 />
                 <div>
-                  <span className="block text-sm font-medium text-text">
+                  <span className="block font-title text-body-md font-medium text-on-surface">
                     Mark as under maintenance
                   </span>
-                  <span className="block text-xs text-text-muted">
+                  <span className="block font-body text-label-sm text-on-surface-variant">
                     Shows &ldquo;Maintenance&rdquo; badge when no active tenancy exists.
                   </span>
                 </div>

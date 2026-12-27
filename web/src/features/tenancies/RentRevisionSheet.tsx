@@ -108,7 +108,7 @@ export function RentRevisionSheet({ open, onOpenChange, tenancy }: RentRevisionS
         {formError && (
           <div
             role="alert"
-            className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+            className="rounded border border-error/30 bg-error-container px-3 py-2 font-body text-label-sm font-medium text-on-error-container"
           >
             {formError}
           </div>
@@ -142,15 +142,15 @@ export function RentRevisionSheet({ open, onOpenChange, tenancy }: RentRevisionS
         />
 
         {showForceOption && (
-          <label className="flex items-start gap-2.5 rounded-lg border border-warning/40 bg-status-due-bg/40 p-3 text-xs text-text cursor-pointer">
+          <label className="flex items-start gap-2.5 rounded border border-due/40 bg-due-container/40 p-3 font-body text-label-sm text-on-surface cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+              className="mt-0.5 h-4 w-4 rounded border-outline-variant accent-primary"
               {...form.register('force')}
             />
             <span className="leading-relaxed">
               <strong className="inline-flex items-center gap-1 font-semibold">
-                <AlertTriangle className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+                <AlertTriangle className="h-3.5 w-3.5 text-due" aria-hidden="true" />
                 Apply on or before generated periods
               </strong>
               <br />

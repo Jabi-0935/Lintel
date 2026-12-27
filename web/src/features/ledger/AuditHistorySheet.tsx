@@ -132,7 +132,7 @@ export function AuditHistoryContent({
 
   if (query.isPending) {
     return (
-      <div className="rounded-lg border border-border bg-surface">
+      <div className="rounded border border-outline-variant bg-surface-container-lowest">
         <ListRowSkeleton />
         <ListRowSkeleton />
       </div>
@@ -171,34 +171,49 @@ export function AuditHistoryContent({
         return (
           <div
             key={entry.id}
-            className="rounded-lg border border-border bg-surface-subtle p-3.5 space-y-2"
+            className="rounded border border-outline-variant bg-surface-container-low p-3.5 space-y-2"
           >
             <div className="flex items-center justify-between gap-2">
               <Badge tone={actionTone(entry.action)}>{AUDIT_ACTION_LABELS[entry.action]}</Badge>
-              <span className="text-xs text-text-muted tabular-nums">{formatDate(entry.at)}</span>
+              <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                {formatDate(entry.at)}
+              </span>
             </div>
 
             {diffs.length > 0 ? (
-              <ul className="space-y-1 text-xs">
+              <ul className="space-y-1 font-body text-label-sm">
                 {diffs.map((d) => (
-                  <li key={d.field} className="flex flex-wrap items-baseline gap-1.5 text-text">
-                    <span className="font-medium capitalize text-text-muted">{d.label}:</span>
+                  <li
+                    key={d.field}
+                    className="flex flex-wrap items-baseline gap-1.5 text-on-surface"
+                  >
+                    <span className="font-label capitalize text-on-surface-variant">
+                      {d.label}:
+                    </span>
                     {d.from !== undefined ? (
                       <>
-                        <span className="line-through text-text-subtle">{d.from}</span>
-                        <span aria-hidden="true" className="text-text-muted">
+                        <span className="font-mono text-mono-sm tabular-nums line-through text-on-surface-variant">
+                          {d.from}
+                        </span>
+                        <span aria-hidden="true" className="text-on-surface-variant">
                           →
                         </span>
-                        <span className="font-semibold text-text">{d.to}</span>
+                        <span className="font-mono text-mono-sm tabular-nums font-semibold text-on-surface">
+                          {d.to}
+                        </span>
                       </>
                     ) : (
-                      <span className="font-semibold text-text">{d.to}</span>
+                      <span className="font-mono text-mono-sm tabular-nums font-semibold text-on-surface">
+                        {d.to}
+                      </span>
                     )}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-text-muted">Recorded state snapshot.</p>
+              <p className="font-body text-label-sm text-on-surface-variant">
+                Recorded state snapshot.
+              </p>
             )}
           </div>
         );

@@ -95,13 +95,13 @@ export function PropertyDetailPage() {
             <Link
               to="/properties"
               aria-label="Back to properties"
-              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mx-auto max-w-[1200px] px-4 py-4 lg:px-7 lg:py-6">
+        <div className="mx-auto max-w-[1160px] px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
           <PageSkeleton />
         </div>
       </>
@@ -117,13 +117,13 @@ export function PropertyDetailPage() {
             <Link
               to="/properties"
               aria-label="Back to properties"
-              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+              className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mx-auto max-w-[1200px] px-4 py-4 lg:px-7 lg:py-6">
+        <div className="mx-auto max-w-[1160px] px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
           <ErrorState
             title="Could not load property"
             message={
@@ -169,7 +169,7 @@ export function PropertyDetailPage() {
           <Link
             to="/properties"
             aria-label="Back to properties"
-            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
@@ -211,12 +211,12 @@ export function PropertyDetailPage() {
         }
       />
 
-      <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-4 lg:px-7 lg:py-6">
+      <div className="mx-auto max-w-[1160px] space-y-5 px-gutter-md py-gutter-md lg:px-page-margin lg:py-gutter-lg">
         {isArchived && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-4 py-3 text-sm">
-            <span className="text-text-muted">
-              This property is <strong className="text-text">archived</strong>. Its flats are hidden
-              from active lists.
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-outline-variant bg-surface-container-low px-4 py-3 font-body text-body-md">
+            <span className="text-on-surface-variant">
+              This property is <strong className="text-on-surface">archived</strong>. Its flats are
+              hidden from active lists.
             </span>
             <Button
               variant="secondary"
@@ -229,7 +229,7 @@ export function PropertyDetailPage() {
           </div>
         )}
 
-        {/* Mobile Property Utility Connections first (matches mockup) */}
+        {/* Mobile Property Utility Connections first (matches Stitch mobile folio) */}
         <div className="lg:hidden">
           <UtilityConnectionsCard
             title="Property Utility Connections"
@@ -238,13 +238,15 @@ export function PropertyDetailPage() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Flats Section */}
-          <div className="lg:col-span-7 space-y-3 min-w-0">
+        <div className="grid grid-cols-1 gap-gutter-xl lg:grid-cols-12 items-start">
+          {/* Left 8 cols: Flats Directory */}
+          <div className="lg:col-span-8 space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-text">Flats ({property.unit_count})</h2>
-                <span className="text-xs text-text-muted">
+              <div className="flex items-center gap-2.5">
+                <h2 className="font-headline text-headline-md text-on-surface">
+                  Flats ({property.unit_count})
+                </h2>
+                <span className="rounded bg-secondary-container/50 px-2 py-0.5 font-label text-label-sm text-on-secondary-container">
                   {PROPERTY_TYPE_LABELS[property.type]}
                 </span>
               </div>
@@ -300,10 +302,10 @@ export function PropertyDetailPage() {
                     aria-pressed={active}
                     onClick={() => setOccupancyFilter(f.value)}
                     className={cn(
-                      'min-h-[44px] lg:min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors',
+                      'min-h-[44px] lg:min-h-[36px] rounded px-3 font-label text-label-sm font-semibold transition-colors duration-state-change ease-state-change',
                       active
-                        ? 'bg-primary text-primary-text'
-                        : 'border border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text'
+                        ? 'bg-primary text-on-primary'
+                        : 'border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
                     )}
                   >
                     {f.label}
@@ -360,12 +362,12 @@ export function PropertyDetailPage() {
                 }
               />
             ) : (
-              <Card padding="none" className="overflow-hidden divide-y divide-border">
+              <Card padding="none" className="overflow-hidden divide-y divide-outline-variant">
                 {units.map((unit) => (
                   <div
                     key={unit.id}
                     className={cn(
-                      'flex items-stretch bg-surface',
+                      'flex items-stretch bg-surface-container-lowest',
                       unit.archived_at && 'opacity-70'
                     )}
                   >
@@ -373,10 +375,12 @@ export function PropertyDetailPage() {
                       className="flex-1 min-w-0"
                       title={
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-text">{unit.name}</span>
+                          <span className="font-title text-title-md text-on-surface">
+                            {unit.name}
+                          </span>
                           <StatusChip status={unit.occupancy} />
                           {unit.archived_at && (
-                            <span className="rounded bg-surface-muted px-1.5 py-0.5 text-[11px] font-medium text-text-muted">
+                            <span className="rounded bg-surface-container px-1.5 py-0.5 font-label text-[11px] font-medium text-on-surface-variant border border-outline-variant/60">
                               Archived
                             </span>
                           )}
@@ -386,7 +390,7 @@ export function PropertyDetailPage() {
                       trailing={
                         <div className="text-right">
                           <MoneyText paise={unit.listed_rent_paise} size="sm" />
-                          <div className="text-[11px] text-text-muted">/month</div>
+                          <div className="font-mono text-[11px] text-on-surface-variant">/mo</div>
                         </div>
                       }
                       swipeActions={
@@ -407,7 +411,7 @@ export function PropertyDetailPage() {
                       }
                       onClick={() => navigate(`/units/${unit.id}`)}
                     />
-                    <div className="hidden lg:flex items-center gap-1 pr-3 shrink-0">
+                    <div className="hidden lg:flex items-center gap-1 pr-3 shrink-0 bg-surface-container-lowest">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -426,7 +430,7 @@ export function PropertyDetailPage() {
                         }
                         disabled={!isOnline}
                         onClick={() => setArchivingUnit(unit)}
-                        className="h-8 min-h-[32px] px-2 text-xs text-text-muted"
+                        className="h-8 min-h-[32px] px-2 text-xs text-on-surface-variant"
                       >
                         {unit.archived_at ? 'Restore' : 'Archive'}
                       </Button>
@@ -451,24 +455,29 @@ export function PropertyDetailPage() {
             )}
           </div>
 
-          {/* Desktop Right Column: Property Summary & Utility Connections */}
-          <div className="hidden lg:block lg:col-span-5 space-y-4">
+          {/* Desktop Right 4 cols: Building Summary Folio & Utility Connections */}
+          <div className="hidden lg:block lg:col-span-4 space-y-4">
             <Card className="space-y-3">
-              <h2 className="text-sm font-semibold text-text">Property Summary</h2>
+              <div className="flex flex-col gap-0.5">
+                <span className="font-label text-label-sm text-on-surface-variant">
+                  Building folio
+                </span>
+                <h2 className="font-headline text-title-lg text-on-surface">Property Summary</h2>
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <StatCard
                   label="Occupied"
                   value={`${property.occupied_count} / ${property.unit_count}`}
-                  className="bg-surface-muted/40 shadow-none"
+                  className="bg-surface-container-low"
                 />
                 <StatCard
                   label="Listed Rent"
                   moneyPaise={totalListedRentPaise}
-                  className="bg-surface-muted/40 shadow-none"
+                  className="bg-surface-container-low"
                 />
               </div>
               {property.notes && (
-                <p className="text-xs text-text-muted leading-relaxed border-t border-border pt-2.5">
+                <p className="font-body text-label-sm text-on-surface-variant leading-relaxed border-t border-outline-variant pt-2.5">
                   {property.notes}
                 </p>
               )}

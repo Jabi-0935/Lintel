@@ -146,15 +146,19 @@ export function MenuPage() {
     <>
       <PageHeader title="Menu" subtitle="Account & workspace" />
 
-      <div className="mx-auto max-w-[760px] space-y-4 px-4 py-4 lg:px-7 lg:py-6">
-        {/* Profile Summary */}
-        <Card className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+      <div className="mx-auto max-w-[760px] space-y-6 px-4 py-6 lg:px-8 lg:py-8">
+        {/* Owner Folio Summary */}
+        <Card className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-surface p-5 shadow-none">
+          <div className="flex min-w-0 items-center gap-3.5">
             <Avatar name={user?.name ?? 'Owner'} size="lg" />
-            <div className="min-w-0">
-              <p className="text-base font-semibold text-text truncate">{user?.name ?? 'Owner'}</p>
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-base font-semibold tracking-tight text-text truncate [font-family:var(--font-display,var(--font-family-display,'Syne',sans-serif))]">
+                {user?.name ?? 'Owner'}
+              </p>
               <p className="text-sm text-text-muted truncate">{user?.email ?? ''}</p>
-              {user?.phone && <p className="text-xs text-text-subtle truncate">{user.phone}</p>}
+              {user?.phone && (
+                <p className="font-mono text-xs text-text-subtle truncate">{user.phone}</p>
+              )}
             </div>
           </div>
           <Button
@@ -167,99 +171,118 @@ export function MenuPage() {
           </Button>
         </Card>
 
-        {/* Workspace Links (visible on mobile too so all 7 modules are reachable) */}
-        <Card padding="none" className="overflow-hidden divide-y divide-border">
-          <ListRow
-            leading={<Users className="h-5 w-5 text-text-muted" aria-hidden="true" />}
-            title="Tenants"
-            subtitle="Offline tenant records & KYC"
-            showChevron
-            onClick={() => navigate('/tenants')}
-          />
-          <ListRow
-            leading={<Zap className="h-5 w-5 text-text-muted" aria-hidden="true" />}
-            title="Utility Bills"
-            subtitle="Electricity, water & municipal"
-            showChevron
-            onClick={() => navigate('/bills')}
-          />
-          {FEATURE_DOCUMENTS && (
+        {/* Workspace Modules */}
+        <section aria-label="Workspace modules" className="space-y-2">
+          <h2 className="px-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-text-muted">
+            Workspace
+          </h2>
+          <Card
+            padding="none"
+            className="overflow-hidden rounded-[4px] border border-border bg-surface divide-y divide-border shadow-none"
+          >
             <ListRow
-              leading={<FileText className="h-5 w-5 text-text-muted" aria-hidden="true" />}
-              title="Documents"
-              subtitle="Agreements, IDs & receipts"
+              leading={<Users className="h-5 w-5 text-text-muted" aria-hidden="true" />}
+              title="Tenants"
+              subtitle="Offline tenant records & KYC"
               showChevron
-              onClick={() => navigate('/documents')}
+              onClick={() => navigate('/tenants')}
             />
-          )}
-        </Card>
+            <ListRow
+              leading={<Zap className="h-5 w-5 text-text-muted" aria-hidden="true" />}
+              title="Utility Bills"
+              subtitle="Electricity, water & municipal"
+              showChevron
+              onClick={() => navigate('/bills')}
+            />
+            {FEATURE_DOCUMENTS && (
+              <ListRow
+                leading={<FileText className="h-5 w-5 text-text-muted" aria-hidden="true" />}
+                title="Documents"
+                subtitle="Agreements, IDs & receipts"
+                showChevron
+                onClick={() => navigate('/documents')}
+              />
+            )}
+          </Card>
+        </section>
 
         {/* Appearance */}
-        <Card className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+        <section aria-label="Appearance" className="space-y-2">
+          <h2 className="px-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-text-muted">
             Appearance
-          </p>
-          <ThemeToggle variant="segmented" />
-        </Card>
+          </h2>
+          <Card className="rounded-[4px] border border-border bg-surface p-4 shadow-none">
+            <ThemeToggle variant="segmented" />
+          </Card>
+        </section>
 
         {/* Security, Data & About */}
-        {exportError && (
-          <div
-            role="alert"
-            className="flex items-center justify-between gap-3 rounded-lg border border-danger/30 bg-status-overdue-bg px-3.5 py-2.5 text-xs font-medium text-status-overdue-fg"
-          >
-            <span>{exportError}</span>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              disabled={!isOnline || isExporting}
-              onClick={() => void handleExportData()}
-            >
-              Retry
-            </Button>
-          </div>
-        )}
+        <section aria-label="Data and security" className="space-y-2">
+          <h2 className="px-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-text-muted">
+            Data &amp; security
+          </h2>
 
-        <Card padding="none" className="overflow-hidden divide-y divide-border">
-          <ListRow
-            leading={
-              isExporting ? (
-                <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
-              ) : (
-                <Download className="h-5 w-5 text-text-muted" aria-hidden="true" />
-              )
-            }
-            title="Export my data"
-            subtitle={
-              !isOnline
-                ? 'Available when online · JSON & CSV ZIP archive'
-                : isExporting
-                  ? 'Preparing your JSON & CSV ZIP archive...'
-                  : 'Download all properties, tenants & ledgers (ZIP)'
-            }
-            showChevron={!isExporting}
-            onClick={!isOnline || isExporting ? undefined : () => void handleExportData()}
-          />
-          <ListRow
-            leading={<KeyRound className="h-5 w-5 text-text-muted" aria-hidden="true" />}
-            title="Change password"
-            showChevron
-            onClick={() => setChangePwOpen(true)}
-          />
-          <ListRow
-            leading={<Info className="h-5 w-5 text-text-muted" aria-hidden="true" />}
-            title="About House"
-            subtitle="Owner-only v1 · Calm property ledger"
-            showChevron
-            onClick={() => setAboutOpen(true)}
-          />
-          <ListRow
-            leading={<LogOut className="h-5 w-5 text-danger" aria-hidden="true" />}
-            title={<span className="font-semibold text-danger">Sign out</span>}
-            onClick={handleSignOut}
-          />
-        </Card>
+          {exportError && (
+            <div
+              role="alert"
+              className="flex items-center justify-between gap-3 rounded-[4px] border border-danger/30 bg-status-overdue-bg px-3.5 py-2.5 text-xs font-medium text-status-overdue-fg"
+            >
+              <span>{exportError}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={!isOnline || isExporting}
+                onClick={() => void handleExportData()}
+              >
+                Retry
+              </Button>
+            </div>
+          )}
+
+          <Card
+            padding="none"
+            className="overflow-hidden rounded-[4px] border border-border bg-surface divide-y divide-border shadow-none"
+          >
+            <ListRow
+              leading={
+                isExporting ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+                ) : (
+                  <Download className="h-5 w-5 text-text-muted" aria-hidden="true" />
+                )
+              }
+              title="Export my data"
+              subtitle={
+                !isOnline
+                  ? 'Available when online · JSON & CSV ZIP archive'
+                  : isExporting
+                    ? 'Preparing your JSON & CSV ZIP archive...'
+                    : 'Download all properties, tenants & ledgers (ZIP)'
+              }
+              showChevron={!isExporting}
+              onClick={!isOnline || isExporting ? undefined : () => void handleExportData()}
+            />
+            <ListRow
+              leading={<KeyRound className="h-5 w-5 text-text-muted" aria-hidden="true" />}
+              title="Change password"
+              showChevron
+              onClick={() => setChangePwOpen(true)}
+            />
+            <ListRow
+              leading={<Info className="h-5 w-5 text-text-muted" aria-hidden="true" />}
+              title="About Lintel"
+              subtitle="Owner-only v1 · Calm property ledger"
+              showChevron
+              onClick={() => setAboutOpen(true)}
+            />
+            <ListRow
+              leading={<LogOut className="h-5 w-5 text-danger" aria-hidden="true" />}
+              title={<span className="font-semibold text-danger">Sign out</span>}
+              onClick={handleSignOut}
+            />
+          </Card>
+        </section>
       </div>
 
       {/* Edit Profile Sheet */}
@@ -292,7 +315,7 @@ export function MenuPage() {
           {profileError && (
             <div
               role="alert"
-              className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+              className="rounded-[4px] border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
             >
               {profileError}
             </div>
@@ -348,7 +371,7 @@ export function MenuPage() {
           {pwError && (
             <div
               role="alert"
-              className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+              className="rounded-[4px] border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
             >
               {pwError}
             </div>
@@ -381,11 +404,11 @@ export function MenuPage() {
       <ResponsiveSheet
         open={aboutOpen}
         onOpenChange={setAboutOpen}
-        title="About House"
+        title="About Lintel"
         description="Owner-only residential property & rent ledger."
       >
         <div className="space-y-3 text-sm text-text-muted">
-          <div className="flex items-center justify-between rounded-md border border-border bg-surface-muted px-3 py-2">
+          <div className="flex items-center justify-between rounded-[4px] border border-border bg-surface-muted px-3.5 py-2.5">
             <span>Version</span>
             <span className="font-mono text-xs font-semibold text-text">
               {versionQuery.data?.version ?? 'v1.0.0'}

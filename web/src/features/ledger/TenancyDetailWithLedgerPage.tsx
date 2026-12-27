@@ -57,15 +57,15 @@ export function TenancyLedgerSlot({
 
   return (
     <>
-      <Card className="space-y-3.5" data-slot="tenancy-ledger">
+      <Card className="space-y-gutter-md" data-slot="tenancy-ledger">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <IndianRupee className="h-4 w-4 text-primary" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-text">Rent Ledger & Balance</h2>
+            <h2 className="font-headline text-title-md text-on-surface">Rent Ledger & Balance</h2>
           </div>
           <Link
             to={`/tenancies/${tenancy.id}/ledger`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline"
           >
             Full ledger
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -79,7 +79,9 @@ export function TenancyLedgerSlot({
           </div>
         ) : balanceQuery.isError || !balance ? (
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-text-muted">Could not load live balance.</p>
+            <p className="font-body text-body-md text-on-surface-variant">
+              Could not load live balance.
+            </p>
             <Button
               type="button"
               variant="secondary"
@@ -91,9 +93,9 @@ export function TenancyLedgerSlot({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 rounded-lg bg-surface-subtle p-3 border border-border">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            <div className="grid grid-cols-2 divide-x divide-outline-variant rounded border border-outline-variant bg-surface-container-low p-3.5">
+              <div className="pr-gutter-sm">
+                <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                   Outstanding
                 </p>
                 <div className="mt-1 flex items-center gap-2">
@@ -104,7 +106,7 @@ export function TenancyLedgerSlot({
                   />
                 </div>
                 {balance.overdue_paise > 0 && (
-                  <div className="mt-1">
+                  <div className="mt-1.5">
                     <StatusChip
                       status="overdue"
                       label={`${formatMoney(balance.overdue_paise)} overdue`}
@@ -113,8 +115,8 @@ export function TenancyLedgerSlot({
                 )}
               </div>
 
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+              <div className="pl-gutter-md">
+                <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                   Advance Credit
                 </p>
                 <div className="mt-1">
@@ -124,17 +126,20 @@ export function TenancyLedgerSlot({
                     tone={balance.credit > 0 ? 'positive' : 'default'}
                   />
                 </div>
-                <p className="mt-1 text-[11px] text-text-muted tabular-nums">
+                <p className="mt-1 font-mono text-mono-sm text-on-surface-variant tabular-nums">
                   Paid {formatMoney(balance.paid)}
                 </p>
               </div>
             </div>
 
             {balance.next_due && (
-              <div className="flex items-center justify-between gap-2 text-xs text-text-muted">
+              <div className="flex items-center justify-between gap-2 font-body text-body-md text-on-surface-variant">
                 <span className="truncate">
-                  Next due: <strong className="text-text">{balance.next_due.label}</strong> (
-                  {formatDate(balance.next_due.due_date, { style: 'short' })})
+                  Next due:{' '}
+                  <strong className="font-medium text-on-surface">{balance.next_due.label}</strong>{' '}
+                  <span className="font-mono text-mono-sm tabular-nums">
+                    ({formatDate(balance.next_due.due_date, { style: 'short' })})
+                  </span>
                 </span>
                 <MoneyText paise={balance.next_due.outstanding_paise} size="sm" />
               </div>

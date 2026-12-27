@@ -176,18 +176,20 @@ export function SettlementSummaryPage() {
         />
       </div>
 
-      <div className="mx-auto max-w-[720px] space-y-4 px-4 py-4 lg:px-7 lg:py-6 print:max-w-none print:p-0">
+      <div className="mx-auto max-w-[720px] space-y-gutter-md px-gutter-md py-gutter-lg lg:px-page-margin lg:py-gutter-xl print:max-w-none print:p-0">
         <Card
           className="space-y-5 print:border-0 print:shadow-none"
           data-testid="settlement-summary-card"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-outline-variant pb-4">
             <div className="space-y-1 min-w-0">
-              <h2 className="text-lg font-bold text-text">Move-Out Settlement</h2>
-              <p className="text-sm text-text-muted">
+              <h2 className="font-headline text-headline-md text-on-surface">
+                Move-Out Settlement
+              </h2>
+              <p className="font-body text-body-md text-on-surface-variant">
                 {summary.property_name} · {summary.unit_name} · {summary.tenant_name}
               </p>
-              <p className="text-xs text-text-muted">
+              <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                 {formatDate(summary.start_date)} – {formatDate(summary.end_date)}
                 {summary.tenant_phone ? ` · ${summary.tenant_phone}` : ''}
               </p>
@@ -196,26 +198,26 @@ export function SettlementSummaryPage() {
           </div>
 
           {/* Itemized Breakdown */}
-          <dl className="space-y-3 text-sm">
-            <div className="flex items-baseline justify-between gap-3">
+          <dl className="divide-y divide-outline-variant font-body text-body-md">
+            <div className="flex items-baseline justify-between gap-3 py-3 first:pt-0">
               <div>
-                <dt className="text-text-muted">Security Deposit Received</dt>
+                <dt className="text-on-surface-variant">Security Deposit Received</dt>
                 {summary.deposit_received_on && (
-                  <dd className="text-xs text-text-muted">
+                  <dd className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                     {formatDate(summary.deposit_received_on)}
                     {summary.deposit_mode ? ` · ${REFUND_MODE_LABELS[summary.deposit_mode]}` : ''}
                   </dd>
                 )}
               </div>
-              <dd className="font-semibold text-text tabular-nums">
+              <dd className="font-mono text-body-md font-semibold text-on-surface tabular-nums">
                 {formatMoney(summary.deposit_received_paise)}
               </dd>
             </div>
 
             {summary.applied_to_dues_paise > 0 && (
-              <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-text-muted">Outstanding Dues Applied</dt>
-                <dd className="font-semibold text-danger tabular-nums">
+              <div className="flex items-baseline justify-between gap-3 py-3">
+                <dt className="text-on-surface-variant">Outstanding Dues Applied</dt>
+                <dd className="font-mono text-body-md font-semibold text-overdue tabular-nums">
                   − {formatMoney(summary.applied_to_dues_paise)}
                 </dd>
               </div>
@@ -224,17 +226,17 @@ export function SettlementSummaryPage() {
             {summary.deductions.map((ded, idx) => (
               <div
                 key={`${ded.reason}-${idx}`}
-                className="flex items-baseline justify-between gap-3"
+                className="flex items-baseline justify-between gap-3 py-3"
               >
-                <dt className="text-text-muted">{ded.reason}</dt>
-                <dd className="font-semibold text-danger tabular-nums">
+                <dt className="text-on-surface-variant">{ded.reason}</dt>
+                <dd className="font-mono text-body-md font-semibold text-overdue tabular-nums">
                   − {formatMoney(ded.amount_paise)}
                 </dd>
               </div>
             ))}
 
-            <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3 text-base">
-              <dt className="font-bold text-text">
+            <div className="flex items-baseline justify-between gap-3 border-t border-outline-variant pt-4 text-base">
+              <dt className="font-headline text-title-lg text-on-surface">
                 Refund Paid{refundMeta ? ` (${refundMeta})` : ''}
               </dt>
               <dd>
@@ -250,12 +252,15 @@ export function SettlementSummaryPage() {
           {summary.remaining_dues_paise > 0 && (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-status-due-bg p-3 text-xs text-status-due-fg"
+              className="flex items-start gap-2.5 rounded border border-due/30 bg-due-container p-3 font-body text-label-sm text-due-on-container"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div>
-                <p className="font-semibold">
-                  Remaining unpaid dues: {formatMoney(summary.remaining_dues_paise)}
+                <p className="font-label">
+                  Remaining unpaid dues:{' '}
+                  <span className="font-mono tabular-nums">
+                    {formatMoney(summary.remaining_dues_paise)}
+                  </span>
                 </p>
                 <p className="mt-0.5 leading-relaxed">
                   Security deposit was less than total dues and deductions. Net refund is ₹0 and
@@ -266,7 +271,7 @@ export function SettlementSummaryPage() {
           )}
 
           {summary.credit_paise > 0 && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-info/30 bg-status-occupied-bg p-3 text-xs text-status-occupied-fg">
+            <div className="flex items-start gap-2.5 rounded border border-occupied/30 bg-occupied-container p-3 font-body text-label-sm text-occupied-on-container">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p className="leading-relaxed">
                 {summary.credit_note ??
@@ -276,8 +281,8 @@ export function SettlementSummaryPage() {
           )}
 
           {summary.notes && (
-            <div className="border-t border-border pt-3 text-xs text-text-muted">
-              <span className="font-semibold text-text">Notes:</span> {summary.notes}
+            <div className="border-t border-outline-variant pt-3 font-body text-label-sm text-on-surface-variant">
+              <span className="font-label text-on-surface">Notes:</span> {summary.notes}
             </div>
           )}
         </Card>
@@ -285,13 +290,13 @@ export function SettlementSummaryPage() {
         <div className="flex flex-wrap items-center gap-3 print:hidden">
           <Link
             to={`/tenancies/${summary.tenancy_id}/ledger`}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-border-strong/60 bg-surface px-4 py-2 text-sm font-semibold text-text hover:bg-surface-muted transition-colors"
+            className="inline-flex min-h-[44px] items-center justify-center rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-low"
           >
             View Ended Ledger (Read-only)
           </Link>
           <Link
             to={`/units/${summary.unit_id}`}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-border-strong/60 bg-surface px-4 py-2 text-sm font-semibold text-text hover:bg-surface-muted transition-colors"
+            className="inline-flex min-h-[44px] items-center justify-center rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-low"
           >
             Go to {summary.unit_name}
           </Link>

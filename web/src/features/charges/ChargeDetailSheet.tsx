@@ -253,7 +253,7 @@ export function ChargeDetailSheet({
       footer={footer}
     >
       {chargeQuery.isPending && !charge ? (
-        <div className="rounded-lg border border-border bg-surface">
+        <div className="rounded border border-outline-variant bg-surface-container-lowest">
           <ListRowSkeleton />
           <ListRowSkeleton />
         </div>
@@ -269,18 +269,18 @@ export function ChargeDetailSheet({
           }}
         />
       ) : charge ? (
-        <div className="space-y-4">
+        <div className="space-y-gutter-md">
           {mode === 'view' && (
             <>
-              <div className="rounded-lg border border-border bg-surface-subtle p-4 space-y-2.5">
+              <div className="rounded border border-outline-variant bg-surface-container-low p-gutter-md space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-semibold text-text">{charge.label}</h3>
+                    <h3 className="font-headline text-title-lg text-on-surface">{charge.label}</h3>
                     {charge.is_edited && (
                       <button
                         type="button"
                         onClick={() => setMode('history')}
-                        className="inline-flex items-center gap-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        className="inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         aria-label="View edit history"
                       >
                         <Badge tone="neutral">Edited</Badge>
@@ -294,18 +294,18 @@ export function ChargeDetailSheet({
                   <MoneyText paise={charge.amount_paise} size="lg" />
                   {charge.outstanding_paise > 0 &&
                     charge.outstanding_paise < charge.amount_paise && (
-                      <span className="text-xs text-text-muted">
+                      <span className="font-body text-label-sm text-on-surface-variant">
                         Remaining:{' '}
                         <MoneyText
                           paise={charge.outstanding_paise}
                           size="sm"
-                          className="text-xs font-semibold text-text"
+                          className="text-label-sm font-semibold text-on-surface"
                         />
                       </span>
                     )}
                 </div>
 
-                <p className="text-xs text-text-muted">
+                <p className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                   Due {formatDate(charge.due_date)} · {CHARGE_SOURCE_LABELS[charge.source]}
                   {charge.period_start && charge.period_end
                     ? ` · ${formatDate(charge.period_start, { style: 'short' })} – ${formatDate(charge.period_end, { style: 'short' })}`
@@ -313,38 +313,42 @@ export function ChargeDetailSheet({
                 </p>
 
                 {charge.notes && (
-                  <p className="pt-1 text-xs text-text-muted border-t border-border">
+                  <p className="pt-2 font-body text-label-sm text-on-surface-variant border-t border-outline-variant">
                     {charge.notes}
                   </p>
                 )}
 
                 {isCancelled && (
-                  <div className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs text-status-overdue-fg">
-                    Cancelled on {formatDate(charge.cancelled_at)}
+                  <div className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm text-overdue-on-container">
+                    Cancelled on{' '}
+                    <span className="font-mono tabular-nums">{formatDate(charge.cancelled_at)}</span>
                     {charge.cancel_reason ? ` · Reason: ${charge.cancel_reason}` : ''}
                   </div>
                 )}
               </div>
 
-              <div className="rounded-lg border border-border bg-surface p-4 space-y-2.5">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+              <div className="rounded border border-outline-variant bg-surface-container-lowest p-gutter-md space-y-2.5">
+                <h4 className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                   Allocations Applied
                 </h4>
                 {(charge.allocations ?? []).length === 0 ? (
-                  <p className="text-xs text-text-muted">
+                  <p className="font-body text-label-sm text-on-surface-variant">
                     No payments allocated to this charge yet.
                   </p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="divide-y divide-outline-variant border-y border-outline-variant">
                     {(charge.allocations ?? []).map((alloc) => (
                       <li
                         key={`${alloc.payment_id}-${alloc.paid_on}`}
-                        className="flex items-center justify-between gap-3 rounded-md bg-surface-muted px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-3 py-2.5 font-body text-label-sm"
                       >
                         <div className="min-w-0">
-                          <p className="font-medium text-text">
-                            Payment ({formatDate(alloc.paid_on, { style: 'short' })} ·{' '}
-                            {MODE_LABELS[alloc.mode] ?? alloc.mode})
+                          <p className="font-medium text-on-surface">
+                            Payment (
+                            <span className="font-mono text-mono-sm tabular-nums">
+                              {formatDate(alloc.paid_on, { style: 'short' })}
+                            </span>{' '}
+                            · {MODE_LABELS[alloc.mode] ?? alloc.mode})
                           </p>
                         </div>
                         <MoneyText paise={alloc.amount_paise} size="sm" />
@@ -354,12 +358,12 @@ export function ChargeDetailSheet({
                 )}
               </div>
 
-              <div className="rounded-lg border border-border bg-surface p-4 flex items-center justify-between gap-3">
+              <div className="rounded border border-outline-variant bg-surface-container-lowest p-gutter-md flex items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  <h4 className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
                     Audit History
                   </h4>
-                  <p className="mt-0.5 text-xs text-text-muted">
+                  <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">
                     {charge.is_edited && charge.last_edited_at
                       ? `Last edited ${formatDate(charge.last_edited_at)}`
                       : `Created ${formatDate(charge.created_at)}`}
@@ -416,14 +420,14 @@ export function ChargeDetailSheet({
                 error={editForm.formState.errors.notes?.message}
                 {...editForm.register('notes')}
               />
-              <p className="text-xs text-text-muted">
+              <p className="font-body text-label-sm text-on-surface-variant">
                 Editing a charge automatically recalculates payment allocations and logs an audit
                 entry.
               </p>
               {serverError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+                  className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
                 >
                   {serverError}
                 </div>
@@ -440,8 +444,8 @@ export function ChargeDetailSheet({
               className="space-y-4"
               noValidate
             >
-              <p className="text-sm text-text-muted">
-                Cancelling <strong className="text-text">{charge.label}</strong> will free any
+              <p className="font-body text-body-md text-on-surface-variant">
+                Cancelling <strong className="text-on-surface">{charge.label}</strong> will free any
                 applied payments and reallocate them to remaining dues.
               </p>
               <Input
@@ -453,7 +457,7 @@ export function ChargeDetailSheet({
               {serverError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-danger/30 bg-status-overdue-bg px-3 py-2 text-xs font-medium text-status-overdue-fg"
+                  className="rounded border border-overdue/30 bg-overdue-container px-3 py-2 font-body text-label-sm font-medium text-overdue-on-container"
                 >
                   {serverError}
                 </div>

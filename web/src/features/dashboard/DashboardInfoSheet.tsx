@@ -58,8 +58,8 @@ export function DashboardInfoSheet({ open, onOpenChange }: DashboardInfoSheetPro
         </Button>
       }
     >
-      <div className="space-y-3" data-testid="dashboard-info-content">
-        <div className="flex items-start gap-2.5 rounded-lg border border-border bg-surface-subtle p-3 text-xs text-text-muted">
+      <div className="flex flex-col gap-gutter-md" data-testid="dashboard-info-content">
+        <div className="flex items-start gap-gutter-sm rounded border border-outline-variant bg-surface-container-low p-gutter-md font-body text-body-md text-on-surface-variant">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <p>
             When you filter by a property, every metric and list updates for that property&apos;s
@@ -67,11 +67,13 @@ export function DashboardInfoSheet({ open, onOpenChange }: DashboardInfoSheetPro
           </p>
         </div>
 
-        <dl className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <dl className="divide-y divide-outline-variant rounded border border-outline-variant bg-surface-container-lowest">
           {METRIC_DEFINITIONS.map((item) => (
-            <div key={item.term} className="px-3.5 py-2.5">
-              <dt className="text-xs font-semibold text-text">{item.term}</dt>
-              <dd className="mt-0.5 text-xs leading-relaxed text-text-muted">{item.definition}</dd>
+            <div key={item.term} className="px-gutter-md py-gutter-sm">
+              <dt className="font-title text-label-lg text-on-surface">{item.term}</dt>
+              <dd className="mt-0.5 font-body text-body-md text-on-surface-variant">
+                {item.definition}
+              </dd>
             </div>
           ))}
         </dl>
