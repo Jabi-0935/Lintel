@@ -30,6 +30,8 @@ services:
         sync: false
       - key: WEB_BASE_URL
         sync: false
+      - key: FEATURE_DOCUMENTS
+        value: "false"
       - key: S3_ENDPOINT
         sync: false
       - key: S3_BUCKET

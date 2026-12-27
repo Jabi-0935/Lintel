@@ -18,6 +18,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { apiClient, isApiError } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth';
+import { FEATURE_DOCUMENTS } from '@/lib/features';
 import { getTodayIstIso } from '@/features/tenancies/schemas';
 
 const profileSchema = z.object({
@@ -182,13 +183,15 @@ export function MenuPage() {
             showChevron
             onClick={() => navigate('/bills')}
           />
-          <ListRow
-            leading={<FileText className="h-5 w-5 text-text-muted" aria-hidden="true" />}
-            title="Documents"
-            subtitle="Agreements, IDs & receipts"
-            showChevron
-            onClick={() => navigate('/documents')}
-          />
+          {FEATURE_DOCUMENTS && (
+            <ListRow
+              leading={<FileText className="h-5 w-5 text-text-muted" aria-hidden="true" />}
+              title="Documents"
+              subtitle="Agreements, IDs & receipts"
+              showChevron
+              onClick={() => navigate('/documents')}
+            />
+          )}
         </Card>
 
         {/* Appearance */}

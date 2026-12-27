@@ -91,6 +91,9 @@ class Settings(BaseSettings):
     # Observability
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
 
+    # Feature flags
+    feature_documents: bool = Field(default=False, alias="FEATURE_DOCUMENTS")
+
     # Rate limiting
     rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
     auth_rate_limit_max: int = Field(default=5, alias="AUTH_RATE_LIMIT_MAX")

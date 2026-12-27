@@ -162,12 +162,14 @@ async def _check_bill_owned(
 
 def _register_cross_module_hooks() -> None:
     """Wire provider callbacks between isolated modules at startup (append-only)."""
-    register_ref_checker("property", _check_property_owned)
-    register_ref_checker("unit", _check_unit_owned)
-    register_ref_checker("tenant", _check_tenant_owned)
-    register_ref_checker("tenancy", _check_tenancy_owned)
-    register_ref_checker("payment", _check_payment_owned)
-    register_ref_checker("bill", _check_bill_owned)
+    settings = get_settings()
+    if settings.feature_documents:
+        register_ref_checker("property", _check_property_owned)
+        register_ref_checker("unit", _check_unit_owned)
+        register_ref_checker("tenant", _check_tenant_owned)
+        register_ref_checker("tenancy", _check_tenancy_owned)
+        register_ref_checker("payment", _check_payment_owned)
+        register_ref_checker("bill", _check_bill_owned)
     units_service.register_occupancy_provider(active_tenancy_map)
     units_service.register_unit_in_use_checker(has_any_tenancy_for_unit)
     units_service.register_active_tenancy_checker(has_active_tenancy_for_units)
@@ -178,12 +180,14 @@ def _register_cross_module_hooks() -> None:
     tenancies_service.register_latest_rent_period_end_checker(latest_rent_period_end)
     tenancies_service.register_settlement_required_checker(settlement_required_for_end)
     register_daily_job("rent_job", run_rent_generation, order=20)
-    register_cron_job("cleanup_job", run_document_cleanup, hour=2, minute=0)
+    if settings.feature_documents:
+        register_cron_job("cleanup_job", run_document_cleanup, hour=2, minute=0)
 
 
 async def _on_startup() -> None:
     """Run startup tasks (e.g. scheduler start & catch-up jobs; append-only)."""
-    register_storage_health_check(storage_health_check)
+    if get_settings().feature_documents:
+        register_storage_health_check(storage_health_check)
     start_scheduler()
     await run_daily_jobs()
 
@@ -238,6 +242,8 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     for router in API_V1_ROUTERS:
+        if router is documents_router and not settings.feature_documents:
+            continue
         app.include_router(router, prefix="/api/v1")
 
     return app

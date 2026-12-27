@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { PageSkeleton } from '@/components/Skeletons';
+import { FEATURE_DOCUMENTS } from '@/lib/features';
 import { AppShell } from './AppShell';
 import { GuestRoute, ProtectedRoute } from './RouteGuard';
 import { NotFoundPage } from './RoutePlaceholder';
@@ -18,9 +19,13 @@ const ResetPasswordPage = lazy(() =>
   import('@/features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
 );
 const DashboardPage = lazy(() =>
-  import('@/features/documents/DashboardWithDocumentsPage').then((m) => ({
-    default: m.DashboardWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/DashboardWithDocumentsPage').then((m) => ({
+        default: m.DashboardWithDocumentsPage,
+      }))
+    : import('@/features/dashboard/DashboardPage').then((m) => ({
+        default: m.DashboardPage,
+      }))
 );
 const MenuPage = lazy(() =>
   import('@/features/menu/MenuPage').then((m) => ({ default: m.MenuPage }))
@@ -31,25 +36,37 @@ const PropertiesListPage = lazy(() =>
   }))
 );
 const PropertyDetailPage = lazy(() =>
-  import('@/features/documents/WrappedPages').then((m) => ({
-    default: m.PropertyDetailWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/WrappedPages').then((m) => ({
+        default: m.PropertyDetailWithDocumentsPage,
+      }))
+    : import('@/features/properties/PropertyDetailPage').then((m) => ({
+        default: m.PropertyDetailPage,
+      }))
 );
 const UnitsListPage = lazy(() =>
   import('@/features/units/UnitsListPage').then((m) => ({ default: m.UnitsListPage }))
 );
 const UnitDetailWithTenanciesPage = lazy(() =>
-  import('@/features/documents/WrappedPages').then((m) => ({
-    default: m.UnitDetailWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/WrappedPages').then((m) => ({
+        default: m.UnitDetailWithDocumentsPage,
+      }))
+    : import('@/features/tenancies/UnitDetailWithTenanciesPage').then((m) => ({
+        default: m.UnitDetailWithTenanciesPage,
+      }))
 );
 const TenantsListPage = lazy(() =>
   import('@/features/tenants/TenantsListPage').then((m) => ({ default: m.TenantsListPage }))
 );
 const TenantDetailPage = lazy(() =>
-  import('@/features/documents/WrappedPages').then((m) => ({
-    default: m.TenantDetailWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/WrappedPages').then((m) => ({
+        default: m.TenantDetailWithDocumentsPage,
+      }))
+    : import('@/features/tenants/TenantDetailPage').then((m) => ({
+        default: m.TenantDetailPage,
+      }))
 );
 const CreateTenancyWizard = lazy(() =>
   import('@/features/tenancies/CreateTenancyWizard').then((m) => ({
@@ -57,9 +74,13 @@ const CreateTenancyWizard = lazy(() =>
   }))
 );
 const TenancyDetailWithSettlementPage = lazy(() =>
-  import('@/features/documents/WrappedPages').then((m) => ({
-    default: m.TenancyDetailWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/WrappedPages').then((m) => ({
+        default: m.TenancyDetailWithDocumentsPage,
+      }))
+    : import('@/features/deposits/TenancyDetailWithSettlementPage').then((m) => ({
+        default: m.TenancyDetailWithSettlementPage,
+      }))
 );
 const MoveOutWizardPage = lazy(() =>
   import('@/features/moveout/MoveOutWizardPage').then((m) => ({
@@ -72,24 +93,40 @@ const SettlementSummaryPage = lazy(() =>
   }))
 );
 const TenancyLedgerPage = lazy(() =>
-  import('@/features/documents/TenancyLedgerWithDocumentsPage').then((m) => ({
-    default: m.TenancyLedgerWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/TenancyLedgerWithDocumentsPage').then((m) => ({
+        default: m.TenancyLedgerWithDocumentsPage,
+      }))
+    : import('@/features/ledger/TenancyLedgerPage').then((m) => ({
+        default: m.TenancyLedgerPage,
+      }))
 );
 const MoneyTabWithBills = lazy(() =>
-  import('@/features/documents/MoneyTabWithDocumentsPage').then((m) => ({
-    default: m.MoneyTabWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/MoneyTabWithDocumentsPage').then((m) => ({
+        default: m.MoneyTabWithDocumentsPage,
+      }))
+    : import('@/features/bills/MoneyTabWithBills').then((m) => ({
+        default: m.MoneyTabWithBills,
+      }))
 );
 const BillsListPage = lazy(() =>
-  import('@/features/documents/WrappedPages').then((m) => ({
-    default: m.BillsListWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/WrappedPages').then((m) => ({
+        default: m.BillsListWithDocumentsPage,
+      }))
+    : import('@/features/bills/BillsListPage').then((m) => ({
+        default: m.BillsListPage,
+      }))
 );
 const BillDetailPage = lazy(() =>
-  import('@/features/documents/WrappedPages').then((m) => ({
-    default: m.BillDetailWithDocumentsPage,
-  }))
+  FEATURE_DOCUMENTS
+    ? import('@/features/documents/WrappedPages').then((m) => ({
+        default: m.BillDetailWithDocumentsPage,
+      }))
+    : import('@/features/bills/BillDetailPage').then((m) => ({
+        default: m.BillDetailPage,
+      }))
 );
 const DocumentsCenterPage = lazy(() =>
   import('@/features/documents/DocumentsCenterPage').then((m) => ({
@@ -284,14 +321,18 @@ const router = createBrowserRouter([
               </LazyScreen>
             ),
           },
-          {
-            path: '/documents',
-            element: (
-              <LazyScreen>
-                <DocumentsCenterPage />
-              </LazyScreen>
-            ),
-          },
+          ...(FEATURE_DOCUMENTS
+            ? [
+                {
+                  path: '/documents',
+                  element: (
+                    <LazyScreen>
+                      <DocumentsCenterPage />
+                    </LazyScreen>
+                  ),
+                },
+              ]
+            : []),
         ],
       },
     ],

@@ -38,6 +38,7 @@ os.environ.setdefault("EMAIL_PROVIDER", "mailpit")
 os.environ.setdefault("SMTP_HOST", "localhost")
 os.environ.setdefault("SMTP_PORT", "1025")
 os.environ.setdefault("WEB_BASE_URL", "http://localhost:5173")
+os.environ.setdefault("FEATURE_DOCUMENTS", "true")
 
 from app.core.clock import freeze_clock  # noqa: E402
 from app.core.config import get_settings  # noqa: E402

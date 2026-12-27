@@ -15,9 +15,10 @@ import { OfflineBanner } from '@/components/OfflineBanner';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuth } from '@/lib/auth';
+import { FEATURE_DOCUMENTS } from '@/lib/features';
 import { cn } from '@/lib/utils';
 
-const DESKTOP_NAV = [
+const ALL_DESKTOP_NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/properties', label: 'Properties & Flats', icon: Building2, end: false },
   { to: '/tenants', label: 'Tenants', icon: Users, end: false },
@@ -26,6 +27,10 @@ const DESKTOP_NAV = [
   { to: '/documents', label: 'Documents', icon: FileText, end: false },
   { to: '/menu', label: 'Settings & Menu', icon: Menu, end: false },
 ] as const;
+
+const DESKTOP_NAV = ALL_DESKTOP_NAV.filter(
+  (item) => FEATURE_DOCUMENTS || item.to !== '/documents'
+);
 
 export function DesktopShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
