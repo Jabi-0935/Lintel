@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, Body, Depends, Request, Response, status
 
 from app.core.config import get_settings
@@ -50,6 +52,11 @@ def _is_secure_cookie(request: Request) -> bool:
     )
 
 
+def _cookie_samesite(request: Request) -> Literal["lax", "none"]:
+    """Use SameSite=None on HTTPS/prod so cross-origin SPAs send cookies."""
+    return "none" if _is_secure_cookie(request) else "lax"
+
+
 def _apply_session_transport(
     request: Request,
     response: Response,
@@ -62,7 +69,7 @@ def _apply_session_transport(
             value=issued.raw_refresh_token,
             max_age=settings.jwt_refresh_ttl_days * 86400,
             httponly=True,
-            samesite="lax",
+            samesite=_cookie_samesite(request),
             secure=_is_secure_cookie(request),
             path=REFRESH_COOKIE_PATH,
         )
@@ -197,7 +204,7 @@ async def logout(
             key=REFRESH_COOKIE_NAME,
             path=REFRESH_COOKIE_PATH,
             httponly=True,
-            samesite="lax",
+            samesite=_cookie_samesite(request),
             secure=_is_secure_cookie(request),
         )
     return OkResponse(ok=True)
