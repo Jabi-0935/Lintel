@@ -15,42 +15,49 @@ jobs:
     name: Keep-Alive & Daily Rent/Status Jobs
     runs-on: ubuntu-latest
     steps:
-      - name: Skip if PROD_API_URL not provisioned
-        if: secrets.PROD_API_URL == ''
-        run: echo "PROD_API_URL secret not set yet; skipping remote daily job trigger."
-
-      - name: Wake backend & verify /api/v1/health
-        if: secrets.PROD_API_URL != ''
+      - name: Wake backend & trigger POST /api/v1/internal/jobs/run-daily
+        env:
+          PROD_API_URL: ${{ secrets.PROD_API_URL }}
+          INTERNAL_JOB_SECRET: ${{ secrets.INTERNAL_JOB_SECRET }}
         run: |
+          if [ -z "$PROD_API_URL" ]; then
+            echo "PROD_API_URL secret not set yet; skipping remote daily job trigger."
+            exit 0
+          fi
+
+          healthy=0
           for i in $(seq 1 12); do
-            if curl -sf "${{ secrets.PROD_API_URL }}/api/v1/health"; then
+            if curl -sf "$PROD_API_URL/api/v1/health"; then
               echo ""
-              exit 0
+              healthy=1
+              break
             fi
             echo "Waking sleeping free-tier service ($i/12)..."
             sleep 10
           done
-          echo "ERROR: Backend failed to respond to /api/v1/health" >&2
-          exit 1
 
-      - name: Trigger POST /api/v1/internal/jobs/run-daily
-        if: secrets.PROD_API_URL != ''
-        run: |
-          curl -fsS -X POST "${{ secrets.PROD_API_URL }}/api/v1/internal/jobs/run-daily" \
-            -H "X-Job-Secret: ${{ secrets.INTERNAL_JOB_SECRET }}"
+          if [ "$healthy" -ne 1 ]; then
+            echo "ERROR: Backend failed to respond to /api/v1/health" >&2
+            exit 1
+          fi
+
+          curl -fsS -X POST "$PROD_API_URL/api/v1/internal/jobs/run-daily" \
+            -H "X-Job-Secret: $INTERNAL_JOB_SECRET"
 
   backup-mongo:
     name: Encrypted Mongodump to R2
     runs-on: ubuntu-latest
+    env:
+      PROD_MONGODB_URI: ${{ secrets.PROD_MONGODB_URI }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Skip if PROD_MONGODB_URI not provisioned
-        if: secrets.PROD_MONGODB_URI == ''
+        if: env.PROD_MONGODB_URI == ''
         run: echo "PROD_MONGODB_URI secret not set yet; skipping remote backup."
 
       - name: Install MongoDB Database Tools & AWS CLI
-        if: secrets.PROD_MONGODB_URI != ''
+        if: env.PROD_MONGODB_URI != ''
         run: |
           curl -fsSL https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz -o /tmp/mongo-tools.tgz
           tar -xzf /tmp/mongo-tools.tgz -C /tmp
@@ -64,7 +71,7 @@ jobs:
           fi
 
       - name: Run encrypted backup & upload to Cloudflare R2
-        if: secrets.PROD_MONGODB_URI != ''
+        if: env.PROD_MONGODB_URI != ''
         env:
           MONGODB_URI: ${{ secrets.PROD_MONGODB_URI }}
           MONGODB_DB: ${{ secrets.MONGODB_DB || 'house_prod' }}
